@@ -3,6 +3,7 @@ import { unstable_cache } from "next/cache";
 import {
   discoverMovies,
   findMovieByImdbId,
+  getMovieAlternativeTitles,
   getMovieDetails,
   searchMovies,
 } from "@/services/tmdb";
@@ -24,6 +25,7 @@ import {
   getWikipediaTeluguReleases,
   getUpcomingWikipediaTeluguReleases,
 } from "@/services/wikipedia";
+import { getTeluguOttCalendar, type OttCalendarEntry } from "@/services/telugu-ott";
 import { getMovieFallbackAssets } from "@/services/google-images";
 import { getManuallyAddedMovies, mergeUnique } from "@/services/manual-movies";
 import { attachImdbRatings, resolveImdbIdFromTitle } from "@/services/omdb";
@@ -819,7 +821,8 @@ type BrowseSortKey =
   | "oldest"
   | "rating"
   | "az"
-  | "soonest";
+  | "soonest"
+  | "streaming";
 
 export interface TeluguBrowseParams {
   view?: TeluguBrowseView;
@@ -849,6 +852,16 @@ const ONLINE_BROWSE_LIMIT = 120;
 const ONLINE_DISCOVER_MAX_PAGES = 6;
 const ONLINE_WATCH_REGION = "IN";
 const ONLINE_MONETIZATION_TYPES = "flatrate|free|ads";
+// Films reach streaming within roughly a year of release; anything older with
+// the same title is a different film.
+const OTT_MAX_DAYS_AFTER_RELEASE = 400;
+const OTT_MAX_DAYS_BEFORE_RELEASE = 7;
+const OTT_TITLE_MIN_SCORE = 0.85;
+const OTT_RECENT_RELEASE_DAYS = 120;
+const OTT_LANGUAGE_CODES: Record<string, string> = {
+  telugu: "te", hindi: "hi", tamil: "ta", malayalam: "ml", kannada: "kn",
+  bengali: "bn", marathi: "mr", english: "en", korean: "ko", japanese: "ja",
+};
 
 /**
  * Loads whatever validated movies are stored for a past year — whether the year
@@ -1017,6 +1030,13 @@ function sortBrowseMovies(movies: Movie[], sort: BrowseSortKey): Movie[] {
       return copy.sort((a, b) =>
         (a.release_date || "9999-12-31").localeCompare(b.release_date || "9999-12-31")
       );
+    case "streaming":
+      return copy.sort((a, b) => {
+        const byDate = (b.streaming?.date ?? b.release_date ?? "").localeCompare(
+          a.streaming?.date ?? a.release_date ?? ""
+        );
+        return byDate || Number(Boolean(b.streaming)) - Number(Boolean(a.streaming));
+      });
     case "rating":
       return copy.sort(
         (a, b) => b.vote_average - a.vote_average || b.vote_count - a.vote_count
@@ -1082,23 +1102,125 @@ async function collectOnlineTeluguMovies(sortBy: string, limit: number): Promise
   return collected.slice(0, limit);
 }
 
+// Only films map to TMDB movies. Series, talk shows and short films on the
+// tracker often share a title with an unrelated feature film.
+function isOttFilm(entry: OttCalendarEntry): boolean {
+  if (entry.language === "other" || !entry.date) return false;
+  return !/series|show|short/i.test(entry.descriptor ?? "");
+}
+
+function isPlausibleOttRelease(releaseDate: string, ottDate: string): boolean {
+  const days = (Date.parse(ottDate) - Date.parse(releaseDate)) / 86_400_000;
+  return days >= -OTT_MAX_DAYS_BEFORE_RELEASE && days <= OTT_MAX_DAYS_AFTER_RELEASE;
+}
+
+function scoreOttTitle(ottTitle: string, title: string): number {
+  // The tracker shortens subtitles ("Ramayana" for "Ramayana: Rise of a Legend").
+  const short = normalizeMovieTitle(ottTitle);
+  if (short && normalizeMovieTitle(title).startsWith(`${short} `)) return OTT_TITLE_MIN_SCORE;
+  return getTeluguTitleSimilarityScore(ottTitle, title);
+}
+
+/** Finds the TMDB film behind an OTT tracker row, or null when unsure. */
+async function resolveOttMovie(
+  entry: OttCalendarEntry,
+  known: Movie[]
+): Promise<Movie | null> {
+  const ottDate = entry.date as string;
+  const title = entry.title.replace(/\s+movie$/i, "");
+  const languageName = entry.descriptor?.match(/[a-z]+/i)?.[0].toLowerCase() ?? "";
+  const language = OTT_LANGUAGE_CODES[languageName];
+  if (!language) return null;
+
+  const found = await searchMovies(title)
+    .then((response) => response.results ?? [])
+    .catch(() => [] as Movie[]);
+
+  const isCandidate = (movie: Movie) => {
+    const sameTitle = normalizeMovieTitle(movie.title) === normalizeMovieTitle(title);
+    if (!movie.release_date) return sameTitle;
+    if (!isPlausibleOttRelease(movie.release_date, ottDate)) return false;
+    // TMDB sometimes mislabels a film's language; trust an exact, unique hit.
+    return movie.original_language === language || (sameTitle && found.length === 1);
+  };
+
+  const ranked = dedupeMovies([...known, ...found])
+    .filter(isCandidate)
+    .map((movie) => ({ movie, score: scoreOttTitle(title, movie.title) }))
+    .sort((a, b) => b.score - a.score || b.movie.popularity - a.movie.popularity);
+
+  if (ranked[0]?.score >= OTT_TITLE_MIN_SCORE) return ranked[0].movie;
+
+  // Dubs are listed under their Telugu title, and some films under another
+  // spelling ("Killer" for "KillR"); TMDB keeps both as alternative titles.
+  const closest = dedupeMovies([
+    ...found.filter(isCandidate).slice(0, 3),
+    ...ranked.slice(0, 3).map(({ movie }) => movie),
+  ]);
+  for (const movie of closest) {
+    const { titles } = await getMovieAlternativeTitles(movie.id).catch(() => ({ titles: [] }));
+    if (titles.some((alt) => scoreOttTitle(title, alt.title) >= OTT_TITLE_MIN_SCORE)) {
+      return { ...movie, title };
+    }
+  }
+
+  return null;
+}
+
 /**
- * Telugu films currently available to watch online in India — discovered via
- * TMDB's watch-provider filter (flatrate / free / ad-supported), so we get the
- * streaming catalogue in one set of paged queries instead of a per-movie
- * provider lookup. Combines the newest titles with the most popular ones (up to
- * `limit` of each): a popularity-only pool misses new releases that haven't
- * gained traction yet, and a newest-only pool drops older favourites. Returned
- * newest first, enriched with fallback artwork like the other feeds.
+ * Films currently available to watch online in India, most recent streaming
+ * arrival first. Arrival dates come from the same OTT tracker as the homepage
+ * "Streaming Now" widget, so both lists agree (Telugu dubs included). The
+ * tracker only covers recent weeks, so TMDB's watch-provider catalogue fills in
+ * the rest: up to `limit` each of the newest and the most popular titles,
+ * placed by release date.
  */
 export async function getTeluguMoviesOnline(limit = ONLINE_BROWSE_LIMIT): Promise<Movie[]> {
-  const [newest, popular] = await Promise.all([
+  const today = getIndianTodayIsoDate();
+  const [newest, popular, recent, calendar] = await Promise.all([
     collectOnlineTeluguMovies("primary_release_date.desc", limit),
     collectOnlineTeluguMovies("popularity.desc", limit),
+    // Films the tracker lists but TMDB has no streaming provider for yet.
+    collectDiscoveredTeluguMovies(
+      {
+        sort_by: "primary_release_date.desc",
+        "primary_release_date.gte": isoDaysAgo(today, OTT_RECENT_RELEASE_DAYS),
+        "primary_release_date.lte": today,
+      },
+      { minResults: limit }
+    ).catch(() => [] as Movie[]),
+    getTeluguOttCalendar().catch(() => [] as OttCalendarEntry[]),
   ]);
+  const matchPool = dedupeMovies([...newest, ...popular, ...recent]);
+  const catalogue = dedupeMovies([...newest, ...popular]);
 
-  const visible = await adjustMovies(dedupeMovies(mergeUnique(newest, popular)));
-  return withMovieAssetList(sortBrowseMovies(visible, "newest"));
+  const resolved = await Promise.all(
+    calendar.filter(isOttFilm).map(async (entry) => ({
+      date: entry.date as string,
+      platform: entry.platform,
+      movie: await resolveOttMovie(entry, matchPool),
+    }))
+  );
+
+  const tracked = new Map<number, Movie>();
+  const notYetStreaming = new Set<number>();
+  for (const { date, platform, movie } of resolved) {
+    if (!movie) continue;
+    if (date > today) {
+      notYetStreaming.add(movie.id);
+      continue;
+    }
+    const current = tracked.get(movie.id)?.streaming;
+    if (!current || date > current.date) {
+      tracked.set(movie.id, { ...movie, streaming: { date, platform } });
+    }
+  }
+
+  const untracked = catalogue.filter(
+    (movie) => !tracked.has(movie.id) && !notYetStreaming.has(movie.id)
+  );
+  const visible = await adjustMovies([...tracked.values(), ...untracked]);
+  return withMovieAssetList(sortBrowseMovies(visible, "streaming"));
 }
 
 /**
@@ -1155,7 +1277,7 @@ export async function browseTeluguMovies({
       break;
     case "online":
       pool = await getTeluguMoviesOnline(ONLINE_BROWSE_LIMIT);
-      sort = "newest";
+      sort = "streaming";
       break;
     case "az":
       pool = everything;

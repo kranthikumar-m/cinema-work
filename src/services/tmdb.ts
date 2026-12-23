@@ -131,6 +131,12 @@ export async function searchMovies(
   return tmdbFetch("/search/movie", { query, page: String(page) });
 }
 
+export async function getMovieAlternativeTitles(
+  id: number
+): Promise<{ titles: { title: string }[] }> {
+  return tmdbFetch(`/movie/${id}/alternative_titles`);
+}
+
 // Resolves a TMDB movie from an external IMDb id (e.g. "tt1234567").
 export async function findMovieByImdbId(
   imdbId: string

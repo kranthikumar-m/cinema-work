@@ -23,6 +23,9 @@ interface MovieCardProps {
 export function MovieCard({ movie, priority = false, linkBase = "/movie" }: MovieCardProps) {
   const hasPoster = Boolean(movie.poster_path || movie.poster_url);
   const releaseLabel = movie.release_date ? formatDate(movie.release_date) : "Coming soon";
+  const streamingLabel = movie.streaming
+    ? `${movie.streaming.platform} · ${formatDate(movie.streaming.date)}`
+    : null;
   const genres = genreNames(movie.genre_ids);
   const year = movie.release_date ? movie.release_date.slice(0, 4) : null;
 
@@ -31,7 +34,7 @@ export function MovieCard({ movie, priority = false, linkBase = "/movie" }: Movi
       <Link
         href={`${linkBase}/${movie.id}`}
         className="absolute inset-0 block outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent)]"
-        aria-label={`${movie.title}, ${releaseLabel}`}
+        aria-label={`${movie.title}, ${streamingLabel ?? releaseLabel}`}
       >
         {hasPoster ? (
           <Image
@@ -52,13 +55,13 @@ export function MovieCard({ movie, priority = false, linkBase = "/movie" }: Movi
           <h3 className="line-clamp-2 font-[family-name:var(--font-heading)] text-[13px] font-semibold leading-tight text-white">
             {movie.title}
           </h3>
-          <p className="mt-1 text-[10.5px] text-white/60">{releaseLabel}</p>
+          <p className="mt-1 text-[10.5px] text-white/60">{streamingLabel ?? releaseLabel}</p>
         </div>
 
         {/* Hover card */}
         <div className="tile-hover-card absolute inset-0 flex translate-y-6 flex-col justify-end p-3.5 opacity-0 transition-all duration-300 motion-reduce:transition-none group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
           <p className="eyebrow-label text-[var(--color-accent)]">
-            {movie.release_date ? `Release · ${releaseLabel}` : "Coming soon"}
+            {streamingLabel ?? (movie.release_date ? `Release · ${releaseLabel}` : "Coming soon")}
           </p>
           <div className="mt-1.5 flex items-start justify-between gap-2">
             <h3 className="line-clamp-2 font-[family-name:var(--font-heading)] text-[15px] font-bold leading-tight text-white">

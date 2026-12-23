@@ -39,6 +39,9 @@ export interface Movie {
   // Admin-curated alternate titles (e.g. an AndhraBoxOffice spelling), shown as
   // tags and usable for search.
   aliases?: string[];
+  // When and where the film landed on an Indian streaming platform. Only set on
+  // the "Movies online" feed, for films the OTT tracker lists.
+  streaming?: { date: string; platform: string };
 }
 
 export interface MovieDetails extends Movie {
