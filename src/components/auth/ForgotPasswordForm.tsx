@@ -11,19 +11,24 @@ interface ForgotPasswordFormProps {
   nextPath?: string;
 }
 
+/** Sent instead of an email while developing without a mail server. */
+interface WithoutMail {
+  resetUrl: string | null;
+}
+
 export function ForgotPasswordForm({ nextPath }: ForgotPasswordFormProps) {
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
-  const [resetUrl, setResetUrl] = useState<string | null>(null);
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [withoutMail, setWithoutMail] = useState<WithoutMail | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSubmitting(true);
     setError(null);
-    setSuccessMessage(null);
-    setResetUrl(null);
+    setSentTo(null);
+    setWithoutMail(null);
 
     try {
       const response = await fetch("/api/auth/forgot-password", {
@@ -33,19 +38,15 @@ export function ForgotPasswordForm({ nextPath }: ForgotPasswordFormProps) {
       });
       const payload = (await response.json()) as {
         error?: string;
-        message?: string;
-        resetUrl?: string | null;
+        withoutMail?: WithoutMail;
       };
 
       if (!response.ok) {
         throw new Error(payload.error || "Unable to send reset instructions.");
       }
 
-      setSuccessMessage(
-        payload.message ||
-          "If an account exists for that email, password reset instructions are ready."
-      );
-      setResetUrl(payload.resetUrl ?? null);
+      setSentTo(email.trim());
+      setWithoutMail(payload.withoutMail ?? null);
     } catch (requestError) {
       setError(
         requestError instanceof Error
@@ -83,22 +84,29 @@ export function ForgotPasswordForm({ nextPath }: ForgotPasswordFormProps) {
         </div>
       ) : null}
 
-      {successMessage ? (
+      {sentTo ? (
         <div className="space-y-3 rounded-2xl border border-[rgba(88,144,104,0.28)] bg-[rgba(35,72,46,0.26)] px-4 py-4 text-sm text-[#d5f3dc]">
-          <p>{successMessage}</p>
-          {resetUrl ? (
-            <p className="break-all text-xs text-[#e8ffe9]">
-              Development reset link:{" "}
-              <a href={resetUrl} className="underline underline-offset-4">
-                {resetUrl}
+          {!withoutMail ? (
+            <p>
+              If <strong className="break-all">{sentTo}</strong> has an account, we&apos;ve sent it
+              a link. It can take a few minutes. If you don&apos;t see it, check your spam folder.
+            </p>
+          ) : withoutMail.resetUrl ? (
+            <p>
+              Email isn&apos;t set up yet, so nothing was sent. On the live site this link is never
+              shown:{" "}
+              <a href={withoutMail.resetUrl} className="break-all underline underline-offset-4">
+                {withoutMail.resetUrl}
               </a>
             </p>
-          ) : null}
+          ) : (
+            <p>Email isn&apos;t set up yet, and no account uses that address.</p>
+          )}
         </div>
       ) : null}
 
       <Button type="submit" size="lg" className="w-full" disabled={submitting}>
-        {submitting ? "Sending..." : "Send Reset Instructions"}
+        {submitting ? "Sending…" : sentTo ? "Send again" : "Send reset link"}
       </Button>
 
       <p className="text-sm text-[var(--color-muted-strong)]">

@@ -413,7 +413,7 @@ interface StorageProvider {
   deleteUsedOrExpiredPasswordResetTokens(nowIso: string): Promise<void>;
   createPasswordResetToken(input: CreatePasswordResetTokenRecordInput): Promise<void>;
   getPasswordResetTokenByHash(tokenHash: string): Promise<DatabasePasswordResetTokenRow | null>;
-  markPasswordResetTokenUsed(id: number, usedAt: string): Promise<void>;
+  deletePasswordResetTokensForUser(userId: number): Promise<void>;
   getBackdropOverride(movieId: number): Promise<DatabaseBackdropOverrideRow | null>;
   upsertBackdropOverride(
     input: UpsertBackdropOverrideRecordInput
@@ -1276,10 +1276,8 @@ function createSqliteStorageProvider(databaseUrl: string): StorageProvider {
           .get<DatabasePasswordResetTokenRow>(tokenHash) ?? null
       );
     },
-    async markPasswordResetTokenUsed(id, usedAt) {
-      database
-        .prepare("UPDATE password_reset_tokens SET used_at = ? WHERE id = ?")
-        .run(usedAt, id);
+    async deletePasswordResetTokensForUser(userId) {
+      database.prepare("DELETE FROM password_reset_tokens WHERE user_id = ?").run(userId);
     },
     async getBackdropOverride(movieId) {
       return (
@@ -2262,14 +2260,11 @@ function createSupabaseStorageProvider(databaseUrl: string): StorageProvider {
         token_hash: `eq.${tokenHash}`,
       });
     },
-    async markPasswordResetTokenUsed(id, usedAt) {
+    async deletePasswordResetTokensForUser(userId) {
       await request("password_reset_tokens", {
-        method: "PATCH",
+        method: "DELETE",
         query: {
-          id: `eq.${id}`,
-        },
-        body: {
-          used_at: usedAt,
+          user_id: `eq.${userId}`,
         },
       });
     },
@@ -3034,8 +3029,8 @@ export async function getPasswordResetTokenRecordByHash(tokenHash: string) {
   return requireStorageProvider().getPasswordResetTokenByHash(tokenHash);
 }
 
-export async function markPasswordResetTokenRecordUsed(id: number, usedAt: string) {
-  return requireStorageProvider().markPasswordResetTokenUsed(id, usedAt);
+export async function deletePasswordResetTokenRecordsForUser(userId: number) {
+  return requireStorageProvider().deletePasswordResetTokensForUser(userId);
 }
 
 export async function getMovieBackdropOverrideRecord(movieId: number) {

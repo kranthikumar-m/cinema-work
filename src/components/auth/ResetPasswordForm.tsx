@@ -78,7 +78,7 @@ export function ResetPasswordForm({
     return (
       <div className="space-y-5">
         <div className="rounded-2xl border border-[rgba(220,95,95,0.28)] bg-[rgba(108,28,28,0.28)] px-4 py-4 text-sm text-[#ffcfcc]">
-          A reset token is required. Request a new password reset email to continue.
+          This link is incomplete. Open the full link from your email, or request a new one.
         </div>
         <Link href="/forgot-password" className="text-sm text-[var(--color-accent)] transition hover:text-[var(--color-accent-strong)]">
           Request a new reset link
@@ -91,7 +91,11 @@ export function ResetPasswordForm({
     <form onSubmit={handleSubmit} className="space-y-5">
       {!tokenValid ? (
         <div className="rounded-2xl border border-[rgba(220,95,95,0.28)] bg-[rgba(108,28,28,0.28)] px-4 py-4 text-sm text-[#ffcfcc]">
-          This reset link is invalid or has expired. Request a fresh link to continue.
+          This link has expired or was already used.{" "}
+          <Link href="/forgot-password" className="underline underline-offset-4">
+            Request a new one
+          </Link>
+          .
         </div>
       ) : null}
 

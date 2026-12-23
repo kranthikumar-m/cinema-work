@@ -38,8 +38,8 @@ export default function PrivacyPage() {
           </li>
         </ul>
         <p>
-          The companies that host the site and its database process this information for us, and may
-          keep technical logs of visits.
+          The companies that host the site and its database, and that send our password reset
+          emails, process this information for us. They may keep technical logs.
         </p>
       </TextSection>
 

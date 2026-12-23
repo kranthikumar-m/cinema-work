@@ -29,7 +29,7 @@ export default async function ForgotPasswordPage({
     <AuthPageShell
       eyebrow="Password recovery"
       title="Forgot password"
-      description="Request a secure reset link. The flow is token-based, time-limited, and ready for email-provider integration in production."
+      description="Enter the email address you signed up with, and we'll send you a link to choose a new password."
     >
       <ForgotPasswordForm nextPath={nextPath} />
     </AuthPageShell>

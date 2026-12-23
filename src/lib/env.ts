@@ -64,6 +64,11 @@ export const env = {
   GENIUS_ACCESS_TOKEN: getOptionalEnvVar("GENIUS_ACCESS_TOKEN"),
   CRON_SECRET: getOptionalEnvVar("CRON_SECRET"),
   CONTACT_EMAIL: getOptionalEnvVar("CONTACT_EMAIL"),
+  SMTP_HOST: getOptionalEnvVar("SMTP_HOST") || "smtp.gmail.com",
+  SMTP_PORT: Number(getOptionalEnvVar("SMTP_PORT")) || 465,
+  SMTP_USER: getOptionalEnvVar("SMTP_USER"),
+  SMTP_PASSWORD: getOptionalEnvVar("SMTP_PASSWORD"),
+  MAIL_FROM: getOptionalEnvVar("MAIL_FROM"),
   TWITTER_MENTIONS_API_KEY: getOptionalEnvVar("TWITTER_MENTIONS_API_KEY"),
   TWITTER_MENTIONS_API_URL: getOptionalEnvVar(
     "TWITTER_MENTIONS_API_URL",

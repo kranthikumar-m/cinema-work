@@ -21,7 +21,7 @@ import {
   getUserRecordById,
   getUserRecordByIdentifier,
   listUserRecords,
-  markPasswordResetTokenRecordUsed,
+  deletePasswordResetTokenRecordsForUser,
   prunePasswordResetTokenRecords,
   updateUserRecord,
 } from "@/lib/database";
@@ -531,14 +531,15 @@ export async function requireLoggedOutUser() {
   }
 }
 
-export async function requestPasswordReset(email: string) {
+/** A one-time reset link and the address to send it to, or null if no account matches. */
+export async function requestPasswordReset(email: string, siteUrl: string) {
   await ensureBootstrapAdminUser();
   await deleteExpiredPasswordResetTokens();
 
   const user = await findUserRowByEmail(email);
 
   if (!user || !user.is_active) {
-    return { resetUrl: null, token: null };
+    return null;
   }
 
   const token = randomBytes(32).toString("base64url");
@@ -553,11 +554,10 @@ export async function requestPasswordReset(email: string) {
     createdAt: timestamp,
   });
 
-  const resetUrl = `${env.NEXT_PUBLIC_SITE_URL}/reset-password?token=${token}`;
-
   return {
-    token,
-    resetUrl,
+    // From the account, as the typed address can match it without being identical.
+    email: user.email,
+    resetUrl: new URL(`/reset-password?token=${token}`, siteUrl).toString(),
   };
 }
 
@@ -589,8 +589,8 @@ export async function resetPasswordWithToken(token: string, newPassword: string)
     passwordHash: hashPassword(newPassword),
     updatedAt: timestamp,
   });
-  await markPasswordResetTokenRecordUsed(resetToken.id, timestamp);
-
+  // Every link sent so far, not only this one, so an older email can't be used.
+  await deletePasswordResetTokenRecordsForUser(resetToken.userId);
   await invalidateSessionsForUser(resetToken.userId);
 }
 

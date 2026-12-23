@@ -3,7 +3,11 @@ import { ResetPasswordForm } from "@/components/auth/ResetPasswordForm";
 import { requireLoggedOutUser, verifyPasswordResetToken } from "@/lib/auth";
 import { privatePageMetadata } from "@/lib/seo";
 
-export const metadata = privatePageMetadata("Reset Password");
+export const metadata = {
+  ...privatePageMetadata("Reset Password"),
+  // The link in the address bar is secret, so other sites must not see it.
+  referrer: "no-referrer" as const,
+};
 
 interface ResetPasswordPageProps {
   searchParams?: {
@@ -26,7 +30,7 @@ export default async function ResetPasswordPage({
     <AuthPageShell
       eyebrow="Password recovery"
       title="Reset password"
-      description="Choose a new password for your account. Reset tokens expire automatically and are invalidated once used."
+      description="Choose a new password. You'll be signed out on your other devices."
     >
       <ResetPasswordForm token={token} tokenValid={tokenValid} />
     </AuthPageShell>
