@@ -1,20 +1,24 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowLeft,
   Building2,
+  CalendarDays,
   Clapperboard,
   Images,
+  IndianRupee,
   Info,
   LayoutGrid,
+  MapPin,
   MessageSquareQuote,
   Mic2,
   Music4,
   Newspaper,
   PlayCircle,
   Star,
+  Ticket,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -31,6 +35,7 @@ export const MOVIE_SECTIONS: { id: string; label: string; icon: LucideIcon }[] =
   { id: "songs", label: "Music", icon: Music4 },
   { id: "videos", label: "Videos", icon: PlayCircle },
   { id: "gallery", label: "Gallery", icon: Images },
+  { id: "box-office", label: "Box Office", icon: IndianRupee },
   { id: "interviews", label: "Interviews", icon: Mic2 },
   { id: "news", label: "Feeds", icon: Newspaper },
   { id: "details", label: "Details", icon: MessageSquareQuote },
@@ -38,16 +43,26 @@ export const MOVIE_SECTIONS: { id: string; label: string; icon: LucideIcon }[] =
   { id: "similar", label: "Similar", icon: Clapperboard },
 ];
 
+/** Sections of a movie's full box office report (`movie/[id]/box-office`). */
+const REPORT_SECTIONS: typeof MOVIE_SECTIONS = [
+  { id: "summary", label: "Summary", icon: IndianRupee },
+  { id: "daily", label: "Daily", icon: CalendarDays },
+  { id: "areas", label: "Areas", icon: MapPin },
+  { id: "theatres", label: "Theatres", icon: Ticket },
+];
+
 /**
  * Hook shared by the desktop rail and the mobile sub-nav: which sections exist
  * on the current page, and which one is under the viewport's reading line.
  */
 export function useMovieSections() {
+  const pathname = usePathname();
   const [present, setPresent] = useState<typeof MOVIE_SECTIONS>([]);
   const [activeId, setActiveId] = useState<string>("overview");
 
   useEffect(() => {
-    const found = MOVIE_SECTIONS.filter((section) => document.getElementById(section.id));
+    const sections = pathname.endsWith("/box-office") ? REPORT_SECTIONS : MOVIE_SECTIONS;
+    const found = sections.filter((section) => document.getElementById(section.id));
     setPresent(found);
     if (found.length && !found.some((section) => section.id === activeId)) {
       setActiveId(found[0].id);
@@ -65,16 +80,19 @@ export function useMovieSections() {
           if (entry.isIntersecting) visible.add(entry.target.id);
           else visible.delete(entry.target.id);
         }
-        const current = found.find((section) => visible.has(section.id));
+        // The menu's order differs from the page's, so go by position.
+        const current = elements
+          .filter((el) => visible.has(el.id))
+          .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0];
         if (current) setActiveId(current.id);
       },
       { rootMargin: "-120px 0px -55% 0px", threshold: 0 }
     );
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-    // The section list only changes with the page, which remounts this hook.
+    // The section list only changes with the page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [pathname]);
 
   return { present, activeId, setActiveId };
 }

@@ -30,6 +30,7 @@ const MAX_DAYS_AFTER_RELEASE = 170;
 const MIN_JOINED_TITLE_LENGTH = 7;
 const MIN_SHORTENED_NAME_LENGTH = 14;
 const AREA_TOTAL_TOLERANCE = 0.02;
+const BUSINESS_TOTAL_TOLERANCE = 0.03;
 
 /** Collections by distribution area, in crore. */
 export interface AreaSplit {
@@ -42,6 +43,8 @@ export interface AreaSplit {
   elsewhere: number;
   /** Whether the areas add up to the worldwide share or the gross. */
   basis: "share" | "gross";
+  /** Andhra's districts, when listed one by one. */
+  districts?: { name: string; amount: number }[];
 }
 
 export interface T2bReport {
@@ -64,6 +67,8 @@ export interface T2bReport {
   /** Worldwide gross per day, from day 1. */
   dailyGross: number[];
   areas?: AreaSplit | null;
+  /** What distributors paid per area. */
+  businessAreas?: AreaSplit | null;
 }
 
 export interface T2bReview {
@@ -239,7 +244,16 @@ function readDailyGross(text: string, lastDay: number): number[] {
   return days;
 }
 
-type Area = Exclude<keyof AreaSplit, "basis">;
+export type Area = Exclude<keyof AreaSplit, "basis" | "districts">;
+
+const DISTRICT_NAMES: Record<string, string> = {
+  ua: "Uttarandhra",
+  east: "East Godavari",
+  west: "West Godavari",
+  guntur: "Guntur",
+  krishna: "Krishna",
+  nellore: "Nellore",
+};
 
 function toArea(label: string): Area | null {
   if (/^nizam$/i.test(label)) return "nizam";
@@ -253,13 +267,16 @@ function toArea(label: string): Area | null {
   return null;
 }
 
-/**
- * The area-wise collections. A report can hold several such lists (the Telugu
- * version, the total, the pre-release business), each starting with Nizam, so
- * only one that adds up to the film's own total is accepted.
- */
-function readAreas(text: string, totals: { gross: number; share: number }): AreaSplit | null {
-  const lists: { amounts: Record<Area, number>; quotesGross: boolean }[] = [];
+interface AreaList {
+  amounts: Record<Area, number>;
+  districts: { name: string; amount: number }[];
+  quotesGross: boolean;
+  total: number;
+}
+
+/** Every area list in a report; each starts with Nizam. */
+function readAreaLists(text: string): AreaList[] {
+  const lists: AreaList[] = [];
   const areaLine = new RegExp(String.raw`^[^A-Za-z]*([A-Za-z+ ]{2,20}?)\s*[:=-]+\s*${AMOUNT}`, "i");
 
   for (const line of text.split("\n")) {
@@ -268,31 +285,63 @@ function readAreas(text: string, totals: { gross: number; share: number }): Area
     if (!match || !area) continue;
     if (area === "nizam") {
       const empty = { nizam: 0, ceeded: 0, andhra: 0, restOfIndia: 0, overseas: 0, elsewhere: 0 };
-      lists.push({ amounts: empty, quotesGross: false });
+      lists.push({ amounts: empty, districts: [], quotesGross: false, total: 0 });
     }
     const list = lists.at(-1);
     if (!list) continue;
-    list.amounts[area] += toCrore(match[2], match[3]);
+    const amount = toCrore(match[2], match[3]);
+    list.amounts[area] += amount;
+    list.total += amount;
+    const district = DISTRICT_NAMES[match[1].trim().toLowerCase()];
+    if (district) list.districts.push({ name: district, amount });
     if (/gross/i.test(line)) list.quotesGross = true;
   }
+  return lists;
+}
 
-  for (const [index, { amounts, quotesGross }] of lists.entries()) {
+function toAreaSplit({ amounts, districts }: AreaList, basis: AreaSplit["basis"]): AreaSplit {
+  return { ...amounts, basis, ...(districts.length ? { districts } : {}) };
+}
+
+/**
+ * The area-wise collections. A report can also list the Telugu version and the
+ * pre-release business, so only a list that adds up to the film's own total
+ * is accepted.
+ */
+function readAreas(
+  lists: AreaList[],
+  totals: { gross: number; share: number }
+): AreaSplit | null {
+  for (const [index, list] of lists.entries()) {
     // Later lists are usually what distributors paid, unless they quote grosses.
-    if (index > 0 && !quotesGross) continue;
-    const total = Object.values(amounts).reduce((sum, amount) => sum + amount, 0);
+    if (index > 0 && !list.quotesGross) continue;
     for (const basis of ["share", "gross"] as const) {
-      if (Math.abs(total / totals[basis] - 1) <= AREA_TOTAL_TOLERANCE) {
-        return { ...amounts, basis };
+      if (Math.abs(list.total / totals[basis] - 1) <= AREA_TOTAL_TOLERANCE) {
+        return toAreaSplit(list, basis);
       }
     }
   }
   return null;
 }
 
-/** Days covered by a headline: "12 DAYS", "2 Weeks(14 Days)"; null when final. */
+/** What distributors paid per area: a later list that adds up to the business. */
+function readBusinessAreas(lists: AreaList[], business: number | null): AreaSplit | null {
+  if (!business) return null;
+  const list = lists
+    .slice(1)
+    .find(
+      (item) =>
+        !item.quotesGross && Math.abs(item.total / business - 1) <= BUSINESS_TOTAL_TOLERANCE
+    );
+  return list ? toAreaSplit(list, "share") : null;
+}
+
+/** Days covered: "12 DAYS", "1st Day", "2 Weeks(14 Days)"; null when final. */
 function readDays(title: string): number | null {
-  const match = title.match(/(\d+)\s*days?\b/i);
-  return match ? Number(match[1]) : null;
+  const days = title.match(/(\d+)\s*(?:st|nd|rd|th)?\s*days?\b/i);
+  if (days) return Number(days[1]);
+  const weeks = title.match(/(\d+)\s*(?:st|nd|rd|th)?\s*weeks?\b/i);
+  return weeks ? Number(weeks[1]) * 7 : null;
 }
 
 export function parseReport(post: WordPressPost, movieId: number): T2bReport | null {
@@ -310,6 +359,8 @@ export function parseReport(post: WordPressPost, movieId: number): T2bReport | n
   const teluguMatch = teluguLine ? readGrossAndShare(teluguLine) : null;
   const breakEven = readAmountAfter(text, /.*Break\s*Even/i);
   const days = readDays(toText(post.title.rendered));
+  const areaLists = readAreaLists(text);
+  const business = readAmountAfter(text, /.*Overall\s*(WW\s*)?Business/i);
 
   return {
     movieId,
@@ -319,12 +370,13 @@ export function parseReport(post: WordPressPost, movieId: number): T2bReport | n
     worldwideGross: totals.gross,
     worldwideShare: totals.share,
     teluguStatesGross: teluguMatch?.gross ?? null,
-    business: readAmountAfter(text, /.*Overall\s*(WW\s*)?Business/i),
+    business,
     breakEven,
     recovery: toRecovery(totals.share, breakEven),
     verdict: readVerdict(text),
     dailyGross: readDailyGross(text, days ?? 60),
-    areas: readAreas(text, totals),
+    areas: readAreas(areaLists, totals),
+    businessAreas: readBusinessAreas(areaLists, business),
   };
 }
 
@@ -339,12 +391,11 @@ function readReportHeading(text: string): { name: string; days: number | null } 
         /[A-Za-z].*(Total|Collections?).*Report/i.test(item) && /(Day|Week|Total|Run)/i.test(item)
     );
   if (!line) return null;
-  const count = line.match(/(\d+)\s*(?:st|nd|rd|th)?\s*(day|week)s?\b/i);
   return {
     name: line
       .replace(/^.*?Here\s*is\s*/i, "")
       .replace(/\b(movie|\d+\s*(st|nd|rd|th)?\s*(days?|weeks?)|total|ww|world).*$/i, ""),
-    days: count ? Number(count[1]) * (/week/i.test(count[2]) ? 7 : 1) : null,
+    days: readDays(line),
   };
 }
 
@@ -440,6 +491,10 @@ export function combineReports<T extends T2bReport>(reports: T[]): T {
     ...best,
     breakEven,
     business: best.business ?? newestFirst.find((report) => report.business)?.business ?? null,
+    businessAreas:
+      best.businessAreas ??
+      newestFirst.find((report) => report.businessAreas)?.businessAreas ??
+      null,
     recovery: toRecovery(best.worldwideShare, breakEven),
     verdict: best.verdict ?? newestFirst.find((report) => report.verdict)?.verdict ?? null,
     dailyGross: extendDailyGross(reports),
@@ -493,7 +548,7 @@ async function collectEnglishReports(
     for (const post of posts) {
       const title = toText(post.title.rendered);
       if (!/WW\s*Collections/i.test(title) || /\bversion\b/i.test(title)) continue;
-      const headline = title.replace(/\b(\d+\s*(days?|weeks?)|total|ww|movie)\b.*$/i, "");
+      const headline = title.replace(/\b(\d+\s*(st|nd|rd|th)?\s*(days?|weeks?)|total|ww|movie)\b.*$/i, "");
       const film = findFilm(headline, post.date.slice(0, 10), films);
       // Newest first; a spare covers a report we can't read.
       if (film) latest.set(film.id, [...(latest.get(film.id) ?? []), post].slice(0, 3));
@@ -562,7 +617,7 @@ function filmsInPlay(films: FilmRef[], since: string, until: string): FilmRef[] 
 // Reports for films still running change daily; older ones are settled.
 const getRecentReports = cacheNonEmpty(
   (films: FilmRef[], today: string) => collectReports(films, daysBefore(today, RECENT_DAYS)),
-  ["t2b-recent-v3"],
+  ["t2b-recent-v4"],
   { revalidate: 3 * 3600 }
 );
 
@@ -571,7 +626,7 @@ const getSettledReports = cacheNonEmpty(
     loaded: true,
     reports: await collectReports(films, since, until),
   }),
-  ["t2b-settled-v3"],
+  ["t2b-settled-v4"],
   { revalidate: 7 * 86400 },
   (result) => !result.loaded
 );

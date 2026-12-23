@@ -34,6 +34,11 @@ function figureClass(entry: BoxOfficeEntry): string {
   return entry.amount < 0 ? "text-[#f0a8a0]" : "text-[var(--color-accent-strong)]";
 }
 
+/** Films known only from Wikipedia have no report page. */
+function hasReport(entry: BoxOfficeEntry): boolean {
+  return entry.source === "t2blive" || entry.source === "sacnic";
+}
+
 function EntryLink({
   entry,
   className,
@@ -45,7 +50,7 @@ function EntryLink({
 }) {
   return entry.movieId ? (
     <Link
-      href={`/movie/${entry.movieId}#box-office`}
+      href={`/movie/${entry.movieId}${hasReport(entry) ? "/box-office" : "#box-office"}`}
       className={cn("group transition-colors", className)}
     >
       {children}

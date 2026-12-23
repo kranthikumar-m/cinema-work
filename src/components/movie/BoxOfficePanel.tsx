@@ -1,5 +1,13 @@
-import { ChevronDown, ExternalLink } from "lucide-react";
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { DailyBars } from "@/components/box-office/DailyBars";
+import {
+  AREAS,
+  consecutiveDays,
+  RecoveryBar,
+  SourceLink,
+  Stat,
+} from "@/components/box-office/report-parts";
 import { VerdictBadge } from "@/components/box-office/VerdictBadge";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { cn, formatDate } from "@/lib/utils";
@@ -8,28 +16,8 @@ import { sacnicFilmUrl, type SacnicDay, type SacnicDetails } from "@/services/sa
 import type { AreaSplit } from "@/services/t2blive";
 
 const MAX_DAY_BARS = 14;
-const MAX_TABLE_DAYS = 28;
+const TOP_CITIES = 3;
 const COLUMNS = "lg:grid-cols-[1.1fr_1fr_1.1fr]";
-
-const AREAS: { key: Exclude<keyof AreaSplit, "basis">; label: string }[] = [
-  { key: "nizam", label: "Nizam" },
-  { key: "ceeded", label: "Ceeded" },
-  { key: "andhra", label: "Andhra" },
-  { key: "restOfIndia", label: "Rest of India" },
-  { key: "overseas", label: "Overseas" },
-  { key: "elsewhere", label: "Everywhere else" },
-];
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="min-w-0">
-      <dt className="text-xs text-[var(--color-muted-strong)]">{label}</dt>
-      <dd className="mt-0.5 font-[family-name:var(--font-heading)] text-lg font-bold text-[var(--color-text)]">
-        {value}
-      </dd>
-    </div>
-  );
-}
 
 function AreaBars({ areas }: { areas: AreaSplit }) {
   const rows = AREAS.map(({ key, label }) => ({ label, amount: areas[key] })).filter(
@@ -68,71 +56,6 @@ function AreaBars({ areas }: { areas: AreaSplit }) {
   );
 }
 
-interface DayFigures {
-  amount: number;
-  occupancy: number | null;
-}
-
-function DayTable({ days }: { days: DayFigures[] }) {
-  return (
-    <ol className="mt-3 grid gap-x-8 text-xs sm:grid-cols-2 lg:grid-cols-4">
-      {days.map(({ amount, occupancy }, index) => {
-        const before = days[index - 1]?.amount;
-        const change = before ? Math.round((amount / before - 1) * 100) : null;
-        return (
-          <li
-            key={index}
-            className="flex items-baseline gap-2 border-b border-[rgba(255,255,255,0.05)] py-1.5"
-          >
-            <span className="w-11 text-[var(--color-muted-strong)]">Day {index + 1}</span>
-            {occupancy !== null ? (
-              <span className="tabular-nums text-[var(--color-muted)]">
-                {Math.round(occupancy)}% occ.
-              </span>
-            ) : null}
-            <span className="ml-auto tabular-nums text-[var(--color-text)]">
-              {formatCrore(amount)}
-            </span>
-            <span
-              className={cn(
-                "w-11 text-right tabular-nums",
-                !change
-                  ? "text-[var(--color-muted)]"
-                  : change > 0
-                    ? "text-[#8fd6ac]"
-                    : "text-[#f0a8a0]"
-              )}
-            >
-              {change === null ? "" : `${change > 0 ? "+" : change < 0 ? "−" : ""}${Math.abs(change)}%`}
-            </span>
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
-
-function SourceLink({ href, children }: { href: string; children: string }) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="inline-flex items-center gap-1 font-semibold text-[var(--color-accent)] hover:underline"
-    >
-      {children}
-      <ExternalLink className="h-3 w-3" />
-    </a>
-  );
-}
-
-/** Sacnic's days from day 1 up to the first gap. */
-function consecutiveDays(details: SacnicDetails | null): SacnicDay[] {
-  const days = details?.days ?? [];
-  const gap = days.findIndex((item, index) => item.day !== index + 1);
-  return gap === -1 ? days : days.slice(0, gap);
-}
-
 /** The days worth charting, or none when there are too few to show a trend. */
 function occupancyDays(days: SacnicDay[]): SacnicDay[] {
   const shown = days.filter((item) => item.occupancy !== null).slice(0, MAX_DAY_BARS);
@@ -165,7 +88,7 @@ function OccupancyStats({ theatres, days }: { theatres: TheatreFigures; days: Sa
   );
 }
 
-/** Hidden on phones, where the day-by-day table carries the same figures. */
+/** Hidden on phones to keep the panel short; the full report has it. */
 function OccupancyBars({ days, className }: { days: SacnicDay[]; className?: string }) {
   const last = days[days.length - 1];
   return (
@@ -201,7 +124,7 @@ function TopCities({ details }: { details: SacnicDetails }) {
         Top cities on day {details.lastDay}
       </h3>
       <ul className="space-y-2 text-xs">
-        {details.cities.map((city) => (
+        {details.cities.slice(0, TOP_CITIES).map((city) => (
           <li key={city.name} className="flex justify-between gap-3">
             <span className="truncate text-[var(--color-text)]">{city.name}</span>
             <span className="tabular-nums text-[var(--color-muted-strong)]">
@@ -215,6 +138,7 @@ function TopCities({ details }: { details: SacnicDetails }) {
 }
 
 interface BoxOfficePanelProps {
+  movieId: number;
   report: FilmReport | null;
   theatres: TheatreFigures | null;
 }
@@ -223,13 +147,9 @@ interface BoxOfficePanelProps {
  * A film's box office at a glance. T2BLive's report leads; Sacnic adds
  * occupancy and India net, and stands in for films T2BLive doesn't cover.
  */
-export function BoxOfficePanel({ report, theatres }: BoxOfficePanelProps) {
+export function BoxOfficePanel({ movieId, report, theatres }: BoxOfficePanelProps) {
   const sacnicDays = consecutiveDays(theatres?.details ?? null);
   const amounts = report ? report.dailyGross : sacnicDays.map((item) => item.net);
-  const dayFigures = amounts.map((amount, index) => ({
-    amount,
-    occupancy: sacnicDays[index]?.occupancy ?? null,
-  }));
   const bars = amounts.slice(0, MAX_DAY_BARS);
   const hasDays = bars.length >= 3;
   const areas = report?.areas ?? null;
@@ -241,9 +161,11 @@ export function BoxOfficePanel({ report, theatres }: BoxOfficePanelProps) {
   const total = report?.worldwideGross ?? theatres?.film.worldwideGross ?? null;
   const runDays = report ? report.days : theatres?.isRunning ? theatres.details?.lastDay : null;
 
+  const reportHref = `/movie/${movieId}/box-office`;
+
   return (
     <section id="box-office" className="mt-12 scroll-mt-[112px] lg:scroll-mt-6">
-      <SectionHeader title="Box Office" href="/box-office" />
+      <SectionHeader title="Box Office" href={reportHref} linkText="Full report" />
       <div className="rounded-2xl border border-[var(--color-border)] bg-[rgba(15,19,34,0.5)] p-5">
         <div
           className={cn(
@@ -282,15 +204,7 @@ export function BoxOfficePanel({ report, theatres }: BoxOfficePanelProps) {
             ) : null}
             {recovery !== null ? (
               <div className="mt-4">
-                <div
-                  aria-hidden="true"
-                  className="h-1.5 overflow-hidden rounded-full bg-[rgba(194,154,98,0.18)]"
-                >
-                  <div
-                    className="h-full rounded-full bg-[var(--color-accent)]"
-                    style={{ width: `${Math.min(100, recovery)}%` }}
-                  />
-                </div>
+                <RecoveryBar recovery={recovery} />
                 <p className="mt-1.5 text-xs text-[var(--color-muted-strong)]">
                   {recovery >= 100
                     ? `Broke even: earned ${recovery}% of its target`
@@ -340,22 +254,17 @@ export function BoxOfficePanel({ report, theatres }: BoxOfficePanelProps) {
           </div>
         ) : null}
 
-        {hasDays ? (
-          <details className="group mt-5 border-t border-[rgba(255,255,255,0.06)] pt-3">
-            <summary className="flex cursor-pointer list-none items-center gap-1.5 text-xs font-semibold text-[var(--color-accent)] [&::-webkit-details-marker]:hidden">
-              Day-by-day figures
-              <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" />
-            </summary>
-            <DayTable days={dayFigures.slice(0, MAX_TABLE_DAYS)} />
-          </details>
-        ) : null}
+        <div className="mt-5 border-t border-[rgba(255,255,255,0.06)] pt-4">
+          <Link
+            href={reportHref}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(194,154,98,0.46)] bg-[var(--color-accent-soft)] px-4 py-2 text-sm font-semibold text-[var(--color-accent)] transition-colors hover:bg-[rgba(194,154,98,0.24)]"
+          >
+            {report ? "Daily collections, areas and business" : "Daily collections and occupancy"}
+            <ChevronRight className="h-4 w-4" />
+          </Link>
+        </div>
 
-        <p
-          className={cn(
-            "text-[11px] text-[var(--color-muted)]",
-            hasDays ? "mt-3" : "mt-5 border-t border-[rgba(255,255,255,0.06)] pt-3"
-          )}
-        >
+        <p className="mt-3 text-[11px] text-[var(--color-muted)]">
           Estimates by{" "}
           {report ? (
             <>

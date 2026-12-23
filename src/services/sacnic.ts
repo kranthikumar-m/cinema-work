@@ -11,7 +11,7 @@ import { cacheNonEmpty } from "@/lib/cache-non-empty";
 const BASE_URL = "https://sacnic.com";
 const HEADERS = { "user-agent": "TeluguCinemaUpdatesBot/1.0", accept: "text/html" };
 const TIMEOUT_MS = 6000;
-const TOP_CITIES = 3;
+const MAX_CITIES = 10;
 // Premieres before day 1 are in the total but not always in the table.
 const DAILY_TOTAL_TOLERANCE = 0.15;
 
@@ -26,6 +26,8 @@ export interface SacnicFilm {
 
 export interface SacnicDay {
   day: number;
+  /** As printed, e.g. "Dec 11". */
+  date: string;
   /** India net in crore. */
   net: number;
   occupancy: number | null;
@@ -37,7 +39,7 @@ export interface SacnicDetails {
   lastDay: number;
   days: SacnicDay[];
   latest: { occupancy: number; shows: number | null; tickets: string | null } | null;
-  cities: { name: string; share: number }[];
+  cities: { name: string; share: number; occupancy: number | null }[];
 }
 
 export function sacnicFilmUrl(slug: string): string {
@@ -139,6 +141,7 @@ export function parseDayPage(html: string, lastDay: number, indiaNet: number): S
     if (!day || day > lastDay || net === null) continue;
     days.push({
       day,
+      date: cells[1] ?? "",
       net,
       occupancy: toNumber(cells[4]?.match(/[\d.]+% occ/)?.[0]),
       shows: toNumber(cells[4]?.match(/[\d,]+ shows/)?.[0]),
@@ -155,15 +158,19 @@ export function parseDayPage(html: string, lastDay: number, indiaNet: number): S
 
   const cityList = html.match(/data-dim="cities"[\s\S]*?(?=data-dim="|<\/table>)/)?.[0] ?? "";
   const cities = Array.from(
-    cityList.matchAll(/dd-rank">\d+<\/span><span class="dd-name">([^<]+)[\s\S]*?dd-share">([\d.]+)%/g),
-    (match) => ({ name: match[1].replace(/\s*\(.*$/, "").trim(), share: Number(match[2]) })
+    cityList.matchAll(/dd-rank">\d+<\/span><span class="dd-name">([^<]+)[\s\S]*?dd-share">([\d.]+)%(?:(?!dd-rank)[\s\S])*?dd-occ[^>]*>([\d.]+)?/g),
+    (match) => ({
+      name: match[1].replace(/\s*\(.*$/, "").trim(),
+      share: Number(match[2]),
+      occupancy: match[3] ? Number(match[3]) : null,
+    })
   );
 
   return {
     lastDay,
     days: withCroreNets(days, indiaNet).sort((a, b) => a.day - b.day),
     latest: occupancy === null ? null : { occupancy, shows, tickets: readStat(html, "Footfalls") },
-    cities: cities.slice(0, TOP_CITIES),
+    cities: cities.slice(0, MAX_CITIES),
   };
 }
 
@@ -177,14 +184,14 @@ async function loadDetails(slug: string, indiaNet: number): Promise<SacnicDetail
 
 const getRunningDetails = cacheNonEmpty(
   loadDetails,
-  ["sacnic-details-v1"],
+  ["sacnic-details-v2"],
   { revalidate: 6 * 3600 },
   (details) => details === null
 );
 
 const getFinishedDetails = cacheNonEmpty(
   loadDetails,
-  ["sacnic-finished-v1"],
+  ["sacnic-finished-v2"],
   { revalidate: 30 * 86400 },
   (details) => details === null
 );

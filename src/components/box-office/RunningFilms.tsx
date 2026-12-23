@@ -29,7 +29,7 @@ export function RunningFilms({ films }: { films: RunningFilm[] }) {
         {shown.map(({ report, latestDay, change }) => (
           <li key={report.movieId}>
             <Link
-              href={`/movie/${report.movieId}#box-office`}
+              href={`/movie/${report.movieId}/box-office`}
               className="group flex gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3 transition-colors hover:border-[rgba(194,154,98,0.4)]"
             >
               <div className="relative h-[108px] w-[72px] shrink-0 overflow-hidden rounded-lg bg-[var(--color-bg-deep)]">

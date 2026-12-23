@@ -281,6 +281,11 @@ export function formatCrore(amount: number): string {
   return formatGross(`₹${amount} crore`);
 }
 
+/** To two decimals, as reported; for the full report's tables. */
+export function formatCroreExact(amount: number): string {
+  return `₹${amount.toLocaleString("en-IN", { maximumFractionDigits: 2 })} Cr`;
+}
+
 /** The newest report for each film, by movie id. */
 const getFilmReports = cache(async (): Promise<Map<number, FilmReport>> => {
   const [catalog, data] = await Promise.all([

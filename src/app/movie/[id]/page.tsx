@@ -809,7 +809,7 @@ export default async function MovieDetailPage({ params }: Props) {
         <WhereToWatch regions={watchRegions} todayIso={todayIso} />
 
         {earnings?.report || earnings?.theatres ? (
-          <BoxOfficePanel report={earnings.report} theatres={earnings.theatres} />
+          <BoxOfficePanel movieId={id} report={earnings.report} theatres={earnings.theatres} />
         ) : null}
 
         {/* Reviews */}

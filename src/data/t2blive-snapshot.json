@@ -38,7 +38,8 @@
     "overseas": 5.94,
     "elsewhere": 0,
     "basis": "gross"
-   }
+   },
+   "businessAreas": null
   },
   {
    "movieId": 1713050,
@@ -76,7 +77,16 @@
    },
    "title": "Alias Rukmini",
    "posterPath": "/sbm8Rcs9ba0jVO7eAB0efNq6qMi.jpg",
-   "releaseDate": "2026-12-04"
+   "releaseDate": "2026-12-04",
+   "businessAreas": {
+    "nizam": 7.5,
+    "ceeded": 2,
+    "andhra": 8.5,
+    "restOfIndia": 2,
+    "overseas": 4,
+    "elsewhere": 0,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1395627,
@@ -120,6 +130,15 @@
     "overseas": 6.23,
     "elsewhere": 0,
     "basis": "share"
+   },
+   "businessAreas": {
+    "nizam": 14.5,
+    "ceeded": 6.5,
+    "andhra": 14.5,
+    "restOfIndia": 5.5,
+    "overseas": 8,
+    "elsewhere": 0,
+    "basis": "share"
    }
   },
   {
@@ -146,7 +165,8 @@
    },
    "title": "Bhogi",
    "posterPath": "/vxmMTSkoXSYlBWa7I43APetlnbX.jpg",
-   "releaseDate": "2026-11-27"
+   "releaseDate": "2026-11-27",
+   "businessAreas": null
   },
   {
    "movieId": 1322273,
@@ -172,7 +192,8 @@
    },
    "title": "Aakasamlo Oka Tara",
    "posterPath": "/tN7NLrqxwhDsAgXuJSMg3CPmtTj.jpg",
-   "releaseDate": "2026-11-20"
+   "releaseDate": "2026-11-20",
+   "businessAreas": null
   },
   {
    "movieId": 1505644,
@@ -198,7 +219,8 @@
     "overseas": 20.7,
     "elsewhere": 0,
     "basis": "gross"
-   }
+   },
+   "businessAreas": null
   },
   {
    "movieId": 1440539,
@@ -224,7 +246,8 @@
    },
    "title": "Itllu Arjuna",
    "posterPath": "/305TOBJYCjuZriRu9FrbRHOprPX.jpg",
-   "releaseDate": "2026-11-13"
+   "releaseDate": "2026-11-13",
+   "businessAreas": null
   },
   {
    "movieId": 1637705,
@@ -242,7 +265,8 @@
    "areas": null,
    "title": "#Cult",
    "posterPath": "/zSRlij0VRLLpK12iKK4bUFdA2R2.jpg",
-   "releaseDate": "2026-10-30"
+   "releaseDate": "2026-10-30",
+   "businessAreas": null
   },
   {
    "movieId": 1496785,
@@ -268,7 +292,8 @@
    },
    "title": "Aadarsha Kutumbam House No 47",
    "posterPath": "/uOo2T5pZmW4APO6o95yLycvTonU.jpg",
-   "releaseDate": "2026-10-30"
+   "releaseDate": "2026-10-30",
+   "businessAreas": null
   },
   {
    "movieId": 1389379,
@@ -310,6 +335,15 @@
     "andhra": 11.01,
     "restOfIndia": 3.5,
     "overseas": 4.8,
+    "elsewhere": 0,
+    "basis": "share"
+   },
+   "businessAreas": {
+    "nizam": 11,
+    "ceeded": 4,
+    "andhra": 12,
+    "restOfIndia": 3.5,
+    "overseas": 11.5,
     "elsewhere": 0,
     "basis": "share"
    }
@@ -354,7 +388,68 @@
     "restOfIndia": 12.93,
     "overseas": 14.7,
     "elsewhere": 0,
-    "basis": "share"
+    "basis": "share",
+    "districts": [
+     {
+      "name": "Uttarandhra",
+      "amount": 6.6
+     },
+     {
+      "name": "East Godavari",
+      "amount": 3.95
+     },
+     {
+      "name": "West Godavari",
+      "amount": 2.05
+     },
+     {
+      "name": "Guntur",
+      "amount": 3.63
+     },
+     {
+      "name": "Krishna",
+      "amount": 3.04
+     },
+     {
+      "name": "Nellore",
+      "amount": 1.85
+     }
+    ]
+   },
+   "businessAreas": {
+    "nizam": 34,
+    "ceeded": 10,
+    "andhra": 30.6,
+    "restOfIndia": 10,
+    "overseas": 16.5,
+    "elsewhere": 0,
+    "basis": "share",
+    "districts": [
+     {
+      "name": "Uttarandhra",
+      "amount": 8.5
+     },
+     {
+      "name": "East Godavari",
+      "amount": 5.5
+     },
+     {
+      "name": "West Godavari",
+      "amount": 4
+     },
+     {
+      "name": "Guntur",
+      "amount": 5.4
+     },
+     {
+      "name": "Krishna",
+      "amount": 4.5
+     },
+     {
+      "name": "Nellore",
+      "amount": 2.7
+     }
+    ]
    }
   },
   {
@@ -397,7 +492,13 @@
     3,
     1.55,
     1.2,
-    1.15
+    1.15,
+    0.8,
+    0.85,
+    1.2,
+    0.65,
+    0.7,
+    0.65
    ],
    "title": "Irumudi",
    "posterPath": "/dVFtTKMWW1aq7aWq30wjwOP6W3J.jpg",
@@ -408,6 +509,41 @@
     "andhra": 46.59,
     "restOfIndia": 9.6,
     "overseas": 9.9,
+    "elsewhere": 0,
+    "basis": "share",
+    "districts": [
+     {
+      "name": "Uttarandhra",
+      "amount": 16.82
+     },
+     {
+      "name": "East Godavari",
+      "amount": 8.35
+     },
+     {
+      "name": "West Godavari",
+      "amount": 4.83
+     },
+     {
+      "name": "Guntur",
+      "amount": 6.6
+     },
+     {
+      "name": "Krishna",
+      "amount": 6.15
+     },
+     {
+      "name": "Nellore",
+      "amount": 3.84
+     }
+    ]
+   },
+   "businessAreas": {
+    "nizam": 5.5,
+    "ceeded": 2.25,
+    "andhra": 8.25,
+    "restOfIndia": 2,
+    "overseas": 2,
     "elsewhere": 0,
     "basis": "share"
    }
@@ -451,7 +587,8 @@
     "overseas": 2.25,
     "elsewhere": 0,
     "basis": "share"
-   }
+   },
+   "businessAreas": null
   },
   {
    "movieId": 1443136,
@@ -493,7 +630,8 @@
     "overseas": 3,
     "elsewhere": 0,
     "basis": "share"
-   }
+   },
+   "businessAreas": null
   },
   {
    "movieId": 1408170,
@@ -532,8 +670,35 @@
     "restOfIndia": 3,
     "overseas": 4,
     "elsewhere": 0,
-    "basis": "share"
-   }
+    "basis": "share",
+    "districts": [
+     {
+      "name": "Uttarandhra",
+      "amount": 4.3
+     },
+     {
+      "name": "East Godavari",
+      "amount": 2.7
+     },
+     {
+      "name": "West Godavari",
+      "amount": 1.68
+     },
+     {
+      "name": "Guntur",
+      "amount": 2.4
+     },
+     {
+      "name": "Krishna",
+      "amount": 1.85
+     },
+     {
+      "name": "Nellore",
+      "amount": 1.18
+     }
+    ]
+   },
+   "businessAreas": null
   },
   {
    "movieId": 1227241,
@@ -566,7 +731,8 @@
    "title": "Maa Inti Bangaram",
    "posterPath": "/iSRIxnizjINdc7Dy68HQRkcPSR2.jpg",
    "releaseDate": "2026-06-19",
-   "areas": null
+   "areas": null,
+   "businessAreas": null
   },
   {
    "movieId": 1626170,
@@ -584,7 +750,8 @@
    "areas": null,
    "title": "Sing Geetham",
    "posterPath": "/MeLmdDc1r2J0GZS4znh0ZRwco0.jpg",
-   "releaseDate": "2026-06-12"
+   "releaseDate": "2026-06-12",
+   "businessAreas": null
   },
   {
    "movieId": 1057265,
@@ -626,7 +793,11 @@
     1.15,
     0.4,
     0.35,
-    0.3
+    0.3,
+    0.25,
+    0.25,
+    0.3,
+    0.4
    ],
    "title": "Peddi",
    "posterPath": "/tQkUqSEj0z7t7gMwkxVHanI7JfP.jpg",
@@ -638,7 +809,68 @@
     "restOfIndia": 29.85,
     "overseas": 24,
     "elsewhere": 0,
-    "basis": "share"
+    "basis": "share",
+    "districts": [
+     {
+      "name": "Uttarandhra",
+      "amount": 23.25
+     },
+     {
+      "name": "East Godavari",
+      "amount": 13.05
+     },
+     {
+      "name": "West Godavari",
+      "amount": 9.25
+     },
+     {
+      "name": "Guntur",
+      "amount": 12.8
+     },
+     {
+      "name": "Krishna",
+      "amount": 10.4
+     },
+     {
+      "name": "Nellore",
+      "amount": 6
+     }
+    ]
+   },
+   "businessAreas": {
+    "nizam": 48,
+    "ceeded": 24,
+    "andhra": 63.25,
+    "restOfIndia": 49.25,
+    "overseas": 34,
+    "elsewhere": 0,
+    "basis": "share",
+    "districts": [
+     {
+      "name": "Uttarandhra",
+      "amount": 18
+     },
+     {
+      "name": "East Godavari",
+      "amount": 10.2
+     },
+     {
+      "name": "West Godavari",
+      "amount": 8.25
+     },
+     {
+      "name": "Guntur",
+      "amount": 11.2
+     },
+     {
+      "name": "Krishna",
+      "amount": 9.3
+     },
+     {
+      "name": "Nellore",
+      "amount": 6.3
+     }
+    ]
    }
   },
   {
@@ -674,7 +906,8 @@
     "overseas": 6,
     "elsewhere": 0,
     "basis": "share"
-   }
+   },
+   "businessAreas": null
   },
   {
    "movieId": 868668,
@@ -711,6 +944,41 @@
     "restOfIndia": 3.5,
     "overseas": 4.7,
     "elsewhere": 0,
+    "basis": "share",
+    "districts": [
+     {
+      "name": "Uttarandhra",
+      "amount": 6.53
+     },
+     {
+      "name": "East Godavari",
+      "amount": 5.08
+     },
+     {
+      "name": "West Godavari",
+      "amount": 3.58
+     },
+     {
+      "name": "Guntur",
+      "amount": 4.18
+     },
+     {
+      "name": "Krishna",
+      "amount": 4.01
+     },
+     {
+      "name": "Nellore",
+      "amount": 1.8
+     }
+    ]
+   },
+   "businessAreas": {
+    "nizam": 46,
+    "ceeded": 15,
+    "andhra": 52,
+    "restOfIndia": 7,
+    "overseas": 12,
+    "elsewhere": 0,
     "basis": "share"
    }
   },
@@ -730,7 +998,8 @@
    "areas": null,
    "title": "Mrithyunjay",
    "posterPath": "/i3UOdLcukeGvG6jFah3moegzCPw.jpg",
-   "releaseDate": "2026-03-06"
+   "releaseDate": "2026-03-06",
+   "businessAreas": null
   },
   {
    "movieId": 1441149,
@@ -748,7 +1017,8 @@
    "areas": null,
    "title": "Vishnu Vinyasam",
    "posterPath": "/6hK3eJcrnXxdS9efQBYOCDhUrfI.jpg",
-   "releaseDate": "2026-02-27"
+   "releaseDate": "2026-02-27",
+   "businessAreas": null
   },
   {
    "movieId": 1531852,
@@ -766,7 +1036,8 @@
    "areas": null,
    "title": "Hey Balwanth",
    "posterPath": "/5rgrUXihvssOhHAaOdDJa9mAGVY.jpg",
-   "releaseDate": "2026-02-20"
+   "releaseDate": "2026-02-20",
+   "businessAreas": null
   },
   {
    "movieId": 1440735,
@@ -784,7 +1055,8 @@
    "areas": null,
    "title": "Couple Friendly",
    "posterPath": "/kiKGBPQC6exxUbIrOMnDtuU4soC.jpg",
-   "releaseDate": "2026-02-14"
+   "releaseDate": "2026-02-14",
+   "businessAreas": null
   },
   {
    "movieId": 1403737,
@@ -802,7 +1074,8 @@
    "areas": null,
    "title": "Funky",
    "posterPath": "/iICU2CBNat7q9tm88SzrUFwR1hA.jpg",
-   "releaseDate": "2026-02-13"
+   "releaseDate": "2026-02-13",
+   "businessAreas": null
   },
   {
    "movieId": 1417849,
@@ -834,7 +1107,8 @@
     "overseas": 3.35,
     "elsewhere": 0,
     "basis": "share"
-   }
+   },
+   "businessAreas": null
   },
   {
    "movieId": 1407432,
@@ -882,6 +1156,41 @@
     "restOfIndia": 3.15,
     "overseas": 8.75,
     "elsewhere": 0,
+    "basis": "share",
+    "districts": [
+     {
+      "name": "Uttarandhra",
+      "amount": 7.26
+     },
+     {
+      "name": "East Godavari",
+      "amount": 4.11
+     },
+     {
+      "name": "West Godavari",
+      "amount": 2.26
+     },
+     {
+      "name": "Guntur",
+      "amount": 2.56
+     },
+     {
+      "name": "Krishna",
+      "amount": 2.12
+     },
+     {
+      "name": "Nellore",
+      "amount": 1.46
+     }
+    ]
+   },
+   "businessAreas": {
+    "nizam": 7,
+    "ceeded": 2.5,
+    "andhra": 9.5,
+    "restOfIndia": 1.5,
+    "overseas": 7,
+    "elsewhere": 0,
     "basis": "share"
    }
   },
@@ -909,7 +1218,8 @@
     "overseas": 1.22,
     "elsewhere": 0,
     "basis": "share"
-   }
+   },
+   "businessAreas": null
   },
   {
    "movieId": 1439713,
@@ -945,13 +1255,20 @@
     1.5,
     2.1,
     2.8,
-    1.2,
-    1.15,
+    1.25,
+    1.1,
     1,
     0.9,
     0.8,
     1.15,
-    1.4
+    1.4,
+    0.95,
+    0.5,
+    0.85,
+    0.4,
+    0.35,
+    0.35,
+    0.25
    ],
    "title": "Mana ShankaraVaraPrasad Garu",
    "posterPath": "/rTX65rvT74skCodJNjf3cJLs3Fa.jpg",
@@ -963,7 +1280,68 @@
     "restOfIndia": 13.8,
     "overseas": 20.2,
     "elsewhere": 0,
-    "basis": "share"
+    "basis": "share",
+    "districts": [
+     {
+      "name": "Uttarandhra",
+      "amount": 23
+     },
+     {
+      "name": "East Godavari",
+      "amount": 15.92
+     },
+     {
+      "name": "West Godavari",
+      "amount": 10.26
+     },
+     {
+      "name": "Guntur",
+      "amount": 11.42
+     },
+     {
+      "name": "Krishna",
+      "amount": 11.16
+     },
+     {
+      "name": "Nellore",
+      "amount": 7
+     }
+    ]
+   },
+   "businessAreas": {
+    "nizam": 31,
+    "ceeded": 18,
+    "andhra": 51.2,
+    "restOfIndia": 8.5,
+    "overseas": 12,
+    "elsewhere": 0,
+    "basis": "share",
+    "districts": [
+     {
+      "name": "Uttarandhra",
+      "amount": 14
+     },
+     {
+      "name": "East Godavari",
+      "amount": 9.5
+     },
+     {
+      "name": "West Godavari",
+      "amount": 7.2
+     },
+     {
+      "name": "Guntur",
+      "amount": 9
+     },
+     {
+      "name": "Krishna",
+      "amount": 7.25
+     },
+     {
+      "name": "Nellore",
+      "amount": 4.25
+     }
+    ]
    }
   },
   {
@@ -1005,6 +1383,41 @@
     "restOfIndia": 23.71,
     "overseas": 16.96,
     "elsewhere": 0,
+    "basis": "share",
+    "districts": [
+     {
+      "name": "Uttarandhra",
+      "amount": 10.5
+     },
+     {
+      "name": "East Godavari",
+      "amount": 8.06
+     },
+     {
+      "name": "West Godavari",
+      "amount": 5.65
+     },
+     {
+      "name": "Guntur",
+      "amount": 5.5
+     },
+     {
+      "name": "Krishna",
+      "amount": 5.62
+     },
+     {
+      "name": "Nellore",
+      "amount": 3.62
+     }
+    ]
+   },
+   "businessAreas": {
+    "nizam": 48,
+    "ceeded": 22,
+    "andhra": 56,
+    "restOfIndia": 51,
+    "overseas": 30,
+    "elsewhere": 0,
     "basis": "share"
    }
   },
@@ -1024,7 +1437,8 @@
    "areas": null,
    "title": "Shambhala",
    "posterPath": "/toCKv7aKlAzYh0vyrrBZjuWGIMD.jpg",
-   "releaseDate": "2025-12-25"
+   "releaseDate": "2025-12-25",
+   "businessAreas": null
   },
   {
    "movieId": 1448170,
@@ -1042,7 +1456,8 @@
    "areas": null,
    "title": "Champion",
    "posterPath": "/mC8s4ZUt1bTAL3OAlZGSSEs3Ieo.jpg",
-   "releaseDate": "2025-12-25"
+   "releaseDate": "2025-12-25",
+   "businessAreas": null
   },
   {
    "movieId": 1372588,
@@ -1092,7 +1507,68 @@
     "restOfIndia": 7.1,
     "overseas": 5.5,
     "elsewhere": 0,
-    "basis": "share"
+    "basis": "share",
+    "districts": [
+     {
+      "name": "Uttarandhra",
+      "amount": 5.8
+     },
+     {
+      "name": "East Godavari",
+      "amount": 4.45
+     },
+     {
+      "name": "West Godavari",
+      "amount": 3.53
+     },
+     {
+      "name": "Guntur",
+      "amount": 5.65
+     },
+     {
+      "name": "Krishna",
+      "amount": 3.84
+     },
+     {
+      "name": "Nellore",
+      "amount": 2.84
+     }
+    ]
+   },
+   "businessAreas": {
+    "nizam": 20.5,
+    "ceeded": 20,
+    "andhra": 40,
+    "restOfIndia": 10,
+    "overseas": 12.5,
+    "elsewhere": 0,
+    "basis": "share",
+    "districts": [
+     {
+      "name": "Uttarandhra",
+      "amount": 11
+     },
+     {
+      "name": "East Godavari",
+      "amount": 7.2
+     },
+     {
+      "name": "West Godavari",
+      "amount": 5
+     },
+     {
+      "name": "Guntur",
+      "amount": 8
+     },
+     {
+      "name": "Krishna",
+      "amount": 5.2
+     },
+     {
+      "name": "Nellore",
+      "amount": 3.6
+     }
+    ]
    }
   },
   {
@@ -1126,6 +1602,15 @@
     "overseas": 2.5,
     "elsewhere": 0,
     "basis": "share"
+   },
+   "businessAreas": {
+    "nizam": 9,
+    "ceeded": 3,
+    "andhra": 10,
+    "restOfIndia": 2,
+    "overseas": 3.1,
+    "elsewhere": 0,
+    "basis": "share"
    }
   },
   {
@@ -1144,7 +1629,8 @@
    "areas": null,
    "title": "Raju Weds Rambai",
    "posterPath": "/AlB3dMec5NZiu9xBoNXTCm8BYYi.jpg",
-   "releaseDate": "2025-11-21"
+   "releaseDate": "2025-11-21",
+   "businessAreas": null
   },
   {
    "movieId": 1196348,
@@ -1170,7 +1656,8 @@
     "overseas": 3.8,
     "elsewhere": 0,
     "basis": "share"
-   }
+   },
+   "businessAreas": null
   },
   {
    "movieId": 1444973,
@@ -1196,7 +1683,8 @@
    },
    "title": "Jatadhara",
    "posterPath": "/hP9m1xSbdaAcKe52A9LJoxCXXRN.jpg",
-   "releaseDate": "2025-11-07"
+   "releaseDate": "2025-11-07",
+   "businessAreas": null
   },
   {
    "movieId": 1381405,
@@ -1229,7 +1717,8 @@
     "overseas": 0.5,
     "elsewhere": 0,
     "basis": "share"
-   }
+   },
+   "businessAreas": null
   },
   {
    "movieId": 1428278,
@@ -1263,6 +1752,15 @@
     "overseas": 1.4,
     "elsewhere": 0,
     "basis": "share"
+   },
+   "businessAreas": {
+    "nizam": 2,
+    "ceeded": 1.25,
+    "andhra": 3,
+    "restOfIndia": 0.6,
+    "overseas": 1.3,
+    "elsewhere": 0,
+    "basis": "share"
    }
   },
   {
@@ -1281,15 +1779,42 @@
    "areas": {
     "nizam": 52.5,
     "ceeded": 17.85,
-    "andhra": 62.690000000000005,
-    "restOfIndia": 14.600000000000001,
+    "andhra": 62.69,
+    "restOfIndia": 14.6,
     "overseas": 32.22,
     "elsewhere": 0,
-    "basis": "share"
+    "basis": "share",
+    "districts": [
+     {
+      "name": "Uttarandhra",
+      "amount": 16.42
+     },
+     {
+      "name": "East Godavari",
+      "amount": 12.18
+     },
+     {
+      "name": "West Godavari",
+      "amount": 8.5
+     },
+     {
+      "name": "Guntur",
+      "amount": 11.05
+     },
+     {
+      "name": "Krishna",
+      "amount": 9.74
+     },
+     {
+      "name": "Nellore",
+      "amount": 4.8
+     }
+    ]
    },
    "title": "They Call Him OG",
    "posterPath": "/oWOJ4VMyF92IEcTmrQO0xFDqeyk.jpg",
-   "releaseDate": "2025-09-25"
+   "releaseDate": "2025-09-25",
+   "businessAreas": null
   },
   {
    "movieId": 1222479,
@@ -1327,6 +1852,41 @@
     "andhra": 16.69,
     "restOfIndia": 14.7,
     "overseas": 16.25,
+    "elsewhere": 0,
+    "basis": "share",
+    "districts": [
+     {
+      "name": "Uttarandhra",
+      "amount": 5.16
+     },
+     {
+      "name": "East Godavari",
+      "amount": 2.88
+     },
+     {
+      "name": "West Godavari",
+      "amount": 1.9
+     },
+     {
+      "name": "Guntur",
+      "amount": 2.45
+     },
+     {
+      "name": "Krishna",
+      "amount": 2.73
+     },
+     {
+      "name": "Nellore",
+      "amount": 1.57
+     }
+    ]
+   },
+   "businessAreas": {
+    "nizam": 10,
+    "ceeded": 4.5,
+    "andhra": 12,
+    "restOfIndia": 5,
+    "overseas": 4.5,
     "elsewhere": 0,
     "basis": "share"
    }
@@ -1369,6 +1929,15 @@
     "overseas": 0,
     "elsewhere": 1.9,
     "basis": "share"
+   },
+   "businessAreas": {
+    "nizam": 3,
+    "ceeded": 1.5,
+    "andhra": 3,
+    "restOfIndia": 0,
+    "overseas": 0,
+    "elsewhere": 2,
+    "basis": "share"
    }
   },
   {
@@ -1398,7 +1967,9 @@
     1,
     0.75,
     0.7,
-    0.65
+    0.65,
+    1,
+    0.9
    ],
    "title": "Little Hearts",
    "posterPath": "/8QcQ0DP76YpY4VS8bsB53H8Fpwj.jpg",
@@ -1411,7 +1982,8 @@
     "overseas": 0,
     "elsewhere": 5.66,
     "basis": "share"
-   }
+   },
+   "businessAreas": null
   },
   {
    "movieId": 1249926,
@@ -1437,7 +2009,8 @@
    },
    "title": "Ghaati",
    "posterPath": "/d0thFjveYHvUjvnAhY5fjmnp5fM.jpg",
-   "releaseDate": "2025-09-05"
+   "releaseDate": "2025-09-05",
+   "businessAreas": null
   },
   {
    "movieId": 1124838,
@@ -1476,6 +2049,41 @@
     "restOfIndia": 4.25,
     "overseas": 9.9,
     "elsewhere": 0,
+    "basis": "share",
+    "districts": [
+     {
+      "name": "Uttarandhra",
+      "amount": 3.78
+     },
+     {
+      "name": "East Godavari",
+      "amount": 1.95
+     },
+     {
+      "name": "West Godavari",
+      "amount": 1.32
+     },
+     {
+      "name": "Guntur",
+      "amount": 1.95
+     },
+     {
+      "name": "Krishna",
+      "amount": 1.56
+     },
+     {
+      "name": "Nellore",
+      "amount": 1.04
+     }
+    ]
+   },
+   "businessAreas": {
+    "nizam": 15,
+    "ceeded": 6,
+    "andhra": 15,
+    "restOfIndia": 7,
+    "overseas": 9.5,
+    "elsewhere": 0,
     "basis": "share"
    }
   },
@@ -1495,7 +2103,8 @@
    "areas": null,
    "title": "Mahavatar Narsimha",
    "posterPath": "/wfGTnnP35bWCd8iOtmKa2Hy7MAQ.jpg",
-   "releaseDate": "2025-07-25"
+   "releaseDate": "2025-07-25",
+   "businessAreas": null
   },
   {
    "movieId": 727121,
@@ -1539,7 +2148,68 @@
     "restOfIndia": 5.05,
     "overseas": 6.35,
     "elsewhere": 0,
-    "basis": "share"
+    "basis": "share",
+    "districts": [
+     {
+      "name": "Uttarandhra",
+      "amount": 7.86
+     },
+     {
+      "name": "East Godavari",
+      "amount": 5.55
+     },
+     {
+      "name": "West Godavari",
+      "amount": 4.67
+     },
+     {
+      "name": "Guntur",
+      "amount": 5.6
+     },
+     {
+      "name": "Krishna",
+      "amount": 4.85
+     },
+     {
+      "name": "Nellore",
+      "amount": 2.07
+     }
+    ]
+   },
+   "businessAreas": {
+    "nizam": 37,
+    "ceeded": 16.5,
+    "andhra": 50,
+    "restOfIndia": 12.5,
+    "overseas": 10,
+    "elsewhere": 0,
+    "basis": "share",
+    "districts": [
+     {
+      "name": "Uttarandhra",
+      "amount": 12
+     },
+     {
+      "name": "East Godavari",
+      "amount": 9.5
+     },
+     {
+      "name": "West Godavari",
+      "amount": 7
+     },
+     {
+      "name": "Guntur",
+      "amount": 9.5
+     },
+     {
+      "name": "Krishna",
+      "amount": 7.6
+     },
+     {
+      "name": "Nellore",
+      "amount": 4.4
+     }
+    ]
    }
   },
   {
@@ -1566,7 +2236,8 @@
    },
    "title": "Junior",
    "posterPath": "/AuJT7uChHqkMmGwbgIK3KZXepUj.jpg",
-   "releaseDate": "2025-07-18"
+   "releaseDate": "2025-07-18",
+   "businessAreas": null
   },
   {
    "movieId": 1263029,
@@ -1601,7 +2272,8 @@
    },
    "title": "Thammudu",
    "posterPath": "/5rhjx4KLaLrZNxzsBY8j8U6Pntu.jpg",
-   "releaseDate": "2025-07-04"
+   "releaseDate": "2025-07-04",
+   "businessAreas": null
   },
   {
    "movieId": 1232232,
@@ -1646,8 +2318,35 @@
     "restOfIndia": 5,
     "overseas": 2.65,
     "elsewhere": 0,
-    "basis": "share"
-   }
+    "basis": "share",
+    "districts": [
+     {
+      "name": "Uttarandhra",
+      "amount": 2.32
+     },
+     {
+      "name": "East Godavari",
+      "amount": 1.32
+     },
+     {
+      "name": "West Godavari",
+      "amount": 0.91
+     },
+     {
+      "name": "Guntur",
+      "amount": 1.01
+     },
+     {
+      "name": "Krishna",
+      "amount": 0.85
+     },
+     {
+      "name": "Nellore",
+      "amount": 0.84
+     }
+    ]
+   },
+   "businessAreas": null
   },
   {
    "movieId": 1171101,
@@ -1665,7 +2364,8 @@
    "title": "Kuberaa",
    "posterPath": "/xjLC5DeA4FQTBv4xe8r3wYqh8lu.jpg",
    "releaseDate": "2025-06-20",
-   "areas": null
+   "areas": null,
+   "businessAreas": null
   },
   {
    "movieId": 1388451,
@@ -1709,7 +2409,8 @@
     "overseas": 0,
     "elsewhere": 0.95,
     "basis": "share"
-   }
+   },
+   "businessAreas": null
   },
   {
    "movieId": 1428301,
@@ -1757,7 +2458,8 @@
     "overseas": 0,
     "elsewhere": 3.8,
     "basis": "share"
-   }
+   },
+   "businessAreas": null
   },
   {
    "movieId": 1449364,
@@ -1775,7 +2477,8 @@
    "areas": null,
    "title": "Subham",
    "posterPath": "/hl3jiH0YjLRUZXWY2xqHNNTi1Eg.jpg",
-   "releaseDate": "2025-05-09"
+   "releaseDate": "2025-05-09",
+   "businessAreas": null
   },
   {
    "movieId": 1060046,
@@ -1822,7 +2525,16 @@
    "title": "HIT: The Third Case",
    "posterPath": "/wT9tGyFol4RBwkjESXUWeBdnLJn.jpg",
    "releaseDate": "2025-05-01",
-   "areas": null
+   "areas": null,
+   "businessAreas": {
+    "nizam": 13,
+    "ceeded": 5.4,
+    "andhra": 15,
+    "restOfIndia": 5.5,
+    "overseas": 10,
+    "elsewhere": 0,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1354069,
@@ -1840,7 +2552,8 @@
    "areas": null,
    "title": "Sarangapani Jathakam",
    "posterPath": "/h7q2oskyTlhJPOVuvdk1GL2HNNZ.jpg",
-   "releaseDate": "2025-04-25"
+   "releaseDate": "2025-04-25",
+   "businessAreas": null
   },
   {
    "movieId": 1120762,
@@ -1875,6 +2588,15 @@
     "overseas": 0.85,
     "elsewhere": 0,
     "basis": "share"
+   },
+   "businessAreas": {
+    "nizam": 9.5,
+    "ceeded": 3,
+    "andhra": 10.5,
+    "restOfIndia": 0,
+    "overseas": 0,
+    "elsewhere": 4.5,
+    "basis": "share"
    }
   },
   {
@@ -1901,7 +2623,8 @@
     "overseas": 5.1,
     "elsewhere": 0,
     "basis": "share"
-   }
+   },
+   "businessAreas": null
   },
   {
    "movieId": 1418436,
@@ -1927,7 +2650,16 @@
    },
    "title": "Mazaka",
    "posterPath": "/9IhyDGQAyP1hE9FMMBFNb8RhXBF.jpg",
-   "releaseDate": "2025-02-26"
+   "releaseDate": "2025-02-26",
+   "businessAreas": {
+    "nizam": 3.2,
+    "ceeded": 1.8,
+    "andhra": 4,
+    "restOfIndia": 0,
+    "overseas": 0,
+    "elsewhere": 1.5,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1403735,
@@ -1953,7 +2685,8 @@
    },
    "title": "Laila",
    "posterPath": "/l4gsNxFPGpzbq0D6QK1a8vO1lBz.jpg",
-   "releaseDate": "2025-02-14"
+   "releaseDate": "2025-02-14",
+   "businessAreas": null
   },
   {
    "movieId": 1208735,
@@ -2007,6 +2740,41 @@
     "restOfIndia": 4.6,
     "overseas": 4.72,
     "elsewhere": 0,
+    "basis": "share",
+    "districts": [
+     {
+      "name": "Uttarandhra",
+      "amount": 6.95
+     },
+     {
+      "name": "East Godavari",
+      "amount": 3.03
+     },
+     {
+      "name": "West Godavari",
+      "amount": 2.14
+     },
+     {
+      "name": "Guntur",
+      "amount": 2.41
+     },
+     {
+      "name": "Krishna",
+      "amount": 2.26
+     },
+     {
+      "name": "Nellore",
+      "amount": 1.44
+     }
+    ]
+   },
+   "businessAreas": {
+    "nizam": 10.5,
+    "ceeded": 5,
+    "andhra": 12,
+    "restOfIndia": 3.5,
+    "overseas": 6,
+    "elsewhere": 0,
     "basis": "share"
    }
   },
@@ -2050,7 +2818,10 @@
     1,
     1.15,
     1.75,
-    0.55
+    0.55,
+    0.5,
+    0.4,
+    0.35
    ],
    "title": "Sankranthiki Vasthunam",
    "posterPath": "/gFa07KuR3tWFI6YFTeGz930zeMo.jpg",
@@ -2061,6 +2832,41 @@
     "andhra": 70.41,
     "restOfIndia": 9.05,
     "overseas": 17.05,
+    "elsewhere": 0,
+    "basis": "share",
+    "districts": [
+     {
+      "name": "Uttarandhra",
+      "amount": 22.6
+     },
+     {
+      "name": "East Godavari",
+      "amount": 13.8
+     },
+     {
+      "name": "West Godavari",
+      "amount": 9.01
+     },
+     {
+      "name": "Guntur",
+      "amount": 10.4
+     },
+     {
+      "name": "Krishna",
+      "amount": 9.7
+     },
+     {
+      "name": "Nellore",
+      "amount": 4.9
+     }
+    ]
+   },
+   "businessAreas": {
+    "nizam": 8.5,
+    "ceeded": 6.5,
+    "andhra": 18,
+    "restOfIndia": 3.5,
+    "overseas": 5,
     "elsewhere": 0,
     "basis": "share"
    }
@@ -2111,7 +2917,68 @@
     "restOfIndia": 4.25,
     "overseas": 8.3,
     "elsewhere": 0,
-    "basis": "share"
+    "basis": "share",
+    "districts": [
+     {
+      "name": "Uttarandhra",
+      "amount": 11.15
+     },
+     {
+      "name": "East Godavari",
+      "amount": 7.25
+     },
+     {
+      "name": "West Godavari",
+      "amount": 5.3
+     },
+     {
+      "name": "Guntur",
+      "amount": 8.14
+     },
+     {
+      "name": "Krishna",
+      "amount": 5.48
+     },
+     {
+      "name": "Nellore",
+      "amount": 3.48
+     }
+    ]
+   },
+   "businessAreas": {
+    "nizam": 17.5,
+    "ceeded": 15.5,
+    "andhra": 34.3,
+    "restOfIndia": 5.4,
+    "overseas": 8,
+    "elsewhere": 0,
+    "basis": "share",
+    "districts": [
+     {
+      "name": "Uttarandhra",
+      "amount": 8
+     },
+     {
+      "name": "East Godavari",
+      "amount": 6
+     },
+     {
+      "name": "West Godavari",
+      "amount": 5
+     },
+     {
+      "name": "Guntur",
+      "amount": 7.2
+     },
+     {
+      "name": "Krishna",
+      "amount": 5.4
+     },
+     {
+      "name": "Nellore",
+      "amount": 2.7
+     }
+    ]
    }
   },
   {
@@ -2158,7 +3025,68 @@
     "restOfIndia": 26.97,
     "overseas": 13.5,
     "elsewhere": 0,
-    "basis": "share"
+    "basis": "share",
+    "districts": [
+     {
+      "name": "Uttarandhra",
+      "amount": 10.48
+     },
+     {
+      "name": "East Godavari",
+      "amount": 7.97
+     },
+     {
+      "name": "West Godavari",
+      "amount": 4.15
+     },
+     {
+      "name": "Guntur",
+      "amount": 6.72
+     },
+     {
+      "name": "Krishna",
+      "amount": 5.37
+     },
+     {
+      "name": "Nellore",
+      "amount": 3.96
+     }
+    ]
+   },
+   "businessAreas": {
+    "nizam": 43.5,
+    "ceeded": 23,
+    "andhra": 55.5,
+    "restOfIndia": 74,
+    "overseas": 25,
+    "elsewhere": 0,
+    "basis": "share",
+    "districts": [
+     {
+      "name": "Uttarandhra",
+      "amount": 14.2
+     },
+     {
+      "name": "East Godavari",
+      "amount": 10
+     },
+     {
+      "name": "West Godavari",
+      "amount": 8.1
+     },
+     {
+      "name": "Guntur",
+      "amount": 10.2
+     },
+     {
+      "name": "Krishna",
+      "amount": 8.5
+     },
+     {
+      "name": "Nellore",
+      "amount": 4.5
+     }
+    ]
    }
   },
   {
@@ -2188,7 +3116,45 @@
     35.85,
     32.9,
     33.4,
-    23.5
+    23.5,
+    22.1,
+    33.25,
+    44.85,
+    18.8,
+    21.45,
+    28.55,
+    17.3,
+    13,
+    16.4,
+    20.35,
+    9.05,
+    10.4,
+    17.75,
+    7,
+    6,
+    7,
+    9.75,
+    2.9,
+    2.65,
+    2.4,
+    2.1,
+    1.2,
+    2.25,
+    2.55,
+    1.1,
+    2.1,
+    1.35,
+    1,
+    1.05,
+    1.25,
+    1.8,
+    0.65,
+    0.6,
+    0.5,
+    0.6,
+    0.6,
+    0.8,
+    1.2
    ],
    "title": "Pushpa 2 - The Rule",
    "posterPath": "/1T21FblunT0y8fz7YaW8JMYgUKm.jpg",
@@ -2200,7 +3166,68 @@
     "restOfIndia": 485.86,
     "overseas": 127.26,
     "elsewhere": 0,
-    "basis": "share"
+    "basis": "share",
+    "districts": [
+     {
+      "name": "Uttarandhra",
+      "amount": 25.06
+     },
+     {
+      "name": "East Godavari",
+      "amount": 13.65
+     },
+     {
+      "name": "West Godavari",
+      "amount": 10.35
+     },
+     {
+      "name": "Guntur",
+      "amount": 16.1
+     },
+     {
+      "name": "Krishna",
+      "amount": 13.16
+     },
+     {
+      "name": "Nellore",
+      "amount": 8.2
+     }
+    ]
+   },
+   "businessAreas": {
+    "nizam": 100,
+    "ceeded": 30,
+    "andhra": 83,
+    "restOfIndia": 304,
+    "overseas": 100,
+    "elsewhere": 0,
+    "basis": "share",
+    "districts": [
+     {
+      "name": "Uttarandhra",
+      "amount": 23
+     },
+     {
+      "name": "East Godavari",
+      "amount": 14.4
+     },
+     {
+      "name": "West Godavari",
+      "amount": 10.8
+     },
+     {
+      "name": "Guntur",
+      "amount": 15.2
+     },
+     {
+      "name": "Krishna",
+      "amount": 12.4
+     },
+     {
+      "name": "Nellore",
+      "amount": 7.2
+     }
+    ]
    }
   },
   {
@@ -2219,7 +3246,8 @@
    "areas": null,
    "title": "Mechanic Rocky",
    "posterPath": "/To7wOId0iiPveLn2nyuVIirufP.jpg",
-   "releaseDate": "2024-11-22"
+   "releaseDate": "2024-11-22",
+   "businessAreas": null
   },
   {
    "movieId": 1035998,
@@ -2237,7 +3265,8 @@
    "areas": null,
    "title": "Zebra",
    "posterPath": "/rCGgmmMD63pKH7lnmVJ5MMLQfOm.jpg",
-   "releaseDate": "2024-11-22"
+   "releaseDate": "2024-11-22",
+   "businessAreas": null
   },
   {
    "movieId": 1239511,
@@ -2255,7 +3284,8 @@
    "title": "Lucky Baskhar",
    "posterPath": "/a47JQFl9L7VDa79tEvnTOJe0rPa.jpg",
    "releaseDate": "2024-10-31",
-   "areas": null
+   "areas": null,
+   "businessAreas": null
   },
   {
    "movieId": 1353436,
@@ -2295,6 +3325,15 @@
     "overseas": 3.18,
     "elsewhere": 0,
     "basis": "share"
+   },
+   "businessAreas": {
+    "nizam": 3.6,
+    "ceeded": 1.4,
+    "andhra": 3,
+    "restOfIndia": 0,
+    "overseas": 0,
+    "elsewhere": 2,
+    "basis": "share"
    }
   },
   {
@@ -2313,7 +3352,8 @@
    "areas": null,
    "title": "Viswam",
    "posterPath": "/AoKFsFsh5oeJM7rbFPJRzoEz5jy.jpg",
-   "releaseDate": "2024-10-11"
+   "releaseDate": "2024-10-11",
+   "businessAreas": null
   },
   {
    "movieId": 1357662,
@@ -2331,7 +3371,8 @@
    "areas": null,
    "title": "Janaka Aithe Ganaka",
    "posterPath": "/aAMn1DhI9lRlKNoLrLMTh3kU6iB.jpg",
-   "releaseDate": "2024-10-11"
+   "releaseDate": "2024-10-11",
+   "businessAreas": null
   },
   {
    "movieId": 1357414,
@@ -2349,7 +3390,8 @@
    "areas": null,
    "title": "Maa Nanna Superhero",
    "posterPath": "/4qmZCDBJwT6UDjCatzzpTFOR4Jy.jpg",
-   "releaseDate": "2024-10-11"
+   "releaseDate": "2024-10-11",
+   "businessAreas": null
   },
   {
    "movieId": 811941,
@@ -2368,14 +3410,41 @@
     "nizam": 62.9,
     "ceeded": 31.85,
     "andhra": 68.05,
-    "restOfIndia": 57.92999999999999,
+    "restOfIndia": 57.93,
     "overseas": 36.12,
     "elsewhere": 0,
-    "basis": "share"
+    "basis": "share",
+    "districts": [
+     {
+      "name": "Uttarandhra",
+      "amount": 18.95
+     },
+     {
+      "name": "East Godavari",
+      "amount": 10.7
+     },
+     {
+      "name": "West Godavari",
+      "amount": 8.44
+     },
+     {
+      "name": "Guntur",
+      "amount": 13.66
+     },
+     {
+      "name": "Krishna",
+      "amount": 9.32
+     },
+     {
+      "name": "Nellore",
+      "amount": 6.98
+     }
+    ]
    },
    "title": "Devara: Part 1",
    "posterPath": "/lQfuaXjANoTsdx5iS0gCXlK9D2L.jpg",
-   "releaseDate": "2024-09-27"
+   "releaseDate": "2024-09-27",
+   "businessAreas": null
   },
   {
    "movieId": 1330078,
@@ -2401,7 +3470,8 @@
    },
    "title": "Aay",
    "posterPath": "/xaFBtlMVpqY8ieXR9iB7Ji27fgO.jpg",
-   "releaseDate": "2024-08-15"
+   "releaseDate": "2024-08-15",
+   "businessAreas": null
   },
   {
    "movieId": 1327213,
@@ -2427,7 +3497,8 @@
    },
    "title": "Committee Kurrollu",
    "posterPath": "/nbuz9CJvqZZEWbRd8l6xED6SaJj.jpg",
-   "releaseDate": "2024-08-09"
+   "releaseDate": "2024-08-09",
+   "businessAreas": null
   },
   {
    "movieId": 1230407,
@@ -2445,7 +3516,8 @@
    "areas": null,
    "title": "Buddy",
    "posterPath": "/4kBQXF9Yxkqje4Ss43vHDwqDHtu.jpg",
-   "releaseDate": "2024-08-02"
+   "releaseDate": "2024-08-02",
+   "businessAreas": null
   },
   {
    "movieId": 1324173,
@@ -2463,7 +3535,8 @@
    "areas": null,
    "title": "Shivam Bhaje",
    "posterPath": "/gmmXxCKT4E24PMfnMGRm7xPNuc7.jpg",
-   "releaseDate": "2024-08-01"
+   "releaseDate": "2024-08-01",
+   "businessAreas": null
   }
  ]
 }
