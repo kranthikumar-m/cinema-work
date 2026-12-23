@@ -81,8 +81,8 @@ function HeroButton({
       rel={external ? "noreferrer" : undefined}
       className={
         primary
-          ? "inline-flex h-[clamp(52px,6vh,68px)] items-center gap-[clamp(0.75rem,1vw,1rem)] rounded-[18px] bg-[var(--color-accent)] px-[clamp(1.4rem,2.2vw,2.5rem)] font-[family-name:var(--font-heading)] text-[clamp(0.95rem,1vw,1.05rem)] font-semibold text-[var(--color-accent-contrast)] transition hover:brightness-105"
-          : "inline-flex h-[clamp(52px,6vh,68px)] items-center gap-[clamp(0.75rem,1vw,1rem)] rounded-[18px] border border-[var(--color-border)] bg-[rgba(15,19,34,0.42)] px-[clamp(1.4rem,2.2vw,2.5rem)] font-[family-name:var(--font-heading)] text-[clamp(0.95rem,1vw,1.05rem)] font-semibold text-[var(--color-accent)] transition hover:border-[rgba(194,154,98,0.32)] hover:bg-[rgba(255,255,255,0.03)]"
+          ? "inline-flex h-[clamp(52px,6vh,68px)] flex-1 items-center justify-center gap-2 rounded-[18px] sm:flex-none sm:gap-[clamp(0.75rem,1vw,1rem)] bg-[var(--color-accent)] px-3 sm:px-[clamp(1.4rem,2.2vw,2.5rem)] font-[family-name:var(--font-heading)] text-[clamp(0.95rem,1vw,1.05rem)] font-semibold text-[var(--color-accent-contrast)] transition hover:brightness-105"
+          : "inline-flex h-[clamp(52px,6vh,68px)] flex-1 items-center justify-center gap-2 rounded-[18px] sm:flex-none sm:gap-[clamp(0.75rem,1vw,1rem)] border border-[var(--color-border)] bg-[rgba(15,19,34,0.42)] px-3 sm:px-[clamp(1.4rem,2.2vw,2.5rem)] font-[family-name:var(--font-heading)] text-[clamp(0.95rem,1vw,1.05rem)] font-semibold text-[var(--color-accent)] transition hover:border-[rgba(194,154,98,0.32)] hover:bg-[rgba(255,255,255,0.03)]"
       }
     >
       <Icon className={primary ? "h-[clamp(1.1rem,1.3vw,1.25rem)] w-[clamp(1.1rem,1.3vw,1.25rem)] fill-current" : "h-[clamp(1.1rem,1.3vw,1.25rem)] w-[clamp(1.1rem,1.3vw,1.25rem)]"} />
@@ -100,7 +100,7 @@ function TrailerButton({
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex h-[clamp(52px,6vh,68px)] items-center gap-[clamp(0.75rem,1vw,1rem)] rounded-[18px] bg-[var(--color-accent)] px-[clamp(1.4rem,2.2vw,2.5rem)] font-[family-name:var(--font-heading)] text-[clamp(0.95rem,1vw,1.05rem)] font-semibold text-[var(--color-accent-contrast)] transition hover:brightness-105"
+      className="inline-flex h-[clamp(52px,6vh,68px)] flex-1 items-center justify-center gap-2 rounded-[18px] sm:flex-none sm:gap-[clamp(0.75rem,1vw,1rem)] bg-[var(--color-accent)] px-3 sm:px-[clamp(1.4rem,2.2vw,2.5rem)] font-[family-name:var(--font-heading)] text-[clamp(0.95rem,1vw,1.05rem)] font-semibold text-[var(--color-accent-contrast)] transition hover:brightness-105"
     >
       <Play className="h-[clamp(1.1rem,1.3vw,1.25rem)] w-[clamp(1.1rem,1.3vw,1.25rem)] fill-current" />
       <span>Trailers</span>
@@ -140,8 +140,11 @@ export function HomeLandingHero({
     [slides]
   );
   const [current, setCurrent] = useState(0);
+  const [hasMounted, setHasMounted] = useState(false);
   const [trailerModal, setTrailerModal] = useState<{ key: string; title: string } | null>(null);
   const router = useRouter();
+
+  useEffect(() => setHasMounted(true), []);
 
   useEffect(() => {
     if (!heroSlides.length) return;
@@ -215,10 +218,39 @@ export function HomeLandingHero({
     : 0;
   const movieHref = slide.item.watchHref || `/movie/${slide.item.sourceMovieId || slide.item.id}`;
 
+  const pager =
+    heroSlides.length > 1 ? (
+      <>
+        <button
+          type="button"
+          onClick={previous}
+          className="flex h-[clamp(2.75rem,4vw,3.25rem)] w-[clamp(2.75rem,4vw,3.25rem)] items-center justify-center rounded-full border border-[var(--color-border)] bg-[rgba(20,24,39,0.5)] text-[var(--color-text)] backdrop-blur-sm transition hover:border-[rgba(194,154,98,0.32)] hover:text-[var(--color-accent)]"
+          aria-label="Previous featured release"
+        >
+          <ChevronLeft className="h-[clamp(1rem,1.2vw,1.15rem)] w-[clamp(1rem,1.2vw,1.15rem)]" />
+        </button>
+
+        <div className="min-w-[70px] text-center font-[family-name:var(--font-heading)] text-[clamp(0.82rem,0.8vw,0.95rem)] uppercase tracking-[0.14em] text-[var(--color-text)]">
+          <span className="text-[var(--color-accent)]">{String(current + 1).padStart(2, "0")}</span>
+          <span className="mx-2 text-[var(--color-muted)]">/</span>
+          <span className="text-[var(--color-muted-strong)]">{String(heroSlides.length).padStart(2, "0")}</span>
+        </div>
+
+        <button
+          type="button"
+          onClick={next}
+          className="flex h-[clamp(2.75rem,4vw,3.25rem)] w-[clamp(2.75rem,4vw,3.25rem)] items-center justify-center rounded-full border border-[var(--color-border)] bg-[rgba(20,24,39,0.5)] text-[var(--color-text)] backdrop-blur-sm transition hover:border-[rgba(194,154,98,0.32)] hover:text-[var(--color-accent)]"
+          aria-label="Next featured release"
+        >
+          <ChevronRight className="h-[clamp(1rem,1.2vw,1.15rem)] w-[clamp(1rem,1.2vw,1.15rem)]" />
+        </button>
+      </>
+    ) : null;
+
   return (
     <>
-      <section className="relative min-h-[calc(100dvh+80px)] overflow-hidden">
-        <AnimatePresence mode="wait">
+      <section className="relative min-h-[100dvh] xl:min-h-[calc(100dvh+80px)] overflow-hidden">
+        <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={String(slide.item.id)}
             className="absolute inset-0 cursor-pointer"
@@ -243,35 +275,13 @@ export function HomeLandingHero({
           </motion.div>
         </AnimatePresence>
 
-        {heroSlides.length > 1 ? (
-          <div className="absolute right-[clamp(1rem,2.8vw,3.5rem)] top-1/2 z-20 flex -translate-y-1/2 items-center gap-3 [@media(max-height:900px)]:top-[46%] [@media(min-width:2560px)]:gap-4">
-            <button
-              type="button"
-              onClick={previous}
-              className="flex h-[clamp(2.75rem,4vw,3.25rem)] w-[clamp(2.75rem,4vw,3.25rem)] items-center justify-center rounded-full border border-[var(--color-border)] bg-[rgba(20,24,39,0.5)] text-[var(--color-text)] backdrop-blur-sm transition hover:border-[rgba(194,154,98,0.32)] hover:text-[var(--color-accent)]"
-              aria-label="Previous featured release"
-            >
-              <ChevronLeft className="h-[clamp(1rem,1.2vw,1.15rem)] w-[clamp(1rem,1.2vw,1.15rem)]" />
-            </button>
-
-            <div className="min-w-[70px] text-center font-[family-name:var(--font-heading)] text-[clamp(0.82rem,0.8vw,0.95rem)] uppercase tracking-[0.14em] text-[var(--color-text)]">
-              <span className="text-[var(--color-accent)]">{String(current + 1).padStart(2, "0")}</span>
-              <span className="mx-2 text-[var(--color-muted)]">/</span>
-              <span className="text-[var(--color-muted-strong)]">{String(heroSlides.length).padStart(2, "0")}</span>
-            </div>
-
-            <button
-              type="button"
-              onClick={next}
-              className="flex h-[clamp(2.75rem,4vw,3.25rem)] w-[clamp(2.75rem,4vw,3.25rem)] items-center justify-center rounded-full border border-[var(--color-border)] bg-[rgba(20,24,39,0.5)] text-[var(--color-text)] backdrop-blur-sm transition hover:border-[rgba(194,154,98,0.32)] hover:text-[var(--color-accent)]"
-              aria-label="Next featured release"
-            >
-              <ChevronRight className="h-[clamp(1rem,1.2vw,1.15rem)] w-[clamp(1rem,1.2vw,1.15rem)]" />
-            </button>
+        {pager ? (
+          <div className="absolute right-[clamp(1rem,2.8vw,3.5rem)] top-1/2 z-20 hidden -translate-y-1/2 items-center gap-3 xl:flex [@media(max-height:900px)]:top-[46%] [@media(min-width:2560px)]:gap-4">
+            {pager}
           </div>
         ) : null}
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-[clamp(2.8rem,7vh,5.5rem)] z-20 flex justify-center px-[var(--app-page-gutter)]">
+        <div className="pointer-events-none absolute inset-x-0 bottom-[clamp(2.8rem,7vh,5.5rem)] z-20 hidden justify-center xl:flex px-[var(--app-page-gutter)]">
           <button
             type="button"
             onClick={scrollToContent}
@@ -289,11 +299,12 @@ export function HomeLandingHero({
           </button>
         </div>
 
-        <div className="relative z-10 flex min-h-[calc(100dvh+80px)] items-end px-[var(--app-page-gutter)] pb-[clamp(6.75rem,14vh,10.5rem)] pt-[clamp(6rem,10vh,8.5rem)]">
+        <div className="relative z-10 flex min-h-[100dvh] xl:min-h-[calc(100dvh+80px)] items-end px-[var(--app-page-gutter)] pb-10 xl:pb-[clamp(6.75rem,14vh,10.5rem)] pt-[clamp(6rem,10vh,8.5rem)]">
           <div className="relative w-full max-w-[clamp(48rem,54vw,72rem)]">
             <motion.div
               key={`${slide.item.id}-content`}
-              initial={{ opacity: 0, y: 18 }}
+              // Skipped on first paint, or the text stays hidden until scripts load.
+              initial={hasMounted ? { opacity: 0, y: 18 } : false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, ease: "easeOut" }}
               className="flex min-h-[clamp(430px,54vh,620px)] w-full flex-col justify-end [@media(max-height:900px)]:min-h-[470px] [@media(max-height:800px)]:min-h-[430px] [@media(min-width:2560px)]:min-h-[700px]"
@@ -329,7 +340,7 @@ export function HomeLandingHero({
                   </div>
                 </div>
 
-                <Link href={movieHref}>
+                <Link href={movieHref} className="block">
                   <h1 className="w-full overflow-hidden text-ellipsis whitespace-nowrap font-[family-name:var(--font-heading)] text-[clamp(2.35rem,4.8vw,5.75rem)] font-extrabold uppercase leading-[0.96] tracking-[-0.05em] text-[#e8ebff] transition hover:text-[var(--color-accent)] [@media(max-height:900px)]:text-[clamp(2.05rem,4.2vw,4.45rem)] [@media(min-width:2560px)]:text-[clamp(3.3rem,4vw,6.4rem)]">
                     {leading ? (
                       <>
@@ -341,22 +352,29 @@ export function HomeLandingHero({
                   </h1>
                 </Link>
 
-                <div className="flex flex-wrap items-start gap-x-[clamp(1.75rem,3vw,3.5rem)] gap-y-5 [@media(max-height:900px)]:gap-y-4">
+                <div className="grid grid-cols-2 items-start gap-x-[clamp(1.75rem,3vw,3.5rem)] gap-y-5 sm:flex sm:flex-wrap [@media(max-height:900px)]:gap-y-4">
                   <MetaItem label="Release Date" value={slide.item.releaseLabel} />
                   <MetaItem label="Genres" value={slide.genreLabel} />
                   <MetaItem label="Director" value={slide.item.director} />
                 </div>
 
-                <p className="max-h-[clamp(6rem,16vh,8.25rem)] max-w-[min(55rem,95%)] overflow-hidden text-[clamp(1rem,1vw,1.12rem)] leading-[1.75] text-[#d8ddee] [@media(max-height:900px)]:max-h-[clamp(5.5rem,14vh,7rem)] [@media(max-height:900px)]:leading-[1.6] [@media(min-width:2560px)]:max-w-[58rem] [@media(min-width:2560px)]:text-[1.16rem]">
+                <p className="line-clamp-4 max-w-[min(55rem,95%)] text-[clamp(1rem,1vw,1.12rem)] leading-[1.75] text-[#d8ddee] [@media(max-height:900px)]:leading-[1.6] [@media(min-width:2560px)]:max-w-[58rem] [@media(min-width:2560px)]:text-[1.16rem]">
                   {slide.overview}
                 </p>
               </div>
 
-              <div className="mt-auto flex flex-wrap gap-4 pt-[clamp(1.5rem,3.6vh,2.75rem)]">
+              <div className="mt-auto flex gap-2.5 pt-[clamp(1.5rem,3.6vh,2.75rem)] sm:gap-4">
                 <TrailerButton onClick={() => handleTrailerClick(slide)} />
                 <HeroButton href={`${movieHref}?videos=song#videos`} label="Audio" icon={Music4} />
                 <HeroButton href="/photos" label="Images" icon={ImageIcon} />
               </div>
+
+              {/* Below xl the text spans the hero, so the pager sits under it. */}
+              {pager ? (
+                <div className="mt-5 flex items-center justify-center gap-3 sm:justify-start xl:hidden">
+                  {pager}
+                </div>
+              ) : null}
             </motion.div>
           </div>
         </div>
