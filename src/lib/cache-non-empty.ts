@@ -20,7 +20,8 @@ function isEmptyList(value: unknown): boolean {
  * result is returned to the caller but never cached, so one failed scrape can't
  * blank a page for hours. Throwing inside the cached callback also makes Next
  * keep serving the last good result when a background refresh comes back empty.
- * After an empty result the source is left alone for a few minutes.
+ * After an empty result the source is left alone for a few minutes. `isEmpty`
+ * can also reject results that are present but incomplete.
  */
 export function cacheNonEmpty<Args extends unknown[], T>(
   build: (...args: Args) => Promise<T>,

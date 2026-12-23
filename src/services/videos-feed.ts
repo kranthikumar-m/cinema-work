@@ -108,7 +108,7 @@ const buildVideoWall = cacheNonEmpty(
 
     return items.sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""));
   },
-  ["video-wall-v2"],
+  ["video-wall-v3"],
   { revalidate: 3600 }
 );
 

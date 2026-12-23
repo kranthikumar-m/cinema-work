@@ -224,31 +224,52 @@ const WIKIPEDIA_HEADERS = {
     "Mozilla/5.0 (compatible; TeluguCinemaUpdatesBot/1.0; +https://example.com)",
 };
 const WIKIPEDIA_MAX_RETRIES = 3;
+const WIKIPEDIA_MAX_RETRY_WAIT_MS = 5000;
+const WIKIPEDIA_COOLDOWN_MS = 10 * 60 * 1000;
+
+// Per URL rather than global, so pages Next already has cached stay usable
+// while other requests are being refused.
+const wikipediaRetryAt = new Map<string, number>();
 
 /**
  * Fetches a Wikipedia URL, retrying transient rate-limits (429) and server
- * blips (503) with backoff that honors any Retry-After header. Returns the final
- * Response either way — callers decide how to treat a non-OK status.
+ * blips (503) with backoff that honors any Retry-After header. When Wikipedia
+ * asks for a longer wait than a page load can afford, or keeps refusing, the URL
+ * is left alone for a while instead of slowing down every visit. Returns the
+ * final Response either way — callers decide how to treat a non-OK status.
  */
 async function wikipediaFetch(url: string): Promise<Response> {
-  let response = await fetch(url, { headers: WIKIPEDIA_HEADERS, next: { revalidate: 21600 } });
+  if ((wikipediaRetryAt.get(url) ?? 0) > Date.now()) {
+    return new Response(null, { status: 429, statusText: "Waiting before asking again" });
+  }
 
-  for (let attempt = 0; attempt < WIKIPEDIA_MAX_RETRIES; attempt += 1) {
-    if (response.ok || (response.status !== 429 && response.status !== 503)) {
+  let retryAfterMs = 0;
+
+  for (let attempt = 0; attempt <= WIKIPEDIA_MAX_RETRIES; attempt += 1) {
+    const response = await fetch(url, {
+      headers: WIKIPEDIA_HEADERS,
+      next: { revalidate: 21600 },
+    });
+    if (response.status !== 429 && response.status !== 503) {
+      wikipediaRetryAt.delete(url);
       return response;
     }
 
     const retryAfter = Number(response.headers.get("retry-after"));
-    const delayMs =
+    retryAfterMs =
       Number.isFinite(retryAfter) && retryAfter > 0
-        ? Math.min(retryAfter * 1000, 5000)
+        ? retryAfter * 1000
         : 400 * 2 ** attempt; // 400ms, 800ms, 1600ms
 
-    await new Promise((resolve) => setTimeout(resolve, delayMs));
-    response = await fetch(url, { headers: WIKIPEDIA_HEADERS, next: { revalidate: 21600 } });
+    if (attempt === WIKIPEDIA_MAX_RETRIES || retryAfterMs > WIKIPEDIA_MAX_RETRY_WAIT_MS) {
+      wikipediaRetryAt.set(url, Date.now() + Math.max(retryAfterMs, WIKIPEDIA_COOLDOWN_MS));
+      return response;
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, retryAfterMs));
   }
 
-  return response;
+  throw new Error("unreachable");
 }
 
 async function wikipediaFetchJson<T>(params: Record<string, string>) {

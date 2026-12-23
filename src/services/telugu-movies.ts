@@ -66,6 +66,7 @@ const VALIDATION_DISCOVER_MIN_RESULTS = 200;
 // How many quarter chunks the background backfill processes per cron run
 // (4 = one whole year), and the gentle delay between chunks.
 const MAX_QUARTERS_PER_RUN = 4;
+const EMPTY_QUARTER_RECHECK_DAYS = 7;
 const FREEZE_YEAR_DELAY_MS = 750;
 
 // Cache tag for the validated catalog, so the admin refresh can purge it.
@@ -390,6 +391,13 @@ export const getValidatedTeluguReleasesThisYear = cache(
   }
 );
 
+class WikipediaUnavailableError extends Error {
+  constructor(year: number) {
+    super(`Wikipedia's ${year} release list is unavailable.`);
+    this.name = "WikipediaUnavailableError";
+  }
+}
+
 /**
  * Validates one quarter of a (completed) year. Narrow date windows let discover
  * page deeper than a single full-year query, improving coverage of busy years.
@@ -404,6 +412,10 @@ async function validateTeluguQuarter(year: number, quarter: number): Promise<Mov
   if (lte > today) lte = today; // never reach into the future
 
   const wikipediaDataset = await getWikipediaTeluguReleases(year);
+  if (!wikipediaDataset.releases.length) {
+    // Saving this quarter now would record it as checked with no films.
+    throw new WikipediaUnavailableError(year);
+  }
   const tmdbCandidates = await collectDiscoveredTeluguMovies(
     {
       sort_by: "primary_release_date.desc",
@@ -858,6 +870,9 @@ const OTT_MAX_DAYS_AFTER_RELEASE = 400;
 const OTT_MAX_DAYS_BEFORE_RELEASE = 7;
 const OTT_TITLE_MIN_SCORE = 0.85;
 const OTT_RECENT_RELEASE_DAYS = 120;
+const TMDB_RELEASES_LOOKBACK_DAYS = 365;
+const TMDB_RELEASES_MAX_PAGES = 15;
+const FEATURE_MIN_RUNTIME_MINUTES = 75;
 const OTT_LANGUAGE_CODES: Record<string, string> = {
   telugu: "te", hindi: "hi", tamil: "ta", malayalam: "ml", kannada: "kn",
   bengali: "bn", marathi: "mr", english: "en", korean: "ko", japanese: "ja",
@@ -919,10 +934,20 @@ export async function runValidationBackfill(): Promise<ValidationBackfillResult>
     year -= 1
   ) {
     try {
-      if (await isValidatedYearFrozen(year)) continue;
+      const [frozen, progress] = await Promise.all([
+        isValidatedYearFrozen(year),
+        listValidatedYearProgressRecords(year),
+      ]);
+      // A quarter with no films usually means Wikipedia was unreachable when it
+      // ran, so check those again from time to time.
+      const recheckBefore = isoDaysAgo(getIndianTodayIsoDate(), EMPTY_QUARTER_RECHECK_DAYS);
+      const needsRecheck = progress.filter(
+        (row) => row.movie_count === 0 && row.completed_at.slice(0, 10) < recheckBefore
+      );
+      if (frozen && !needsRecheck.length) continue;
 
       const done = new Set(
-        (await listValidatedYearProgressRecords(year)).map((row) => row.quarter)
+        progress.filter((row) => !needsRecheck.includes(row)).map((row) => row.quarter)
       );
 
       for (let quarter = 1; quarter <= 4 && budget > 0; quarter += 1) {
@@ -958,6 +983,8 @@ export async function runValidationBackfill(): Promise<ValidationBackfillResult>
         `[telugu-validation] backfill failed for ${year}; will retry next run.`,
         error instanceof Error ? error.message : error
       );
+      // The remaining years would be refused too.
+      if (error instanceof WikipediaUnavailableError) break;
     }
   }
 
@@ -994,11 +1021,93 @@ const getCachedValidatedTeluguCatalog = cacheNonEmpty(
   },
   // v5: wiki parser fixed (abbreviated month cells + wrong-year page pollution).
   ["validated-telugu-catalog-v5"],
+  { revalidate: 21600, tags: [VALIDATED_CATALOG_CACHE_TAG] },
+  (movies) => !hasReleaseFromYear(movies, getIndianCurrentYear())
+);
+
+function hasReleaseFromYear(movies: Movie[], year: number): boolean {
+  return movies.some((movie) => extractReleaseYear(movie.release_date) === year);
+}
+
+/**
+ * The past year's Telugu releases according to TMDB alone: films with an Indian
+ * cinema release, plus feature-length streaming premieres. Those release types
+ * keep out the short films and student projects TMDB also lists.
+ */
+const getTmdbTeluguReleases = cacheNonEmpty(
+  async (today: string): Promise<Movie[]> => {
+    const since = isoDaysAgo(today, TMDB_RELEASES_LOOKBACK_DAYS);
+    const window = {
+      sort_by: "primary_release_date.desc",
+      // The film itself must be new, not just newly streaming or re-released.
+      "primary_release_date.gte": since,
+      "release_date.gte": since,
+      "release_date.lte": today,
+    };
+    const limits = {
+      minResults: Number.POSITIVE_INFINITY,
+      maxPages: TMDB_RELEASES_MAX_PAGES,
+    };
+    const [cinema, streaming] = await Promise.all([
+      collectDiscoveredTeluguMovies({ ...window, with_release_type: "2|3" }, limits),
+      collectDiscoveredTeluguMovies(
+        {
+          ...window,
+          with_release_type: "4",
+          "with_runtime.gte": String(FEATURE_MIN_RUNTIME_MINUTES),
+        },
+        limits
+      ),
+    ]);
+
+    // TMDB reports the date of the release type asked for, and the last duplicate
+    // wins, so cinema goes last to keep its date over the later streaming one.
+    return dedupeMovies([...streaming, ...cinema])
+      .filter(
+        (movie) =>
+          movie.poster_path &&
+          movie.release_date >= since &&
+          movie.release_date <= today &&
+          !/\buntitled\b/i.test(movie.title)
+      )
+      .map((movie) => ({
+        ...movie,
+        validation: buildValidation("tmdb_only", "Not checked against Wikipedia"),
+      }));
+  },
+  ["tmdb-telugu-releases-v1"],
   { revalidate: 21600, tags: [VALIDATED_CATALOG_CACHE_TAG] }
 );
 
-export function getValidatedTeluguCatalog(): Promise<Movie[]> {
-  return getCachedValidatedTeluguCatalog(getIndianCurrentYear());
+/**
+ * Released Telugu films, checked against Wikipedia. Wikipedia often refuses
+ * servers, and early in January its new list is still empty, so when this year
+ * or the last one has no checked films, TMDB's own releases fill that gap.
+ */
+export async function getValidatedTeluguCatalog(): Promise<Movie[]> {
+  const currentYear = getIndianCurrentYear();
+  const validated = await getCachedValidatedTeluguCatalog(currentYear);
+  const missingYears = [currentYear, currentYear - 1].filter(
+    (year) => !hasReleaseFromYear(validated, year)
+  );
+  if (!missingYears.length) return validated;
+
+  const fallback = await getTmdbTeluguReleases(getIndianTodayIsoDate()).catch((error) => {
+    console.warn(
+      "[telugu-movies] TMDB release fallback failed.",
+      error instanceof Error ? error.message : error
+    );
+    return [] as Movie[];
+  });
+
+  return sortByReleaseDateDescAndPopularity(
+    dedupeMovies([
+      ...validated,
+      ...fallback.filter((movie) =>
+        missingYears.includes(extractReleaseYear(movie.release_date) ?? 0)
+      ),
+    ])
+  );
 }
 
 function movieGenreIds(movie: Movie): number[] {

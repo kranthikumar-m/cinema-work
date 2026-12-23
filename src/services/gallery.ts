@@ -79,7 +79,7 @@ const buildGalleryWall = cacheNonEmpty(
     // Newest films first; within a film keep TMDB's quality order.
     return items.sort((a, b) => (b.releaseDate || "9999").localeCompare(a.releaseDate || "9999"));
   },
-  ["gallery-wall-v2"],
+  ["gallery-wall-v3"],
   { revalidate: 21600 }
 );
 
