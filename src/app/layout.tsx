@@ -6,16 +6,16 @@ import { env } from "@/lib/env";
 import { SITE_DESCRIPTION, SITE_NAME, pageMetadata } from "@/lib/seo";
 
 // Rounded geometric faces: Quicksand carries headings, labels and tile titles;
-// Nunito Sans is the body text. The files live in the repo because Google Fonts
+// Nunito is the body text. The files live in the repo because Google Fonts
 // sometimes answers in a format that crashes Next 14 builds. The "Extra" files
 // hold accented letters (as in "Vāranāsi") and load only when one appears.
 const body = localFont({
-  src: "./fonts/nunito-sans-latin.woff2",
+  src: "./fonts/nunito-latin.woff2",
   weight: "400 700",
   variable: "--font-body-latin",
 });
 const bodyExtra = localFont({
-  src: "./fonts/nunito-sans-latin-ext.woff2",
+  src: "./fonts/nunito-latin-ext.woff2",
   weight: "400 700",
   variable: "--font-body-extra",
   preload: false,
