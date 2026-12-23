@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { ShareButton } from "@/components/shared/ShareButton";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
@@ -279,6 +280,11 @@ export default async function MovieBoxOfficePage({ params }: Props) {
                   </p>
                 </>
               ) : null}
+              <ShareButton
+                path={`/movie/${movie.id}/box-office`}
+                text={`${movie.title} box office${headline ? `: ${headline}` : ""}`}
+                className="mt-3 self-start rounded-full border border-[var(--color-border)] px-4 py-1.5 text-sm font-medium text-[var(--color-muted-strong)] hover:border-[rgba(194,154,98,0.4)] hover:text-[var(--color-text)]"
+              />
             </div>
           </header>
           <Summary report={report} theatres={theatres} />

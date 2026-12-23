@@ -15,6 +15,7 @@ import { MovieCard } from "@/components/movie/MovieCard";
 import { PhotoGallery } from "@/components/movie/PhotoGallery";
 import { ExpandableText } from "@/components/shared/ExpandableText";
 import { SectionHeader } from "@/components/shared/SectionHeader";
+import { ShareButton } from "@/components/shared/ShareButton";
 import type {
   Movie,
   MovieImage,
@@ -182,22 +183,25 @@ export default async function PersonPage({ params }: PersonPageProps) {
             )}
           </div>
 
-          {links.length > 0 && (
-            <div className="mt-4 flex flex-wrap gap-2">
-              {links.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border)] px-3 py-1.5 text-xs font-medium text-[var(--color-muted-strong)] transition hover:border-[rgba(194,154,98,0.4)] hover:text-[var(--color-text)]"
-                >
-                  <link.icon className="h-3.5 w-3.5" />
-                  {link.label}
-                </a>
-              ))}
-            </div>
-          )}
+          <div className="mt-4 flex flex-wrap gap-2">
+            {links.map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border)] px-3 py-1.5 text-xs font-medium text-[var(--color-muted-strong)] transition hover:border-[rgba(194,154,98,0.4)] hover:text-[var(--color-text)]"
+              >
+                <link.icon className="h-3.5 w-3.5" />
+                {link.label}
+              </a>
+            ))}
+            <ShareButton
+              path={`/person/${person.id}`}
+              text={person.name}
+              className="gap-1.5 rounded-full border border-[var(--color-border)] px-3 py-1.5 text-xs font-medium text-[var(--color-muted-strong)] hover:border-[rgba(194,154,98,0.4)] hover:text-[var(--color-text)] [&>svg]:h-3.5 [&>svg]:w-3.5"
+            />
+          </div>
 
           {person.biography && (
             <div className="mt-5">

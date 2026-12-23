@@ -211,7 +211,7 @@ export async function registerUser(input: {
 }) {
   await ensureBootstrapAdminUser();
   const normalizedEmail = input.email.trim().toLowerCase();
-  const normalizedName = input.name?.trim() || displayNameFromEmail(normalizedEmail);
+  const normalizedName = input.name?.trim() || null;
 
   if (!validateEmail(normalizedEmail)) {
     throw new Error("Enter a valid email address.");
@@ -310,7 +310,7 @@ export async function createUserByAdmin(input: {
   isActive?: boolean;
 }) {
   const normalizedEmail = input.email.trim().toLowerCase();
-  const normalizedName = input.name?.trim() || displayNameFromEmail(normalizedEmail);
+  const normalizedName = input.name?.trim() || null;
 
   if (!validateEmail(normalizedEmail)) {
     throw new Error("Enter a valid email address.");

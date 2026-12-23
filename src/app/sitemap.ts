@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 
 const MOVIES_PER_LIST = 500;
 
-const SECTIONS: { path: string; changeFrequency: "daily" | "hourly"; priority: number }[] = [
+const SECTIONS: { path: string; changeFrequency: "daily" | "hourly" | "monthly"; priority: number }[] = [
   { path: "/", changeFrequency: "hourly", priority: 1 },
   { path: "/movies", changeFrequency: "daily", priority: 0.9 },
   { path: "/movies?view=popular", changeFrequency: "daily", priority: 0.8 },
@@ -34,6 +34,10 @@ const SECTIONS: { path: string; changeFrequency: "daily" | "hourly"; priority: n
   { path: "/reviews", changeFrequency: "daily", priority: 0.7 },
   { path: "/interviews", changeFrequency: "daily", priority: 0.6 },
   { path: "/features", changeFrequency: "daily", priority: 0.6 },
+  { path: "/about", changeFrequency: "monthly", priority: 0.4 },
+  { path: "/privacy", changeFrequency: "monthly", priority: 0.2 },
+  { path: "/terms", changeFrequency: "monthly", priority: 0.2 },
+  { path: "/cookies", changeFrequency: "monthly", priority: 0.2 },
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

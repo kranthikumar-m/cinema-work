@@ -26,7 +26,7 @@ export const APP_SIDEBAR_ITEMS: AppSidebarItem[] = [
   { icon: Music4, label: "MUSIC", href: "/music" },
   { icon: ImageIcon, label: "GALLERY", href: "/photos" },
   { icon: PlayCircle, label: "VIDEOS", href: "/videos" },
-  { icon: Info, label: "ABOUT", href: "/news" },
+  { icon: Info, label: "ABOUT", href: "/about" },
 ];
 
 export function isSidebarItemActive(href: string, pathname: string) {

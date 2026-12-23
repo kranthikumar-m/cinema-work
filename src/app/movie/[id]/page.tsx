@@ -23,6 +23,7 @@ import {
 } from "@/lib/utils";
 import { RatingRing } from "@/components/shared/RatingRing";
 import { SectionHeader } from "@/components/shared/SectionHeader";
+import { ShareButton } from "@/components/shared/ShareButton";
 import { CastCarousel } from "@/components/movie/CastCarousel";
 import { CrewList } from "@/components/movie/CrewList";
 import { ImdbCastCarousel } from "@/components/movie/ImdbCredits";
@@ -509,6 +510,9 @@ export default async function MovieDetailPage({ params }: Props) {
     allVideos.find((v) => v.category === "teaser");
   const trailerKey = firstTrailer?.key ?? null;
 
+  const releaseYear = releaseDateDisplay?.slice(0, 4);
+  const shareText = releaseYear ? `${movie.title} (${releaseYear})` : movie.title;
+
   // Lets Google show the film's poster, date and cast in search results.
   const structuredData = {
     "@context": "https://schema.org",
@@ -675,6 +679,11 @@ export default async function MovieDetailPage({ params }: Props) {
                       Where to Watch
                     </a>
                   ) : null}
+                  <ShareButton
+                    path={`/movie/${id}`}
+                    text={shareText}
+                    className="h-12 rounded-lg border border-white/25 bg-black/30 px-5 text-base font-medium text-white hover:bg-black/50"
+                  />
                 </div>
 
                 {director && (

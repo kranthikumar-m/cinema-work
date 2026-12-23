@@ -59,12 +59,13 @@ export function Footer({
           </div>
           <div>
             <h3 className="mb-4 font-[family-name:var(--font-heading)] text-sm font-semibold uppercase tracking-[0.18em] text-[var(--color-accent)]">
-              Legal
+              About
             </h3>
             <ul className="space-y-3 text-sm text-[var(--color-muted-strong)]">
-              <li><span className="cursor-default">Privacy Policy</span></li>
-              <li><span className="cursor-default">Terms of Service</span></li>
-              <li><span className="cursor-default">Cookie Policy</span></li>
+              <li><Link href="/about" className="transition-colors hover:text-[var(--color-text)]">About Us</Link></li>
+              <li><Link href="/privacy" className="transition-colors hover:text-[var(--color-text)]">Privacy Policy</Link></li>
+              <li><Link href="/terms" className="transition-colors hover:text-[var(--color-text)]">Terms of Service</Link></li>
+              <li><Link href="/cookies" className="transition-colors hover:text-[var(--color-text)]">Cookie Policy</Link></li>
             </ul>
             <p className="mt-4 text-xs leading-6 text-[var(--color-muted)]">
               Powered by TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.

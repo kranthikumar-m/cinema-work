@@ -79,9 +79,9 @@ export function Sidebar() {
         {isMoviePage ? <MovieSectionRail /> : <RailNav />}
         <div className="mt-auto flex w-full justify-center pb-5">
           <Link
-            href="/news"
+            href="/about"
             className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--color-muted)] transition hover:text-[var(--color-text)]"
-            aria-label="About and news"
+            aria-label="About this site"
           >
             <CircleHelp className="h-[18px] w-[18px]" />
           </Link>

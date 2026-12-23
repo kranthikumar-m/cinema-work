@@ -94,7 +94,7 @@ export async function POST(request: Request, { params }: RouteContext) {
     userId: auth.user.id,
     movieId,
     movieTitle: movieTitle || existing?.movie_title || `Movie ${movieId}`,
-    authorName: auth.user.name?.trim() || auth.user.email.split("@")[0],
+    authorName: auth.user.name?.trim() || "TCU reader",
     title,
     body: text,
     rating,
