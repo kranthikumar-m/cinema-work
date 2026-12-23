@@ -107,6 +107,17 @@ function getSearchDateRange(releaseDate: string | null): { after: string; before
   };
 }
 
+/** YouTube refused to search, usually because the day's allowance is used up. */
+export class YouTubeUnavailableError extends Error {
+  constructor() {
+    super("YouTube search is unavailable right now. The daily limit may be used up.");
+    this.name = "YouTubeUnavailableError";
+  }
+}
+
+const PAUSE_AFTER_REFUSAL_MS = 60 * 60_000;
+let pausedUntil = 0;
+
 async function searchYouTube(
   query: string,
   releaseDate: string | null = null,
@@ -116,6 +127,7 @@ async function searchYouTube(
   videoCategoryId: string | null = "10"
 ): Promise<YouTubeSearchItem[]> {
   if (!env.YOUTUBE_API_KEY) return [];
+  if (Date.now() < pausedUntil) throw new YouTubeUnavailableError();
 
   const url = new URL("https://www.googleapis.com/youtube/v3/search");
   url.searchParams.set("part", "snippet");
@@ -131,8 +143,14 @@ async function searchYouTube(
     url.searchParams.set("publishedBefore", dateRange.before);
   }
 
-  const res = await fetch(url.toString());
-  if (!res.ok) return [];
+  const res = await fetch(url.toString()).catch(() => null);
+  if (!res?.ok) {
+    // An answer of "no" lasts until the allowance resets, so stop asking.
+    if (res?.status === 429 || res?.status === 403) {
+      pausedUntil = Date.now() + PAUSE_AFTER_REFUSAL_MS;
+    }
+    throw new YouTubeUnavailableError();
+  }
 
   const data = await res.json();
   return data.items ?? [];

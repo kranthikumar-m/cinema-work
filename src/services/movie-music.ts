@@ -1,5 +1,5 @@
 import "server-only";
-import { unstable_cache } from "next/cache";
+import { cacheNonEmpty } from "@/lib/cache-non-empty";
 import { findMovieAlbum, type SpotifyTrack } from "@/services/spotify";
 import { searchYouTubeSongCandidates, type SongSearchResult } from "@/services/song-sync";
 import {
@@ -24,6 +24,7 @@ import {
  */
 
 const MUSIC_CACHE_SECONDS = 604800; // 7 days
+const SONG_COUNT_CACHE_SECONDS = 86400;
 const YOUTUBE_MATCH_MIN_SCORE = 0.7;
 // Max extra per-track YouTube searches per movie (bounds quota for big albums).
 const MAX_TRACK_SEARCHES = 8;
@@ -227,6 +228,9 @@ function toSong(track: SpotifyTrack, match: SongSearchResult | null): MovieSong 
   };
 }
 
+/** Results built while YouTube was unavailable; shown, but not cached. */
+const incomplete = new WeakSet<MovieMusic>();
+
 async function buildMovieMusic(
   movieId: number,
   movieTitle: string,
@@ -251,9 +255,13 @@ async function buildMovieMusic(
 
   // 1) One movie-level search covers the popular songs (quota-friendly). No
   // movie-title or date filtering — we match candidates by Spotify track title.
-  const movieCandidates = await searchYouTubeSongCandidates(
-    `"${cleanTitle}" Telugu movie songs`
-  ).catch(() => [] as SongSearchResult[]);
+  let isIncomplete = false;
+  const search = (query: string) =>
+    searchYouTubeSongCandidates(query).catch(() => {
+      isIncomplete = true;
+      return [] as SongSearchResult[];
+    });
+  const movieCandidates = await search(`"${cleanTitle}" Telugu movie songs`);
 
   const songs: MovieSong[] = album.tracks.map((track) => {
     const match = matchYouTube(track, movieCandidates, usedVideoIds, isTelugu);
@@ -264,13 +272,11 @@ async function buildMovieMusic(
   // 2) Per-track fallback for songs the movie-level search missed (bounded to
   // keep YouTube quota in check). Sequential to respect rate limits.
   let budget = MAX_TRACK_SEARCHES;
-  for (let i = 0; i < songs.length && budget > 0; i += 1) {
+  for (let i = 0; i < songs.length && budget > 0 && !isIncomplete; i += 1) {
     if (songs[i].youtubeKey) continue;
     budget -= 1;
     const track = album.tracks[i];
-    const candidates = await searchYouTubeSongCandidates(
-      `${coreTitle(track.title)} ${cleanTitle} song`
-    ).catch(() => [] as SongSearchResult[]);
+    const candidates = await search(`${coreTitle(track.title)} ${cleanTitle} song`);
     const match = matchYouTube(track, candidates, usedVideoIds, isTelugu);
     if (match) {
       usedVideoIds.add(match.videoId);
@@ -280,7 +286,7 @@ async function buildMovieMusic(
 
   await persistSongsToVideos(movieId, songs);
 
-  return {
+  const music: MovieMusic = {
     album: {
       name: album.name,
       imageUrl: album.imageUrl,
@@ -290,19 +296,63 @@ async function buildMovieMusic(
     },
     songs,
   };
+  if (isIncomplete) incomplete.add(music);
+  return music;
 }
 
-export function getMovieMusic(
+/** Fills in videos found by earlier searches for songs that have none. */
+async function withSavedVideos(movieId: number, music: MovieMusic): Promise<MovieMusic> {
+  const isMissing = music.songs.some((song) => !song.youtubeKey);
+  if (!isMissing || !hasDatabaseConfiguration()) return music;
+  const rows = await listMovieVideoRecords(movieId).catch(() => []);
+  const byTitle = new Map(
+    rows.filter((row) => row.category === "song").map((row) => [row.title, row.youtube_key])
+  );
+  return {
+    ...music,
+    songs: music.songs.map((song) => ({
+      ...song,
+      youtubeKey: song.youtubeKey ?? byTitle.get(song.title) ?? null,
+    })),
+  };
+}
+
+export async function getMovieMusic(
   movieId: number,
   movieTitle: string,
   releaseDate: string | null,
   isTelugu = false
 ): Promise<MovieMusic> {
-  return unstable_cache(
+  const music = await cacheNonEmpty(
     () => buildMovieMusic(movieId, movieTitle, releaseDate, isTelugu),
     // v5: Telugu transliteration-aware album/track matching (also busts the
     // stale "no soundtrack" caches for titles like "Raakaasa").
     ["movie-music-v5", String(movieId)],
-    { revalidate: MUSIC_CACHE_SECONDS, tags: [`movie-music-${movieId}`] }
+    { revalidate: MUSIC_CACHE_SECONDS, tags: [`movie-music-${movieId}`] },
+    (result) => incomplete.has(result)
+  )();
+  return withSavedVideos(movieId, music);
+}
+
+/**
+ * How many songs a film's page lists. Asks only Spotify, so the home page
+ * doesn't spend YouTube's limited daily searches on a number.
+ */
+export function getMovieSongCount(
+  movieId: number,
+  movieTitle: string,
+  releaseDate: string | null,
+  isTelugu = false
+): Promise<number> {
+  return cacheNonEmpty(
+    async () => {
+      const year = releaseDate ? Number.parseInt(releaseDate.slice(0, 4), 10) : NaN;
+      const album = await findMovieAlbum(movieTitle, Number.isFinite(year) ? year : null, {
+        isTelugu,
+      });
+      return album?.tracks.length ?? 0;
+    },
+    ["movie-song-count-v1", String(movieId)],
+    { revalidate: SONG_COUNT_CACHE_SECONDS }
   )();
 }

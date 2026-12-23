@@ -1,5 +1,5 @@
 import "server-only";
-import { unstable_cache } from "next/cache";
+import { cacheNonEmpty } from "@/lib/cache-non-empty";
 import { getMovieVideos } from "@/services/tmdb";
 import {
   searchYouTubeTrailerCandidates,
@@ -153,14 +153,28 @@ async function fillKind(
   kind: TrailerKind,
   isTelugu: boolean
 ): Promise<MovieTrailerVideo | null> {
-  const candidates = await searchYouTubeTrailerCandidates(
-    `${cleanTitle} Telugu movie ${kind}`
-  ).catch(() => [] as SongSearchResult[]);
+  const candidates = await searchYouTubeTrailerCandidates(`${cleanTitle} Telugu movie ${kind}`);
   const best = pickTrailerCandidate(movieTitle, kind, candidates, isTelugu);
   if (!best) return null;
   await persistTrailer(movieId, best.videoId, best.title, kind);
   return { youtubeKey: best.videoId, title: best.title, category: kind, source: "youtube" };
 }
+
+/** A promo found by an earlier search, for when YouTube can't be searched. */
+async function findSavedPromo(
+  movieId: number,
+  kind: TrailerKind
+): Promise<MovieTrailerVideo | null> {
+  if (!hasDatabaseConfiguration()) return null;
+  const rows = await listMovieVideoRecords(movieId).catch(() => []);
+  const saved = rows.find((row) => row.category === kind);
+  return saved
+    ? { youtubeKey: saved.youtube_key, title: saved.title, category: kind, source: "youtube" }
+    : null;
+}
+
+/** Results built while YouTube was unavailable; shown, but not cached. */
+const incomplete = new WeakSet<MovieTrailerVideo[]>();
 
 async function buildMovieTrailers(
   movieId: number,
@@ -187,14 +201,21 @@ async function buildMovieTrailers(
     : movieTitle;
   const cleanTitle = cleanForQuery(searchTitle);
   const out: MovieTrailerVideo[] = [];
+  let isIncomplete = false;
+  const fill = async (kind: TrailerKind) => {
+    const found = await fillKind(movieId, movieTitle, cleanTitle, kind, isTelugu).catch(() => {
+      isIncomplete = true;
+      return findSavedPromo(movieId, kind);
+    });
+    if (found) out.push(found);
+  };
 
   if (tmdbTrailers.length) {
     for (const v of tmdbTrailers) {
       out.push({ youtubeKey: v.key, title: v.name, category: "trailer", source: "tmdb" });
     }
   } else {
-    const filled = await fillKind(movieId, movieTitle, cleanTitle, "trailer", isTelugu);
-    if (filled) out.push(filled);
+    await fill("trailer");
   }
 
   if (tmdbTeasers.length) {
@@ -202,13 +223,16 @@ async function buildMovieTrailers(
       out.push({ youtubeKey: v.key, title: v.name, category: "teaser", source: "tmdb" });
     }
   } else {
-    const filled = await fillKind(movieId, movieTitle, cleanTitle, "teaser", isTelugu);
-    if (filled) out.push(filled);
+    await fill("teaser");
   }
 
   // Dedupe by key in case a single video was tagged under both kinds.
   const seen = new Set<string>();
-  return out.filter((v) => (seen.has(v.youtubeKey) ? false : (seen.add(v.youtubeKey), true)));
+  const videos = out.filter((v) =>
+    seen.has(v.youtubeKey) ? false : (seen.add(v.youtubeKey), true)
+  );
+  if (isIncomplete) incomplete.add(videos);
+  return videos;
 }
 
 export function getMovieTrailers(
@@ -216,10 +240,11 @@ export function getMovieTrailers(
   movieTitle: string,
   isTelugu = false
 ): Promise<MovieTrailerVideo[]> {
-  return unstable_cache(
+  return cacheNonEmpty(
     () => buildMovieTrailers(movieId, movieTitle, isTelugu),
-    // v2: Telugu transliteration-aware title matching for auto-fetched promos.
-    ["movie-trailers-v2", String(movieId)],
-    { revalidate: TRAILERS_CACHE_SECONDS, tags: [`movie-trailers-${movieId}`] }
+    // v3: drops "no trailer" results that were cached while YouTube refused.
+    ["movie-trailers-v3", String(movieId)],
+    { revalidate: TRAILERS_CACHE_SECONDS, tags: [`movie-trailers-${movieId}`] },
+    (videos) => incomplete.has(videos)
   )();
 }

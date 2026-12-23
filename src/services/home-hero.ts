@@ -8,7 +8,7 @@ import {
 import { getIndianTodayIsoDate } from "@/lib/date";
 import { formatDate, getBackdropUrl, getMoviePosterUrl } from "@/lib/utils";
 import { resolvePreferredBackdrop } from "@/services/movie-backdrops";
-import { getMovieMusic, type MovieMusic } from "@/services/movie-music";
+import { getMovieSongCount } from "@/services/movie-music";
 import { getMovieTrailers } from "@/services/movie-trailers";
 import { buildMovieVideos } from "@/services/movie-videos";
 import {
@@ -23,10 +23,8 @@ import type { Movie } from "@/types/tmdb";
 const SLIDE_COUNT = 5;
 const CAST_SHOWN = 3;
 const GENRES_SHOWN = 3;
-// The first look-up of a film's songs is slow, and the home page can't wait.
-const MUSIC_WAIT_MS = 2500;
-
-const NO_MUSIC: MovieMusic = { album: null, songs: [] };
+// The first look-up of a film's songs can be slow, and the home page can't wait.
+const SONGS_WAIT_MS = 2500;
 
 /** The value, or null if it takes too long. The work goes on and is cached. */
 function within<T>(promise: Promise<T>, ms: number): Promise<T | null> {
@@ -39,7 +37,7 @@ function within<T>(promise: Promise<T>, ms: number): Promise<T | null> {
 async function buildSlide(movie: Movie): Promise<HeroSlide> {
   const isTelugu = movie.original_language === "te";
   const hasDatabase = hasDatabaseConfiguration();
-  const [details, credits, tmdbVideos, images, trailers, music, customImages, customRows, hidden] =
+  const [details, credits, tmdbVideos, images, trailers, albumSongs, customImages, customRows, hidden] =
     await Promise.all([
       getMovieDetails(movie.id).catch(() => null),
       getMovieCredits(movie.id).catch(() => null),
@@ -47,8 +45,8 @@ async function buildSlide(movie: Movie): Promise<HeroSlide> {
       getMovieImages(movie.id).catch(() => ({ backdrops: [], posters: [] })),
       getMovieTrailers(movie.id, movie.title, isTelugu).catch(() => []),
       within(
-        getMovieMusic(movie.id, movie.title, movie.release_date || null, isTelugu),
-        MUSIC_WAIT_MS
+        getMovieSongCount(movie.id, movie.title, movie.release_date || null, isTelugu),
+        SONGS_WAIT_MS
       ),
       hasDatabase ? getCustomImageRecordsByMovieId(movie.id).catch(() => []) : [],
       hasDatabase ? listMovieVideoRecords(movie.id).catch(() => []) : [],
@@ -58,12 +56,12 @@ async function buildSlide(movie: Movie): Promise<HeroSlide> {
   const videos = buildMovieVideos({
     customRows,
     trailers,
-    music: music ?? NO_MUSIC,
+    // Album songs are counted above; only the ones admins added matter here.
+    music: { album: null, songs: [] },
     tmdbVideos: tmdbVideos.results,
     hiddenKeys: new Set(hidden),
   });
   // The songs section lists the album; without one, songs are among the videos.
-  const albumSongs = music?.songs.length ?? 0;
   const songVideos = videos.filter((video) => video.category === "song").length;
 
   const customBackdrop = customImages.some((image) => image.image_type === "backdrop");
@@ -97,7 +95,7 @@ async function buildSlide(movie: Movie): Promise<HeroSlide> {
         .filter((video) => video.category === category)
         .map(({ key, title }) => ({ key, title, category }))
     ),
-    songCount: music ? albumSongs || songVideos : songVideos || null,
+    songCount: albumSongs || songVideos || (albumSongs === null ? null : 0),
     songsHref: albumSongs || !songVideos ? `${page}#songs` : `${page}?videos=song#videos`,
     imageCount: images.backdrops.length + images.posters.length + customImages.length,
   };
