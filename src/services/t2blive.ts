@@ -25,6 +25,20 @@ const REVIEW_POSTS = 20;
 // Final reports follow within about five months of release.
 const MAX_DAYS_AFTER_RELEASE = 170;
 const MIN_JOINED_TITLE_LENGTH = 7;
+const AREA_TOTAL_TOLERANCE = 0.02;
+
+/** Collections by distribution area, in crore. */
+export interface AreaSplit {
+  nizam: number;
+  ceeded: number;
+  andhra: number;
+  restOfIndia: number;
+  overseas: number;
+  /** Rest of India and overseas together, when the report doesn't separate them. */
+  elsewhere: number;
+  /** Whether the areas add up to the worldwide share or the gross. */
+  basis: "share" | "gross";
+}
 
 export interface T2bReport {
   movieId: number;
@@ -45,6 +59,7 @@ export interface T2bReport {
   verdict: string | null;
   /** Worldwide gross per day, from day 1. */
   dailyGross: number[];
+  areas?: AreaSplit | null;
 }
 
 export interface T2bReview {
@@ -216,6 +231,56 @@ function readDailyGross(text: string, lastDay: number): number[] {
   return days;
 }
 
+type Area = Exclude<keyof AreaSplit, "basis">;
+
+function toArea(label: string): Area | null {
+  if (/^nizam$/i.test(label)) return "nizam";
+  if (/^ceeded$/i.test(label)) return "ceeded";
+  if (/^(andhra|ua|east|west|guntur|krishna|nellore)$/i.test(label)) return "andhra";
+  if (/^(total )?(os|overseas)$/i.test(label)) return "overseas";
+  if (/\+\s*(os|overseas)\b/i.test(label)) return "elsewhere";
+  if (/^(ka|karnataka|ta|tamil|tamilnadu|ke|kerala|hindi|roi|dub)\b/i.test(label)) {
+    return "restOfIndia";
+  }
+  return null;
+}
+
+/**
+ * The area-wise collections. A report can hold several such lists (the Telugu
+ * version, the total, the pre-release business), each starting with Nizam, so
+ * only one that adds up to the film's own total is accepted.
+ */
+function readAreas(text: string, totals: { gross: number; share: number }): AreaSplit | null {
+  const lists: { amounts: Record<Area, number>; quotesGross: boolean }[] = [];
+  const areaLine = new RegExp(String.raw`^[^A-Za-z]*([A-Za-z+ ]{2,20}?)\s*[:=-]+\s*${AMOUNT}`, "i");
+
+  for (const line of text.split("\n")) {
+    const match = line.match(areaLine);
+    const area = match ? toArea(match[1].trim()) : null;
+    if (!match || !area) continue;
+    if (area === "nizam") {
+      const empty = { nizam: 0, ceeded: 0, andhra: 0, restOfIndia: 0, overseas: 0, elsewhere: 0 };
+      lists.push({ amounts: empty, quotesGross: false });
+    }
+    const list = lists.at(-1);
+    if (!list) continue;
+    list.amounts[area] += toCrore(match[2], match[3]);
+    if (/gross/i.test(line)) list.quotesGross = true;
+  }
+
+  for (const [index, { amounts, quotesGross }] of lists.entries()) {
+    // Later lists are usually what distributors paid, unless they quote grosses.
+    if (index > 0 && !quotesGross) continue;
+    const total = Object.values(amounts).reduce((sum, amount) => sum + amount, 0);
+    for (const basis of ["share", "gross"] as const) {
+      if (Math.abs(total / totals[basis] - 1) <= AREA_TOTAL_TOLERANCE) {
+        return { ...amounts, basis };
+      }
+    }
+  }
+  return null;
+}
+
 /** Days covered by a headline: "12 DAYS", "2 Weeks(14 Days)"; null when final. */
 function readDays(title: string): number | null {
   const match = title.match(/(\d+)\s*days?\b/i);
@@ -251,6 +316,7 @@ export function parseReport(post: WordPressPost, movieId: number): T2bReport | n
     recovery: breakEven ? Math.round((totals.share / breakEven) * 100) : null,
     verdict: readVerdict(text),
     dailyGross: readDailyGross(text, days ?? 60),
+    areas: readAreas(text, totals),
   };
 }
 
@@ -328,7 +394,7 @@ function filmsInPlay(films: FilmRef[], since: string, until: string): FilmRef[] 
 // Reports for films still running change daily; older ones are settled.
 const getRecentReports = cacheNonEmpty(
   (films: FilmRef[], today: string) => collectReports(films, daysBefore(today, RECENT_DAYS)),
-  ["t2b-recent-v1"],
+  ["t2b-recent-v2"],
   { revalidate: 3 * 3600 }
 );
 
@@ -337,7 +403,7 @@ const getSettledReports = cacheNonEmpty(
     loaded: true,
     reports: await collectReports(films, since, until),
   }),
-  ["t2b-settled-v1"],
+  ["t2b-settled-v2"],
   { revalidate: 7 * 86400 },
   (result) => !result.loaded
 );

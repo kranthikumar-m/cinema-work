@@ -648,6 +648,101 @@
     }
    ]
   },
+  "openings": {
+   "asOf": "2026-12-23",
+   "entries": [
+    {
+     "title": "Pushpa 2: The Rule",
+     "gross": "₹258–280 Cr",
+     "amount": 258,
+     "year": 2024,
+     "movieId": 857598,
+     "posterPath": "/1T21FblunT0y8fz7YaW8JMYgUKm.jpg",
+     "releaseDate": "2024-12-04"
+    },
+    {
+     "title": "RRR",
+     "gross": "₹223 Cr",
+     "amount": 223,
+     "year": 2022,
+     "movieId": 579974,
+     "posterPath": "/wE0I6efAW4cDDmZQWtwZMOW44EJ.jpg",
+     "releaseDate": "2022-03-24"
+    },
+    {
+     "title": "Baahubali 2: The Conclusion",
+     "gross": "₹217 Cr",
+     "amount": 217,
+     "year": 2017,
+     "movieId": 350312,
+     "posterPath": "/21sC2assImQIYCEDA84Qh9d1RsK.jpg",
+     "releaseDate": "2017-04-27"
+    },
+    {
+     "title": "Kalki 2898 AD",
+     "gross": "₹162–180 Cr",
+     "amount": 161.5,
+     "year": 2024,
+     "movieId": 801688,
+     "posterPath": "/rstcAnBeCkxNQjNp3YXrF6IP1tW.jpg",
+     "releaseDate": "2024-06-26"
+    },
+    {
+     "title": "They Call Him OG",
+     "gross": "₹154–155 Cr",
+     "amount": 154,
+     "year": 2025,
+     "movieId": 1080365,
+     "posterPath": "/oWOJ4VMyF92IEcTmrQO0xFDqeyk.jpg",
+     "releaseDate": "2025-09-24"
+    },
+    {
+     "title": "Salaar: Part 1 – Ceasefire",
+     "gross": "₹145–175 Cr",
+     "amount": 145,
+     "year": 2023,
+     "movieId": 770906,
+     "posterPath": "/nlu9WbcetNFRGXXPWITr30ob7W6.jpg",
+     "releaseDate": "2023-12-21"
+    },
+    {
+     "title": "Devara: Part 1",
+     "gross": "₹132–146 Cr",
+     "amount": 132,
+     "year": 2024,
+     "movieId": 811941,
+     "posterPath": "/lQfuaXjANoTsdx5iS0gCXlK9D2L.jpg",
+     "releaseDate": "2024-09-26"
+    },
+    {
+     "title": "Saaho",
+     "gross": "₹116–130 Cr",
+     "amount": 116,
+     "year": 2019,
+     "movieId": 454292,
+     "posterPath": "/rWXIpR2uPkwb1Hrhjj2FA62FGdu.jpg",
+     "releaseDate": "2019-08-29"
+    },
+    {
+     "title": "Peddi",
+     "gross": "₹112−135 Cr",
+     "amount": 112,
+     "year": 2026,
+     "movieId": 1057265,
+     "posterPath": "/tQkUqSEj0z7t7gMwkxVHanI7JfP.jpg",
+     "releaseDate": "2026-06-03"
+    },
+    {
+     "title": "The RajaSaab",
+     "gross": "₹101 Cr",
+     "amount": 100.9,
+     "year": 2026,
+     "movieId": 1022453,
+     "posterPath": "/nvK6gYa4diCnQkDVN42uoYXPrdT.jpg",
+     "releaseDate": "2026-01-08"
+    }
+   ]
+  },
   "india": {
    "asOf": "2026-12-23",
    "entries": [

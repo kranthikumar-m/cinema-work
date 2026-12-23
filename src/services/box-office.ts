@@ -37,6 +37,8 @@ export interface BoxOfficeEntry {
   editorNote?: string | null;
   /** From T2BLive: the distributors' share, e.g. "₹95.3 Cr". */
   share?: string;
+  /** Share as a percentage of the break-even target. */
+  recovery?: number | null;
   verdict?: string | null;
   /** Days covered while the film is still running. */
   days?: number | null;
@@ -48,7 +50,7 @@ interface BoxOfficeList {
   entries: BoxOfficeEntry[];
 }
 
-type RegionKey = "allTime" | "india" | "teluguStates" | "northAmerica";
+type RegionKey = "allTime" | "openings" | "india" | "teluguStates" | "northAmerica";
 
 interface BoxOfficeData {
   complete: boolean;
@@ -59,6 +61,7 @@ interface BoxOfficeData {
 const ALL_TIME_PAGE = "List of highest-grossing Telugu films";
 const REGION_HEADINGS: Record<RegionKey, RegExp> = {
   allTime: /^highest-grossing films$/i,
+  openings: /^highest-grossing films by opening day$/i,
   india: /^india$/i,
   teluguStates: /^andhra pradesh and telangana$/i,
   northAmerica: /^north america$/i,
@@ -238,7 +241,7 @@ export async function buildBoxOfficeData(
 
 const getCachedBoxOfficeData = cacheNonEmpty(
   (currentYear: number) => buildBoxOfficeData(currentYear, getIndianTodayIsoDate()),
-  ["box-office-v1"],
+  ["box-office-v2"],
   { revalidate: 86400 },
   (data) => !data.complete
 );
@@ -302,8 +305,34 @@ const getFilmReports = cache(async (): Promise<Map<number, FilmReport>> => {
       releaseDate: film.release_date,
     });
   }
+  // One spelling everywhere: the lists' titles over TMDB's.
+  for (const entry of Object.values(data.years).flatMap((list) => list.entries)) {
+    const report = entry.movieId ? reports.get(entry.movieId) : undefined;
+    if (report) reports.set(report.movieId, { ...report, title: entry.title });
+  }
   return reports;
 });
+
+function toReportEntry(
+  report: FilmReport,
+  amount: number,
+  listed?: BoxOfficeEntry
+): BoxOfficeEntry {
+  return {
+    title: listed?.title ?? report.title,
+    gross: formatCrore(amount),
+    amount,
+    year: Number(report.releaseDate.slice(0, 4)),
+    movieId: report.movieId,
+    posterPath: listed?.posterPath ?? report.posterPath,
+    releaseDate: report.releaseDate,
+    source: "t2blive",
+    share: formatCrore(report.worldwideShare),
+    recovery: report.recovery,
+    verdict: report.verdict,
+    days: report.days,
+  };
+}
 
 /** Puts T2BLive's figures over the listed ones and adds the films it covers. */
 function mergeReports(
@@ -318,19 +347,7 @@ function mergeReports(
     const amount = readAmount(report);
     if (!amount) continue;
     const listed = byMovie.get(report.movieId);
-    const entry: BoxOfficeEntry = {
-      title: listed?.title ?? report.title,
-      gross: formatCrore(amount),
-      amount,
-      year: Number(report.releaseDate.slice(0, 4)),
-      movieId: report.movieId,
-      posterPath: listed?.posterPath ?? report.posterPath,
-      releaseDate: report.releaseDate,
-      source: "t2blive",
-      share: formatCrore(report.worldwideShare),
-      verdict: report.verdict,
-      days: report.days,
-    };
+    const entry = toReportEntry(report, amount, listed);
     if (listed) merged[merged.indexOf(listed)] = entry;
     else merged.push(entry);
   }
@@ -383,10 +400,75 @@ export interface BoxOfficeTable extends BoxOfficeList {
   title: string;
   /** What the figures measure. */
   measure: string;
+  /** Column heading for the figures. */
+  unit: string;
+  /** A line under the title. */
+  summary?: string;
+}
+
+/** Distributors' profit or loss for each film of the past year, best first. */
+function buildHitsAndFlops(reports: FilmReport[], today: string): BoxOfficeTable {
+  const yearAgo = `${Number(today.slice(0, 4)) - 1}${today.slice(4)}`;
+  const entries: BoxOfficeEntry[] = [];
+  for (const report of reports) {
+    if (report.releaseDate < yearAgo || !report.breakEven || report.recovery === null) continue;
+    // A film still running can recover, so its loss isn't settled yet.
+    if (report.days !== null && report.recovery < 100) continue;
+    const profit = report.worldwideShare - report.breakEven;
+    const sign = profit < 0 ? "−" : "+";
+    entries.push({
+      ...toReportEntry(report, profit),
+      gross: `${sign}${formatCrore(Math.abs(profit))}`,
+    });
+  }
+  entries.sort((a, b) => b.amount - a.amount);
+  const profitable = entries.filter((entry) => entry.amount >= 0).length;
+  return {
+    view: "hits-flops",
+    label: "Hits & Flops",
+    title: "Hits and flops of the past year",
+    measure: "Share minus break-even target",
+    unit: "Profit or loss",
+    summary: `${profitable} made money for their distributors, ${entries.length - profitable} did not. Films still running join once they break even.`,
+    asOf: reports.map((report) => report.reportedOn).sort().pop() ?? today,
+    entries,
+  };
+}
+
+export interface RunningFilm {
+  report: FilmReport;
+  /** The latest day's worldwide gross in crore. */
+  latestDay: number | null;
+  /** Change from the day before, in percent. */
+  change: number | null;
+}
+
+const RUNNING_REPORT_DAYS = 10;
+
+/** Films with a daily report in the last few days, highest total first. */
+export async function getRunningFilms(): Promise<RunningFilm[]> {
+  const oldest = Date.parse(getIndianTodayIsoDate()) - RUNNING_REPORT_DAYS * 86_400_000;
+  return Array.from((await getFilmReports()).values())
+    .filter((report) => report.days !== null && Date.parse(report.reportedOn) >= oldest)
+    .sort((a, b) => b.worldwideGross - a.worldwideGross)
+    .map((report) => {
+      const latestDay = report.dailyGross.at(-1) ?? null;
+      const dayBefore = report.dailyGross.at(-2);
+      const isCurrent = report.dailyGross.length === report.days;
+      return {
+        report,
+        latestDay: isCurrent ? latestDay : null,
+        change:
+          isCurrent && latestDay && dayBefore
+            ? Math.round((latestDay / dayBefore - 1) * 100)
+            : null,
+      };
+    });
 }
 
 const REGION_TABLES: { key: RegionKey; view: string; label: string; title: string; measure: string }[] = [
   { key: "allTime", view: "all-time", label: "All Time", title: "Highest-grossing Telugu movies of all time", measure: "Worldwide gross" },
+  { key: "openings", view: "openings", label: "Openings", title: "Biggest opening days for Telugu movies", measure: "Worldwide gross on day one" },
   { key: "india", view: "india", label: "India", title: "Highest-grossing Telugu movies in India", measure: "Gross in India" },
   { key: "teluguStates", view: "telugu-states", label: "AP & Telangana", title: "Highest-grossing movies in Andhra Pradesh and Telangana", measure: "Gross in AP and Telangana" },
   { key: "northAmerica", view: "north-america", label: "North America", title: "Highest-grossing Telugu movies in North America", measure: "Gross in the US and Canada" },
@@ -394,7 +476,7 @@ const REGION_TABLES: { key: RegionKey; view: string; label: string; title: strin
 
 const YEAR_LIST_LIMIT = 25;
 
-/** Every table that has figures: this year, last year, then the regions. */
+/** Every table that has figures, this year first. */
 export async function getBoxOfficeTables(): Promise<BoxOfficeTable[]> {
   const currentYear = getIndianCurrentYear();
   const [data, reportsByFilm, editorViews] = await Promise.all([
@@ -414,6 +496,7 @@ export async function getBoxOfficeTables(): Promise<BoxOfficeTable[]> {
       label: String(year),
       title: `Highest-grossing Telugu movies of ${year}`,
       measure: "Worldwide gross",
+      unit: "Gross",
       asOf: latestReport ?? data.years[year]?.asOf ?? today,
       entries: mergeEditorEntries(
         mergeReports(
@@ -445,12 +528,23 @@ export async function getBoxOfficeTables(): Promise<BoxOfficeTable[]> {
         reports,
         (report) => report.teluguStatesGross,
         listed.length
-      ).map((entry) => ({ ...entry, share: undefined }));
+      );
+    } else if (key === "openings" && listed.length) {
+      entries = mergeReports(
+        listed,
+        reports,
+        (report) => report.dailyGross[0] ?? null,
+        listed.length
+      );
     }
-    return { ...table, asOf: list?.asOf ?? today, entries };
+    if (key !== "allTime") {
+      // Shares are worldwide totals, which would mislead beside these figures.
+      entries = entries.map((entry) => ({ ...entry, share: undefined, recovery: undefined }));
+    }
+    return { ...table, unit: key === "openings" ? "Day one" : "Gross", asOf: list?.asOf ?? today, entries };
   });
 
-  return [...years, ...regions].filter((table) => table.entries.length > 0);
+  return [...years, buildHitsAndFlops(reports, today), ...regions].filter((table) => table.entries.length > 0);
 }
 
 export interface MovieBoxOffice {

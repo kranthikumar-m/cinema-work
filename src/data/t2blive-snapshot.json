@@ -29,7 +29,16 @@
    ],
    "title": "Idupu Kayitham",
    "posterPath": "/obRjpzvsDQFgYrlOh9H1cpl5RKT.jpg",
-   "releaseDate": "2026-12-11"
+   "releaseDate": "2026-12-11",
+   "areas": {
+    "nizam": 26.96,
+    "ceeded": 1.4,
+    "andhra": 6.4,
+    "restOfIndia": 1.3,
+    "overseas": 5.94,
+    "elsewhere": 0,
+    "basis": "gross"
+   }
   },
   {
    "movieId": 1713050,
@@ -54,7 +63,16 @@
    ],
    "title": "Alias Rukmini",
    "posterPath": "/sbm8Rcs9ba0jVO7eAB0efNq6qMi.jpg",
-   "releaseDate": "2026-12-04"
+   "releaseDate": "2026-12-04",
+   "areas": {
+    "nizam": 4.12,
+    "ceeded": 0.67,
+    "andhra": 2.65,
+    "restOfIndia": 0.8,
+    "overseas": 2.1,
+    "elsewhere": 0,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1395627,
@@ -87,7 +105,16 @@
    ],
    "title": "Vrushakarma",
    "posterPath": null,
-   "releaseDate": "2026-12-03"
+   "releaseDate": "2026-12-03",
+   "areas": {
+    "nizam": 13.73,
+    "ceeded": 3.45,
+    "andhra": 13.6,
+    "restOfIndia": 3.45,
+    "overseas": 6.23,
+    "elsewhere": 0,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1322273,
@@ -104,7 +131,16 @@
    "dailyGross": [],
    "title": "Aakasamlo Oka Tara",
    "posterPath": "/tN7NLrqxwhDsAgXuJSMg3CPmtTj.jpg",
-   "releaseDate": "2026-11-20"
+   "releaseDate": "2026-11-20",
+   "areas": {
+    "nizam": 18.24,
+    "ceeded": 2.69,
+    "andhra": 13.15,
+    "restOfIndia": 25.98,
+    "overseas": 20.16,
+    "elsewhere": 0,
+    "basis": "gross"
+   }
   },
   {
    "movieId": 1505644,
@@ -121,7 +157,16 @@
    "dailyGross": [],
    "title": "ENE Repeat",
    "posterPath": "/qMBlRfQNusaUhhBAIcHmforVTW5.jpg",
-   "releaseDate": "2026-11-19"
+   "releaseDate": "2026-11-19",
+   "areas": {
+    "nizam": 22.7,
+    "ceeded": 1.82,
+    "andhra": 7.25,
+    "restOfIndia": 4.9,
+    "overseas": 20.7,
+    "elsewhere": 0,
+    "basis": "gross"
+   }
   },
   {
    "movieId": 1389379,
@@ -154,7 +199,16 @@
    ],
    "title": "Ranabaali",
    "posterPath": "/cXaCyYYbafVyMrs8rwKmxezBYPJ.jpg",
-   "releaseDate": "2026-10-16"
+   "releaseDate": "2026-10-16",
+   "areas": {
+    "nizam": 17.86,
+    "ceeded": 5.38,
+    "andhra": 11.01,
+    "restOfIndia": 3.5,
+    "overseas": 4.8,
+    "elsewhere": 0,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1376856,
@@ -186,7 +240,16 @@
    ],
    "title": "The Paradise",
    "posterPath": "/smghVMoMWSIFi5dgIz4w1UIcEcY.jpg",
-   "releaseDate": "2026-09-23"
+   "releaseDate": "2026-09-23",
+   "areas": {
+    "nizam": 39.9,
+    "ceeded": 6.65,
+    "andhra": 21.12,
+    "restOfIndia": 12.93,
+    "overseas": 14.7,
+    "elsewhere": 0,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1441228,
@@ -219,7 +282,16 @@
    ],
    "title": "Irumudi",
    "posterPath": "/dVFtTKMWW1aq7aWq30wjwOP6W3J.jpg",
-   "releaseDate": "2026-08-21"
+   "releaseDate": "2026-08-21",
+   "areas": {
+    "nizam": 61.3,
+    "ceeded": 21.36,
+    "andhra": 46.59,
+    "restOfIndia": 9.6,
+    "overseas": 9.9,
+    "elsewhere": 0,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1423253,
@@ -247,7 +319,16 @@
    ],
    "title": "Korean Kanakaraju",
    "posterPath": "/cl35nsSE0zDvIrvFewLtM748SBf.jpg",
-   "releaseDate": "2026-08-06"
+   "releaseDate": "2026-08-06",
+   "areas": {
+    "nizam": 7.36,
+    "ceeded": 2.06,
+    "andhra": 7.4,
+    "restOfIndia": 1.4,
+    "overseas": 2.25,
+    "elsewhere": 0,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1443136,
@@ -279,7 +360,16 @@
    ],
    "title": "Chennai Love Story",
    "posterPath": "/qrtPpMEdWCAM6ybsTvD9rcwdWIS.jpg",
-   "releaseDate": "2026-07-24"
+   "releaseDate": "2026-07-24",
+   "areas": {
+    "nizam": 9.85,
+    "ceeded": 3.52,
+    "andhra": 9.85,
+    "restOfIndia": 2,
+    "overseas": 3,
+    "elsewhere": 0,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1408170,
@@ -310,7 +400,16 @@
    ],
    "title": "Lenin",
    "posterPath": "/rAHQviBq8Fxi20hNtHPGLnr4L0f.jpg",
-   "releaseDate": "2026-07-10"
+   "releaseDate": "2026-07-10",
+   "areas": {
+    "nizam": 13.65,
+    "ceeded": 4,
+    "andhra": 14.11,
+    "restOfIndia": 3,
+    "overseas": 4,
+    "elsewhere": 0,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1227241,
@@ -342,7 +441,8 @@
    ],
    "title": "Maa Inti Bangaram",
    "posterPath": "/iSRIxnizjINdc7Dy68HQRkcPSR2.jpg",
-   "releaseDate": "2026-06-19"
+   "releaseDate": "2026-06-19",
+   "areas": null
   },
   {
    "movieId": 1057265,
@@ -375,7 +475,16 @@
    ],
    "title": "Peddi",
    "posterPath": "/tQkUqSEj0z7t7gMwkxVHanI7JfP.jpg",
-   "releaseDate": "2026-06-04"
+   "releaseDate": "2026-06-04",
+   "areas": {
+    "nizam": 55.25,
+    "ceeded": 21.5,
+    "andhra": 74.75,
+    "restOfIndia": 29.85,
+    "overseas": 24,
+    "elsewhere": 0,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1220522,
@@ -401,7 +510,16 @@
    ],
    "title": "Dacoit",
    "posterPath": "/lbrnJY7E0a9xxgj2cotNp6YI4dz.jpg",
-   "releaseDate": "2026-04-10"
+   "releaseDate": "2026-04-10",
+   "areas": {
+    "nizam": 8.06,
+    "ceeded": 1.08,
+    "andhra": 5.57,
+    "restOfIndia": 6.35,
+    "overseas": 6,
+    "elsewhere": 0,
+    "basis": "share"
+   }
   },
   {
    "movieId": 868668,
@@ -430,7 +548,16 @@
    ],
    "title": "Ustaad Bhagat Singh",
    "posterPath": "/8n4ypYQWztEXlR8JxD0fctdKwfC.jpg",
-   "releaseDate": "2026-03-19"
+   "releaseDate": "2026-03-19",
+   "areas": {
+    "nizam": 16.15,
+    "ceeded": 7.1,
+    "andhra": 25.18,
+    "restOfIndia": 3.5,
+    "overseas": 4.7,
+    "elsewhere": 0,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1417849,
@@ -453,7 +580,16 @@
    ],
    "title": "Naari Naari Naduma Murari",
    "posterPath": "/jFBu7tS0mlEZwYTkjJcKH48bV4m.jpg",
-   "releaseDate": "2026-01-14"
+   "releaseDate": "2026-01-14",
+   "areas": {
+    "nizam": 5.65,
+    "ceeded": 1.64,
+    "andhra": 8,
+    "restOfIndia": 1.25,
+    "overseas": 3.35,
+    "elsewhere": 0,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1407432,
@@ -484,7 +620,16 @@
    ],
    "title": "Anaganaga Oka Raju",
    "posterPath": "/iCzGY1JD4DXqAjDKhsesKzs9vdK.jpg",
-   "releaseDate": "2026-01-14"
+   "releaseDate": "2026-01-14",
+   "areas": {
+    "nizam": 12.55,
+    "ceeded": 4.25,
+    "andhra": 19.77,
+    "restOfIndia": 3.15,
+    "overseas": 8.75,
+    "elsewhere": 0,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1442975,
@@ -501,7 +646,16 @@
    "dailyGross": [],
    "title": "Bhartha Mahasayulaku Wignyapthi",
    "posterPath": "/3QoTnvsbIAAWVXpfHzQKeEQhUi7.jpg",
-   "releaseDate": "2026-01-13"
+   "releaseDate": "2026-01-13",
+   "areas": {
+    "nizam": 3.3,
+    "ceeded": 0.98,
+    "andhra": 5.95,
+    "restOfIndia": 0.8,
+    "overseas": 1.22,
+    "elsewhere": 0,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1439713,
@@ -534,7 +688,16 @@
    ],
    "title": "Mana ShankaraVaraPrasad Garu",
    "posterPath": "/rTX65rvT74skCodJNjf3cJLs3Fa.jpg",
-   "releaseDate": "2026-01-12"
+   "releaseDate": "2026-01-12",
+   "areas": {
+    "nizam": 47.55,
+    "ceeded": 23.3,
+    "andhra": 78.76,
+    "restOfIndia": 13.8,
+    "overseas": 20.2,
+    "elsewhere": 0,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1022453,
@@ -563,7 +726,16 @@
    ],
    "title": "The Rajasaab",
    "posterPath": "/nvK6gYa4diCnQkDVN42uoYXPrdT.jpg",
-   "releaseDate": "2026-01-08"
+   "releaseDate": "2026-01-08",
+   "areas": {
+    "nizam": 32.85,
+    "ceeded": 10.9,
+    "andhra": 38.95,
+    "restOfIndia": 23.71,
+    "overseas": 16.96,
+    "elsewhere": 0,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1558468,
@@ -580,7 +752,8 @@
    "dailyGross": [],
    "title": "Shambhala",
    "posterPath": "/toCKv7aKlAzYh0vyrrBZjuWGIMD.jpg",
-   "releaseDate": "2025-12-25"
+   "releaseDate": "2025-12-25",
+   "areas": null
   },
   {
    "movieId": 1448170,
@@ -597,7 +770,8 @@
    "dailyGross": [],
    "title": "Champion",
    "posterPath": "/mC8s4ZUt1bTAL3OAlZGSSEs3Ieo.jpg",
-   "releaseDate": "2025-12-25"
+   "releaseDate": "2025-12-25",
+   "areas": null
   },
   {
    "movieId": 1372588,
@@ -630,7 +804,16 @@
    ],
    "title": "Akhanda 2: Thaandavam",
    "posterPath": "/jo9efbQSGDZNQ6xMocyD1prFjdF.jpg",
-   "releaseDate": "2025-12-12"
+   "releaseDate": "2025-12-12",
+   "areas": {
+    "nizam": 20.1,
+    "ceeded": 12.35,
+    "andhra": 26.11,
+    "restOfIndia": 7.1,
+    "overseas": 5.5,
+    "elsewhere": 0,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1407437,
@@ -654,7 +837,16 @@
    ],
    "title": "Andhra King Taluka",
    "posterPath": "/Ae3MyIuCf4JIKPqCpKv9KIcX09a.jpg",
-   "releaseDate": "2025-11-27"
+   "releaseDate": "2025-11-27",
+   "areas": {
+    "nizam": 6.05,
+    "ceeded": 1.12,
+    "andhra": 6.1,
+    "restOfIndia": 1.45,
+    "overseas": 2.5,
+    "elsewhere": 0,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1580640,
@@ -671,7 +863,8 @@
    "dailyGross": [],
    "title": "Raju Weds Rambai",
    "posterPath": "/AlB3dMec5NZiu9xBoNXTCm8BYYi.jpg",
-   "releaseDate": "2025-11-21"
+   "releaseDate": "2025-11-21",
+   "areas": null
   },
   {
    "movieId": 1196348,
@@ -688,7 +881,16 @@
    "dailyGross": [],
    "title": "The Girlfriend",
    "posterPath": "/bP6n6t2toFPAc615iMw26OAHDFJ.jpg",
-   "releaseDate": "2025-11-07"
+   "releaseDate": "2025-11-07",
+   "areas": {
+    "nizam": 4.45,
+    "ceeded": 1.02,
+    "andhra": 3.55,
+    "restOfIndia": 1.88,
+    "overseas": 3.8,
+    "elsewhere": 0,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1381405,
@@ -712,7 +914,16 @@
    ],
    "title": "Mass Jathara",
    "posterPath": "/qvSyQdI2Mlpa5X7dRDBmIi30oHT.jpg",
-   "releaseDate": "2025-10-31"
+   "releaseDate": "2025-10-31",
+   "areas": {
+    "nizam": 4.25,
+    "ceeded": 1.76,
+    "andhra": 4.7,
+    "restOfIndia": 0.7,
+    "overseas": 0.5,
+    "elsewhere": 0,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1428278,
@@ -737,7 +948,16 @@
    ],
    "title": "K-Ramp",
    "posterPath": "/36QgJqloM5Ee8VGx0SDiyQR2Pie.jpg",
-   "releaseDate": "2025-10-18"
+   "releaseDate": "2025-10-18",
+   "areas": {
+    "nizam": 4.53,
+    "ceeded": 2.13,
+    "andhra": 5.41,
+    "restOfIndia": 1.2,
+    "overseas": 1.4,
+    "elsewhere": 0,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1222479,
@@ -768,7 +988,16 @@
    ],
    "title": "Mirai",
    "posterPath": "/28mjgY8UHW96JtOmpgc9lZt5ZFq.jpg",
-   "releaseDate": "2025-09-12"
+   "releaseDate": "2025-09-12",
+   "areas": {
+    "nizam": 24.6,
+    "ceeded": 6.46,
+    "andhra": 16.69,
+    "restOfIndia": 14.7,
+    "overseas": 16.25,
+    "elsewhere": 0,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1439747,
@@ -797,7 +1026,16 @@
    ],
    "title": "Kishkindhapuri",
    "posterPath": "/uRQ31dXsGHbiubJdObhGVzDiH3n.jpg",
-   "releaseDate": "2025-09-12"
+   "releaseDate": "2025-09-12",
+   "areas": {
+    "nizam": 4.8,
+    "ceeded": 1.12,
+    "andhra": 5,
+    "restOfIndia": 0,
+    "overseas": 0,
+    "elsewhere": 1.9,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1440700,
@@ -830,7 +1068,16 @@
    ],
    "title": "Little Hearts",
    "posterPath": "/8QcQ0DP76YpY4VS8bsB53H8Fpwj.jpg",
-   "releaseDate": "2025-09-05"
+   "releaseDate": "2025-09-05",
+   "areas": {
+    "nizam": 7.05,
+    "ceeded": 1.45,
+    "andhra": 6.9,
+    "restOfIndia": 0,
+    "overseas": 0,
+    "elsewhere": 5.66,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1124838,
@@ -861,7 +1108,16 @@
    ],
    "title": "Kingdom",
    "posterPath": "/6x0wmp2LlLqhEbd8XKjJpTHdHsT.jpg",
-   "releaseDate": "2025-07-31"
+   "releaseDate": "2025-07-31",
+   "areas": {
+    "nizam": 13.7,
+    "ceeded": 4.57,
+    "andhra": 11.6,
+    "restOfIndia": 4.25,
+    "overseas": 9.9,
+    "elsewhere": 0,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1383072,
@@ -878,7 +1134,8 @@
    "dailyGross": [],
    "title": "Mahavatar Narsimha",
    "posterPath": "/wfGTnnP35bWCd8iOtmKa2Hy7MAQ.jpg",
-   "releaseDate": "2025-07-25"
+   "releaseDate": "2025-07-25",
+   "areas": null
   },
   {
    "movieId": 727121,
@@ -907,7 +1164,16 @@
    ],
    "title": "Hari Hara Veera Mallu: Part 1 – Sword vs Spirit",
    "posterPath": "/mKM3yC7kepjfs8A723dqd9hOky8.jpg",
-   "releaseDate": "2025-07-24"
+   "releaseDate": "2025-07-24",
+   "areas": {
+    "nizam": 19.6,
+    "ceeded": 8.25,
+    "andhra": 30.6,
+    "restOfIndia": 5.05,
+    "overseas": 6.35,
+    "elsewhere": 0,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1263029,
@@ -931,7 +1197,16 @@
    ],
    "title": "Thammudu",
    "posterPath": "/5rhjx4KLaLrZNxzsBY8j8U6Pntu.jpg",
-   "releaseDate": "2025-07-04"
+   "releaseDate": "2025-07-04",
+   "areas": {
+    "nizam": 1.08,
+    "ceeded": 0.3,
+    "andhra": 1.32,
+    "restOfIndia": 0,
+    "overseas": 0,
+    "elsewhere": 0.85,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1232232,
@@ -963,7 +1238,16 @@
    ],
    "title": "Kannappa",
    "posterPath": "/6LhE7IwhXgaNi33l0ltYahIB91i.jpg",
-   "releaseDate": "2025-06-27"
+   "releaseDate": "2025-06-27",
+   "areas": {
+    "nizam": 7.65,
+    "ceeded": 2.68,
+    "andhra": 7.25,
+    "restOfIndia": 5,
+    "overseas": 2.65,
+    "elsewhere": 0,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1171101,
@@ -980,7 +1264,8 @@
    "dailyGross": [],
    "title": "Kuberaa",
    "posterPath": "/xjLC5DeA4FQTBv4xe8r3wYqh8lu.jpg",
-   "releaseDate": "2025-06-20"
+   "releaseDate": "2025-06-20",
+   "areas": null
   },
   {
    "movieId": 1388451,
@@ -1004,7 +1289,16 @@
    ],
    "title": "Bhairavam",
    "posterPath": "/dT4zhRKIgRLcoSOWbxsA6vMWLxx.jpg",
-   "releaseDate": "2025-05-30"
+   "releaseDate": "2025-05-30",
+   "areas": {
+    "nizam": 3.24,
+    "ceeded": 1.08,
+    "andhra": 3.71,
+    "restOfIndia": 0,
+    "overseas": 0,
+    "elsewhere": 0.95,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1428301,
@@ -1037,7 +1331,16 @@
    ],
    "title": "#Single",
    "posterPath": "/3cX5JISvLrOrwfb0gCOV7Mz7if0.jpg",
-   "releaseDate": "2025-05-09"
+   "releaseDate": "2025-05-09",
+   "areas": {
+    "nizam": 6.16,
+    "ceeded": 1.61,
+    "andhra": 6.38,
+    "restOfIndia": 0,
+    "overseas": 0,
+    "elsewhere": 3.8,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1060046,
@@ -1070,7 +1373,8 @@
    ],
    "title": "HIT: The Third Case",
    "posterPath": "/wT9tGyFol4RBwkjESXUWeBdnLJn.jpg",
-   "releaseDate": "2025-05-01"
+   "releaseDate": "2025-05-01",
+   "areas": null
   },
   {
    "movieId": 1120762,
@@ -1095,7 +1399,16 @@
    ],
    "title": "Robinhood",
    "posterPath": "/zeH5oAM1A3zgXbvQ3L9GiDs3ldQ.jpg",
-   "releaseDate": "2025-03-28"
+   "releaseDate": "2025-03-28",
+   "areas": {
+    "nizam": 2.35,
+    "ceeded": 0.75,
+    "andhra": 2.5,
+    "restOfIndia": 0.45,
+    "overseas": 0.85,
+    "elsewhere": 0,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1424217,
@@ -1112,7 +1425,16 @@
    "dailyGross": [],
    "title": "Court: State vs. A Nobody",
    "posterPath": "/4pEX67LJd7ZIqYWtksBtOgQEGcQ.jpg",
-   "releaseDate": "2025-03-14"
+   "releaseDate": "2025-03-14",
+   "areas": {
+    "nizam": 11.5,
+    "ceeded": 2,
+    "andhra": 8.55,
+    "restOfIndia": 2.45,
+    "overseas": 5.1,
+    "elsewhere": 0,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1418436,
@@ -1129,7 +1451,16 @@
    "dailyGross": [],
    "title": "Mazaka",
    "posterPath": "/9IhyDGQAyP1hE9FMMBFNb8RhXBF.jpg",
-   "releaseDate": "2025-02-26"
+   "releaseDate": "2025-02-26",
+   "areas": {
+    "nizam": 2.1,
+    "ceeded": 0.95,
+    "andhra": 2.45,
+    "restOfIndia": 0,
+    "overseas": 0,
+    "elsewhere": 1,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1208735,
@@ -1162,7 +1493,16 @@
    ],
    "title": "Thandel",
    "posterPath": "/uaMcu3I9l3qyYovya7dwUcdU6ve.jpg",
-   "releaseDate": "2025-02-07"
+   "releaseDate": "2025-02-07",
+   "areas": {
+    "nizam": 20.05,
+    "ceeded": 6.65,
+    "andhra": 18.23,
+    "restOfIndia": 4.6,
+    "overseas": 4.72,
+    "elsewhere": 0,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1380920,
@@ -1195,7 +1535,16 @@
    ],
    "title": "Sankranthiki Vasthunam",
    "posterPath": "/gFa07KuR3tWFI6YFTeGz930zeMo.jpg",
-   "releaseDate": "2025-01-14"
+   "releaseDate": "2025-01-14",
+   "areas": {
+    "nizam": 43.02,
+    "ceeded": 19.2,
+    "andhra": 70.41,
+    "restOfIndia": 9.05,
+    "overseas": 17.05,
+    "elsewhere": 0,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1202235,
@@ -1228,7 +1577,16 @@
    ],
    "title": "Daaku Maharaaj",
    "posterPath": "/u5skP8XShAgNTckeEqjhgSULnM8.jpg",
-   "releaseDate": "2025-01-12"
+   "releaseDate": "2025-01-12",
+   "areas": {
+    "nizam": 15.35,
+    "ceeded": 12.75,
+    "andhra": 40.8,
+    "restOfIndia": 4.25,
+    "overseas": 8.3,
+    "elsewhere": 0,
+    "basis": "share"
+   }
   },
   {
    "movieId": 811944,
@@ -1261,7 +1619,16 @@
    ],
    "title": "Game Changer",
    "posterPath": "/qtOGsZoLW7QceqKmsOy5nSM6Aik.jpg",
-   "releaseDate": "2025-01-10"
+   "releaseDate": "2025-01-10",
+   "areas": {
+    "nizam": 19.35,
+    "ceeded": 10.45,
+    "andhra": 38.65,
+    "restOfIndia": 26.97,
+    "overseas": 13.5,
+    "elsewhere": 0,
+    "basis": "share"
+   }
   },
   {
    "movieId": 857598,
@@ -1294,7 +1661,16 @@
    ],
    "title": "Pushpa 2 - The Rule",
    "posterPath": "/1T21FblunT0y8fz7YaW8JMYgUKm.jpg",
-   "releaseDate": "2024-12-04"
+   "releaseDate": "2024-12-04",
+   "areas": {
+    "nizam": 104.7,
+    "ceeded": 35.7,
+    "andhra": 86.52,
+    "restOfIndia": 485.86,
+    "overseas": 127.26,
+    "elsewhere": 0,
+    "basis": "share"
+   }
   },
   {
    "movieId": 1239511,
@@ -1311,7 +1687,8 @@
    "dailyGross": [],
    "title": "Lucky Baskhar",
    "posterPath": "/a47JQFl9L7VDa79tEvnTOJe0rPa.jpg",
-   "releaseDate": "2024-10-31"
+   "releaseDate": "2024-10-31",
+   "areas": null
   },
   {
    "movieId": 1353436,
@@ -1342,7 +1719,16 @@
    ],
    "title": "KA",
    "posterPath": "/4Gj7cWuKmWXu1CxwtrzclBlnlm8.jpg",
-   "releaseDate": "2024-10-31"
+   "releaseDate": "2024-10-31",
+   "areas": {
+    "nizam": 5.72,
+    "ceeded": 2.96,
+    "andhra": 8.04,
+    "restOfIndia": 0.92,
+    "overseas": 3.18,
+    "elsewhere": 0,
+    "basis": "share"
+   }
   }
  ]
 }
