@@ -8,15 +8,18 @@ import { canonicalizeTeluguRomanization, normalizeMovieTitle } from "@/lib/title
  * public WordPress API. Its robots.txt allows search-style use (short excerpts
  * with a link), so we keep figures only and always credit and link the report.
  *
- * Only the English "… Total WW Collections" posts are read: they follow one
- * template, while the Telugu articles vary. The headline number in them is the
- * distributor SHARE; the gross sits in brackets after it.
+ * Reports come in English ("… Total WW Collections") and in Telugu, which often
+ * continue after the English ones stop. Both contain the same English block of
+ * figures; the Telugu ones lack the business and day-wise lists. The headline
+ * number is the distributor SHARE; the gross sits in brackets after it.
  */
 
 const API_URL = "https://t2blive.com/wp-json/wp/v2/posts";
 const HEADERS = { "user-agent": "TeluguCinemaUpdatesBot/1.0", accept: "application/json" };
 const REPORTS_CATEGORY = "6";
 const REVIEWS_CATEGORY = "119";
+const TELUGU_REPORTS_CATEGORY = "4";
+const FINAL_REPORTS_CATEGORY = 17;
 const LIST_PAGE_SIZE = 100;
 const CONTENT_BATCH_SIZE = 20;
 const REQUEST_PAUSE_MS = 500;
@@ -25,6 +28,7 @@ const REVIEW_POSTS = 20;
 // Final reports follow within about five months of release.
 const MAX_DAYS_AFTER_RELEASE = 170;
 const MIN_JOINED_TITLE_LENGTH = 7;
+const MIN_SHORTENED_NAME_LENGTH = 14;
 const AREA_TOTAL_TOLERANCE = 0.02;
 
 /** Collections by distribution area, in crore. */
@@ -82,6 +86,7 @@ interface WordPressPost {
   link: string;
   title: { rendered: string };
   content?: { rendered: string };
+  categories?: number[];
 }
 
 function toText(html: string): string {
@@ -135,6 +140,7 @@ export function findFilm<T extends FilmRef>(
   const haystack = ` ${toWords(text)} `;
   // Joined before canonicalizing, so "Raja Saab" and "Rajasaab" come out alike.
   const joined = canonicalizeTeluguRomanization(normalizeMovieTitle(text).replace(/ /g, ""));
+  const isLongName = haystack.length >= MIN_SHORTENED_NAME_LENGTH;
   let best: { film: T; length: number } | null = null;
 
   for (const film of films) {
@@ -147,7 +153,9 @@ export function findFilm<T extends FilmRef>(
       );
       const matches =
         haystack.includes(` ${words} `) ||
-        (compact.length >= MIN_JOINED_TITLE_LENGTH && joined.includes(compact));
+        (compact.length >= MIN_JOINED_TITLE_LENGTH && joined.includes(compact)) ||
+        // Long titles get shortened: "Aadarsha Kutumbam [House No 47]".
+        (isLongName && ` ${words} `.startsWith(haystack));
       if (matches && (!best || words.length > best.length)) {
         best = { film, length: words.length };
       }
@@ -313,19 +321,162 @@ export function parseReport(post: WordPressPost, movieId: number): T2bReport | n
     teluguStatesGross: teluguMatch?.gross ?? null,
     business: readAmountAfter(text, /.*Overall\s*(WW\s*)?Business/i),
     breakEven,
-    recovery: breakEven ? Math.round((totals.share / breakEven) * 100) : null,
+    recovery: toRecovery(totals.share, breakEven),
     verdict: readVerdict(text),
     dailyGross: readDailyGross(text, days ?? 60),
     areas: readAreas(text, totals),
   };
 }
 
-// --- Collecting reports -----------------------------------------------------
+// --- Telugu reports ---------------------------------------------------------
 
-export async function collectReports(
+/** "Here is Alias Rukmini Movie 11 Days Total World Wide Collections Report". */
+function readReportHeading(text: string): { name: string; days: number | null } | null {
+  const line = text
+    .split("\n")
+    .find(
+      (item) =>
+        /[A-Za-z].*(Total|Collections?).*Report/i.test(item) && /(Day|Week|Total|Run)/i.test(item)
+    );
+  if (!line) return null;
+  const count = line.match(/(\d+)\s*(?:st|nd|rd|th)?\s*(day|week)s?\b/i);
+  return {
+    name: line
+      .replace(/^.*?Here\s*is\s*/i, "")
+      .replace(/\b(movie|\d+\s*(st|nd|rd|th)?\s*(days?|weeks?)|total|ww|world).*$/i, ""),
+    days: count ? Number(count[1]) * (/week/i.test(count[2]) ? 7 : 1) : null,
+  };
+}
+
+/** "25 కోట్ల టార్గెట్"; films in several languages give the overall target too. */
+function readTeluguTarget(text: string): number | null {
+  const targets = Array.from(text.matchAll(/(\d+(?:\.\d+)?)\s*కోట్ల[^\d\n]{0,40}?టార్గెట్/g), (match) =>
+    Number(match[1])
+  );
+  return targets.length ? Math.max(...targets) : null;
+}
+
+const TELUGU_VERDICTS: [string, string][] = [
+  ["డబుల్ డిసాస్టర్", "Double Disaster"],
+  ["డిసాస్టర్", "Disaster"],
+  ["ట్రిపుల్ బ్లాక్ బస్టర్", "Triple Blockbuster"],
+  ["డబుల్ బ్లాక్ బస్టర్", "Double Blockbuster"],
+  ["బ్లాక్ బస్టర్", "Blockbuster"],
+  ["సూపర్ హిట్", "Super Hit"],
+];
+
+/**
+ * The verdict in the closing paragraph. The words also occur in passing, so one
+ * only counts when it fits the share of the target that was earned.
+ */
+function readTeluguVerdict(text: string, recovery: number | null): string | null {
+  const closing = text.trim().split("\n").pop() ?? "";
+  const verdict = TELUGU_VERDICTS.find(([word]) => closing.includes(word))?.[1];
+  if (!verdict || recovery === null) return null;
+  return /Disaster/.test(verdict) === recovery < 80 && (recovery < 80 || recovery >= 100)
+    ? verdict
+    : null;
+}
+
+export function parseTeluguReport(post: WordPressPost, films: FilmRef[]): T2bReport | null {
+  const text = toText(post.content?.rendered ?? "");
+  const heading = readReportHeading(text);
+  const film = heading ? findFilm(heading.name, post.date.slice(0, 10), films) : null;
+  const report = film ? parseReport(post, film.id) : null;
+  if (!heading || !report) return null;
+
+  const isFinal = post.categories?.includes(FINAL_REPORTS_CATEGORY) ?? false;
+  if (!isFinal && heading.days === null) return null;
+  const breakEven = report.breakEven ?? readTeluguTarget(text);
+  const recovery = toRecovery(report.worldwideShare, breakEven);
+  return {
+    ...report,
+    days: isFinal ? null : heading.days,
+    breakEven,
+    recovery,
+    verdict: isFinal ? readTeluguVerdict(text, recovery) : null,
+  };
+}
+
+function toRecovery(share: number, breakEven: number | null): number | null {
+  return breakEven ? Math.round((share / breakEven) * 100) : null;
+}
+
+/** Whether `a` should be shown over `b`: final figures, then more days. */
+function isBetterReport(a: T2bReport, b: T2bReport): boolean {
+  if ((a.days === null) !== (b.days === null)) return a.days === null;
+  if (a.days !== null && b.days !== null && a.days !== b.days) return a.days > b.days;
+  // The same period twice: prefer the version with the day-wise list.
+  if (a.dailyGross.length !== b.dailyGross.length) return a.dailyGross.length > b.dailyGross.length;
+  return a.reportedOn > b.reportedOn;
+}
+
+/** Continues the day-wise list with the difference between running totals. */
+function extendDailyGross(reports: T2bReport[]): number[] {
+  const longest = reports.reduce<number[]>(
+    (best, { dailyGross }) => (dailyGross.length > best.length ? dailyGross : best),
+    []
+  );
+  const totals = new Map(
+    reports.flatMap(({ days, worldwideGross }) => (days ? [[days, worldwideGross] as const] : []))
+  );
+  const days = [...longest];
+  for (let day = days.length + 1; day > 1; day += 1) {
+    const total = totals.get(day);
+    const before = totals.get(day - 1);
+    if (!total || !before || total <= before) break;
+    days.push(Number((total - before).toFixed(2)));
+  }
+  return days;
+}
+
+/** The best report for a film, with its gaps filled from the others. */
+export function combineReports<T extends T2bReport>(reports: T[]): T {
+  const best = reports.reduce((a, b) => (isBetterReport(b, a) ? b : a));
+  const newestFirst = [...reports].sort((a, b) => b.reportedOn.localeCompare(a.reportedOn));
+  const breakEven =
+    best.breakEven ?? newestFirst.find((report) => report.breakEven)?.breakEven ?? null;
+  return {
+    ...best,
+    breakEven,
+    business: best.business ?? newestFirst.find((report) => report.business)?.business ?? null,
+    recovery: toRecovery(best.worldwideShare, breakEven),
+    verdict: best.verdict ?? newestFirst.find((report) => report.verdict)?.verdict ?? null,
+    dailyGross: extendDailyGross(reports),
+  };
+}
+
+async function collectTeluguReports(
   films: FilmRef[],
   after: string,
-  before: string | null = null
+  before: string | null
+): Promise<T2bReport[]> {
+  const reports: T2bReport[] = [];
+  for (let page = 1; ; page += 1) {
+    const posts = await fetchPosts({
+      search: "Collections Report",
+      categories: TELUGU_REPORTS_CATEGORY,
+      after: `${after}T00:00:00`,
+      ...(before ? { before: `${before}T00:00:00` } : {}),
+      per_page: String(LIST_PAGE_SIZE),
+      page: String(page),
+      _fields: "id,date,link,title,content,categories",
+    });
+    for (const post of posts) {
+      const report = parseTeluguReport(post, films);
+      if (report) reports.push(report);
+    }
+    if (posts.length < LIST_PAGE_SIZE) return reports;
+    await pause();
+  }
+}
+
+// --- Collecting reports -----------------------------------------------------
+
+async function collectEnglishReports(
+  films: FilmRef[],
+  after: string,
+  before: string | null
 ): Promise<T2bReport[]> {
   // Titles first, so full articles are only fetched for the reports we keep.
   const latest = new Map<number, WordPressPost[]>();
@@ -378,6 +529,23 @@ export async function collectReports(
   return reports;
 }
 
+export async function collectReports(
+  films: FilmRef[],
+  after: string,
+  before: string | null = null
+): Promise<T2bReport[]> {
+  // One after the other, to go easy on the site.
+  const english = await collectEnglishReports(films, after, before);
+  await pause();
+  const telugu = await collectTeluguReports(films, after, before);
+
+  const byFilm = new Map<number, T2bReport[]>();
+  for (const report of [...english, ...telugu]) {
+    byFilm.set(report.movieId, [...(byFilm.get(report.movieId) ?? []), report]);
+  }
+  return Array.from(byFilm.values(), combineReports);
+}
+
 function daysBefore(iso: string, days: number): string {
   return new Date(Date.parse(iso) - days * 86_400_000).toISOString().slice(0, 10);
 }
@@ -394,7 +562,7 @@ function filmsInPlay(films: FilmRef[], since: string, until: string): FilmRef[] 
 // Reports for films still running change daily; older ones are settled.
 const getRecentReports = cacheNonEmpty(
   (films: FilmRef[], today: string) => collectReports(films, daysBefore(today, RECENT_DAYS)),
-  ["t2b-recent-v2"],
+  ["t2b-recent-v3"],
   { revalidate: 3 * 3600 }
 );
 
@@ -403,7 +571,7 @@ const getSettledReports = cacheNonEmpty(
     loaded: true,
     reports: await collectReports(films, since, until),
   }),
-  ["t2b-settled-v2"],
+  ["t2b-settled-v3"],
   { revalidate: 7 * 86400 },
   (result) => !result.loaded
 );

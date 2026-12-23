@@ -13,7 +13,7 @@ import {
   type SacnicDetails,
   type SacnicFilm,
 } from "@/services/sacnic";
-import { getT2bReports, type T2bReport } from "@/services/t2blive";
+import { combineReports, getT2bReports, type T2bReport } from "@/services/t2blive";
 import { getValidatedTeluguCatalog } from "@/services/telugu-movies";
 import { searchMovies } from "@/services/tmdb";
 import { fetchWikipediaPageHtml } from "@/services/wikipedia";
@@ -306,13 +306,14 @@ const getFilmReports = cache(async (): Promise<Map<number, FilmReport>> => {
   for (const report of live) {
     const film = films.get(report.movieId);
     const known = reports.get(report.movieId);
-    if (!film || (known && known.reportedOn > report.reportedOn)) continue;
-    reports.set(report.movieId, {
+    if (!film) continue;
+    const current: FilmReport = {
       ...report,
       title: film.title,
       posterPath: film.poster_path,
       releaseDate: film.release_date,
-    });
+    };
+    reports.set(report.movieId, known ? combineReports([known, current]) : current);
   }
   // One spelling everywhere: the lists' titles over TMDB's.
   for (const entry of Object.values(data.years).flatMap((list) => list.entries)) {
