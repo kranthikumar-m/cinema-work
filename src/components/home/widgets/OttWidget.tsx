@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { MonitorPlay } from "lucide-react";
+import { MonitorPlay, Play } from "lucide-react";
 import { formatDate, getImageUrl } from "@/lib/utils";
 import { WidgetEmpty, WidgetShell, WidgetTabs } from "@/components/home/widgets/WidgetShell";
 import type { OttWidgetEntry } from "@/types/widgets";
@@ -15,7 +15,7 @@ interface OttWidgetProps {
   todayIso: string;
 }
 
-function Row({ entry }: { entry: OttWidgetEntry }) {
+function Row({ entry, canWatch }: { entry: OttWidgetEntry; canWatch: boolean }) {
   const inner = (
     <>
       <div className="relative h-14 w-10 shrink-0 overflow-hidden rounded-md bg-[var(--color-bg-deep)]">
@@ -49,22 +49,35 @@ function Row({ entry }: { entry: OttWidgetEntry }) {
       </div>
     </>
   );
-  const className = "group flex items-center gap-3";
-  if (entry.movieId) {
-    return (
-      <Link href={`/movie/${entry.movieId}`} className={className}>
-        {inner}
-      </Link>
-    );
-  }
-  if (entry.url) {
-    return (
-      <a href={entry.url} target="_blank" rel="noopener noreferrer" className={className}>
-        {inner}
-      </a>
-    );
-  }
-  return <div className={className}>{inner}</div>;
+  const className = "group flex min-w-0 flex-1 items-center gap-3";
+  const main = entry.movieId ? (
+    <Link href={`/movie/${entry.movieId}`} className={className}>
+      {inner}
+    </Link>
+  ) : entry.url ? (
+    <a href={entry.url} target="_blank" rel="noopener noreferrer" className={className}>
+      {inner}
+    </a>
+  ) : (
+    <div className={className}>{inner}</div>
+  );
+
+  return (
+    <div className="flex items-center gap-2">
+      {main}
+      {canWatch && entry.watchUrl ? (
+        <a
+          href={entry.watchUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Watch ${entry.title} on ${entry.platform}`}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--color-border)] text-[var(--color-accent)] transition hover:border-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
+        >
+          <Play className="ml-0.5 h-4 w-4 fill-current" />
+        </a>
+      ) : null}
+    </div>
+  );
 }
 
 export function OttWidget({ entries, todayIso }: OttWidgetProps) {
@@ -95,7 +108,7 @@ export function OttWidget({ entries, todayIso }: OttWidgetProps) {
         <ul className="space-y-2">
           {list.slice(0, 7).map((entry) => (
             <li key={`${entry.title}-${entry.platform}`}>
-              <Row entry={entry} />
+              <Row entry={entry} canWatch={tab !== "upcoming"} />
             </li>
           ))}
         </ul>

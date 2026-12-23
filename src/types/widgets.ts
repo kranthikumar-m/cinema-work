@@ -7,6 +7,7 @@ export interface OttWidgetEntry {
   logoPath: string | null;
   date: string | null;
   url: string | null;
+  watchUrl: string | null;
   language: OttLanguage;
   movieId: number | null;
   posterPath: string | null;

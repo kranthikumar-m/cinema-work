@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { getWatchProviderList } from "@/services/tmdb";
+import { getIndianTodayIsoDate } from "@/lib/date";
 import { getTeluguTitleSimilarityScore, normalizeMovieTitle } from "@/lib/title-matching";
 
 /**
@@ -16,6 +17,10 @@ const OTT_URL = "https://www.123telugu.com/videos/ott";
 export interface OttProvider {
   name: string;
   logoPath: string | null;
+  /** The film's own page on the platform, when known. */
+  watchUrl?: string | null;
+  /** ISO date the film lands on the platform, when known. */
+  date?: string | null;
 }
 
 interface TeluguOttEntry {
@@ -39,6 +44,8 @@ export interface OttCalendarEntry {
   logoPath: string | null;
   date: string | null;
   url: string | null;
+  /** `url`, only when it really opens the film on the named platform. */
+  watchUrl: string | null;
 }
 
 const MONTHS: Record<string, number> = {
@@ -66,6 +73,56 @@ function classifyLanguage(descriptor: string | null): OttLanguage {
   if (/dub/i.test(descriptor)) return "dub";
   if (/telugu/i.test(descriptor)) return "telugu";
   return "other";
+}
+
+// The page's links are entered by hand: some "Netflix" rows point to Prime Video,
+// Instagram, a trailer or "#". Only a link to the named platform is a watch link.
+const PLATFORM_HOSTS: [RegExp, string[]][] = [
+  [/netflix/i, ["netflix.com"]],
+  [/prime/i, ["primevideo.com", "amazon.in", "amazon.com"]],
+  [/hotstar|jio/i, ["hotstar.com", "jiohotstar.com"]],
+  [/zee/i, ["zee5.com", "zee5.onelink.me"]],
+  [/etv/i, ["etvwin.com"]],
+  [/sony/i, ["sonyliv.com"]],
+  [/aha/i, ["aha.video"]],
+  [/sun\s*nxt/i, ["sunnxt.com"]],
+];
+
+function parseWebUrl(url: string | null): URL | null {
+  if (!url) return null;
+  try {
+    const parsed = new URL(decodeEntities(url));
+    return /^https?:$/.test(parsed.protocol) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function isOnHost(url: URL, hosts: string[]): boolean {
+  return hosts.some((host) => url.hostname === host || url.hostname.endsWith(`.${host}`));
+}
+
+function toWatchUrl(platform: string, url: string | null): string | null {
+  const parsed = parseWebUrl(url);
+  const hosts = PLATFORM_HOSTS.find(([name]) => name.test(platform))?.[1];
+  if (!parsed || !hosts) return null;
+  if (!isOnHost(parsed, hosts) || parsed.pathname === "/") return null;
+
+  for (const key of Array.from(parsed.searchParams.keys())) {
+    if (/^(utm_|ref_?$|trkid$|share|s$)/i.test(key)) parsed.searchParams.delete(key);
+  }
+  parsed.protocol = "https:";
+  return parsed.toString();
+}
+
+/** The row's link, unless it opens a different streaming service. */
+function toRowUrl(platform: string, url: string | null): string | null {
+  const watchUrl = toWatchUrl(platform, url);
+  if (watchUrl) return watchUrl;
+  const parsed = parseWebUrl(url);
+  const opensAnotherService =
+    parsed && isOnHost(parsed, PLATFORM_HOSTS.flatMap(([, hosts]) => hosts));
+  return parsed && !opensAnotherService ? parsed.toString() : null;
 }
 
 function normKey(value: string): string {
@@ -182,37 +239,90 @@ function resolvePlatform(
   return { name: hit?.name ?? platform, logoPath: hit?.logoPath ?? null };
 }
 
-function matchesTitle(title: string, entry: TeluguOttEntry): boolean {
-  if (normalizeMovieTitle(title) === entry.normalizedTitle) return true;
-  return getTeluguTitleSimilarityScore(title, entry.title) >= 0.85;
+// Films reach streaming within roughly a year of release; anything older with
+// the same title is a different film.
+const MAX_DAYS_AFTER_RELEASE = 400;
+const MAX_DAYS_BEFORE_RELEASE = 7;
+export const OTT_TITLE_MIN_SCORE = 0.85;
+const LANGUAGE_CODES: Record<string, string> = {
+  telugu: "te", hindi: "hi", tamil: "ta", malayalam: "ml", kannada: "kn",
+  bengali: "bn", marathi: "mr", english: "en", korean: "ko", japanese: "ja",
+};
+
+// Only films map to TMDB movies. Series, talk shows and short films on the
+// tracker often share a title with an unrelated feature film.
+export function isOttFilm(entry: Pick<TeluguOttEntry, "descriptor">): boolean {
+  return !/series|show|short/i.test(entry.descriptor ?? "");
+}
+
+/** The original language a tracker row names, as a TMDB code. */
+export function getOttLanguageCode(descriptor: string | null): string | null {
+  const name = descriptor?.match(/[a-z]+/i)?.[0].toLowerCase() ?? "";
+  return LANGUAGE_CODES[name] ?? null;
+}
+
+export function isPlausibleOttRelease(releaseDate: string, ottDate: string): boolean {
+  const days = (Date.parse(ottDate) - Date.parse(releaseDate)) / 86_400_000;
+  return days >= -MAX_DAYS_BEFORE_RELEASE && days <= MAX_DAYS_AFTER_RELEASE;
+}
+
+export function scoreOttTitle(ottTitle: string, title: string): number {
+  // The tracker shortens subtitles ("Ramayana" for "Ramayana: Rise of a Legend").
+  const short = normalizeMovieTitle(ottTitle);
+  if (short && normalizeMovieTitle(title).startsWith(`${short} `)) return OTT_TITLE_MIN_SCORE;
+  return getTeluguTitleSimilarityScore(ottTitle, title);
+}
+
+interface OttMovieIdentity {
+  /** The title plus any alternative spellings and dubbed titles. */
+  titles: string[];
+  releaseDate: string | null;
+  /** TMDB original-language code. */
+  language: string;
+}
+
+function isSameFilm(entry: TeluguOttEntry, movie: OttMovieIdentity): boolean {
+  if (!isOttFilm(entry)) return false;
+  const isExact = movie.titles.some(
+    (title) => normalizeMovieTitle(title) === entry.normalizedTitle
+  );
+  if (!movie.releaseDate) return isExact;
+
+  const ottDate = entry.date ?? getIndianTodayIsoDate();
+  if (!isPlausibleOttRelease(movie.releaseDate, ottDate)) return false;
+  // TMDB sometimes mislabels the language, so an exact title is enough.
+  if (isExact) return true;
+  return (
+    getOttLanguageCode(entry.descriptor) === movie.language &&
+    movie.titles.some((title) => scoreOttTitle(entry.title, title) >= OTT_TITLE_MIN_SCORE)
+  );
 }
 
 /**
- * India OTT providers for a movie, sourced from 123telugu and given TMDB logos.
- * Matched against the title and any alias tags.
+ * India OTT providers for a movie, sourced from 123telugu and given TMDB logos,
+ * with a link to the film on the platform when the tracker has a sound one.
  */
 export async function getMovieIndiaOttProviders(
-  title: string,
-  aliases: string[] = []
+  movie: OttMovieIdentity
 ): Promise<OttProvider[]> {
   const [entries, logos] = await Promise.all([
     getTeluguOttReleases(),
     getIndiaProviderLogos(),
   ]);
-  if (!entries.length) return [];
 
-  const titles = [title, ...aliases].filter(Boolean);
-  const seen = new Set<string>();
-  const out: OttProvider[] = [];
+  const byPlatform = new Map<string, OttProvider>();
   for (const entry of entries) {
-    if (!titles.some((t) => matchesTitle(t, entry))) continue;
+    if (!isSameFilm(entry, movie)) continue;
     const provider = resolvePlatform(entry.platform, logos);
     const key = normKey(provider.name);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    out.push(provider);
+    const known = byPlatform.get(key);
+    byPlatform.set(key, {
+      ...provider,
+      watchUrl: known?.watchUrl ?? toWatchUrl(entry.platform, entry.url),
+      date: known?.date ?? entry.date,
+    });
   }
-  return out;
+  return Array.from(byPlatform.values());
 }
 
 /**
@@ -235,7 +345,8 @@ export async function getTeluguOttCalendar(): Promise<OttCalendarEntry[]> {
       platform: provider.name,
       logoPath: provider.logoPath,
       date: entry.date,
-      url: entry.url,
+      url: toRowUrl(entry.platform, entry.url),
+      watchUrl: toWatchUrl(entry.platform, entry.url),
     });
   }
   return out;

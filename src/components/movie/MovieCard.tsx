@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Play } from "lucide-react";
 import { getMoviePosterUrl, formatDate, truncate } from "@/lib/utils";
 import { genreNames } from "@/lib/genres";
 import { RatingRing } from "@/components/shared/RatingRing";
@@ -83,6 +83,18 @@ export function MovieCard({ movie, priority = false, linkBase = "/movie" }: Movi
           </span>
         </div>
       </Link>
+      {movie.streaming?.url ? (
+        <a
+          href={movie.streaming.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Watch ${movie.title} on ${movie.streaming.platform}`}
+          className="absolute right-2 top-2 z-20 inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--color-accent)] px-3 text-xs font-bold text-[var(--color-accent-contrast)] shadow-[0_4px_14px_rgba(0,0,0,0.45)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        >
+          <Play className="h-3 w-3 fill-current" />
+          Watch
+        </a>
+      ) : null}
       <MovieAdminMenu movieId={movie.id} movieTitle={movie.title} />
       <MovieCardDropZone movieId={movie.id} movieTitle={movie.title} />
     </div>

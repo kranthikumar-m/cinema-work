@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import {
+  getMovieAlternativeTitles,
   getMovieCredits,
   getMovieVideos,
   getMovieImages,
@@ -62,6 +63,9 @@ import {
   hasDatabaseConfiguration,
 } from "@/lib/database";
 import { VideoSection } from "@/components/movie/VideoSection";
+import { WhereToWatch, type WatchRegion } from "@/components/movie/WhereToWatch";
+import { buttonVariants } from "@/components/ui/button";
+import { getIndianTodayIsoDate } from "@/lib/date";
 import type { VideoItem } from "@/components/movie/VideoSection";
 import type { Movie, MovieImage, WatchProvider, WatchProviderResult } from "@/types/tmdb";
 import {
@@ -91,6 +95,18 @@ function pickHeroBackdropPath(backdrops: MovieImage[]): string | null {
     })[0];
 
   return best?.file_path ?? null;
+}
+
+// One tile per service: TMDB lists ad-supported plans ("Netflix Standard with
+// Ads") as separate providers.
+function mergeProviders(list: OttProvider[]): OttProvider[] {
+  const byName = new Map<string, OttProvider>();
+  for (const provider of list) {
+    const name = provider.name.replace(/\s+(standard\s+|basic\s+)?with ads$/i, "");
+    const key = name.toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (!byName.has(key)) byName.set(key, { ...provider, name });
+  }
+  return Array.from(byName.values());
 }
 
 // Dedupes a region's providers across all monetization tiers (subscription,
@@ -236,6 +252,7 @@ export default async function MovieDetailPage({ params }: Props) {
     imdbExtras,
     detailOverride,
     imdbCredits,
+    alternativeTitles,
   ] = await Promise.all([
       hasDatabaseConfiguration()
         ? getCustomImageRecordsByMovieId(id)
@@ -264,6 +281,7 @@ export default async function MovieDetailPage({ params }: Props) {
         ? getMovieDetailOverrideRecord(id)
         : Promise.resolve(null),
       getImdbFullCredits(movie.imdb_id).catch(() => null),
+      getMovieAlternativeTitles(id).catch(() => ({ titles: [] })),
     ]);
 
   // Plot keywords shown as tags next to genres (Title Cased for display).
@@ -375,7 +393,16 @@ export default async function MovieDetailPage({ params }: Props) {
     list.map((p) => ({ name: p.provider_name, logoPath: p.logo_path }));
   const currentUser = await getCurrentUser().catch(() => null);
   const [indiaFrom123, movieNews, criticVerdict, community, boxOffice] = await Promise.all([
-    getMovieIndiaOttProviders(movie.title, aliasTags).catch(() => [] as OttProvider[]),
+    getMovieIndiaOttProviders({
+      titles: [
+        movie.title,
+        movie.original_title,
+        ...aliasTags,
+        ...alternativeTitles.titles.map((alternative) => alternative.title),
+      ],
+      releaseDate: releaseDateDisplay || null,
+      language: movie.original_language,
+    }).catch(() => [] as OttProvider[]),
     getMovieRelatedNews(movie.title, aliasTags, 12).catch(() => [] as NewsItem[]),
     getCriticVerdictForMovie(movie.title, aliasTags).catch(() => null as CriticVerdict | null),
     getMovieCommunity(id, currentUser),
@@ -393,30 +420,30 @@ export default async function MovieDetailPage({ params }: Props) {
   // Interviews get their own section; everything else stays in Feeds.
   const movieInterviews = movieNews.filter((item) => item.category === "interview");
   const movieStories = movieNews.filter((item) => item.category !== "interview");
-  const dedupeProviders = (list: OttProvider[]): OttProvider[] => {
-    const seen = new Set<string>();
-    return list.filter((p) => {
-      const key = p.name.toLowerCase().replace(/[^a-z0-9]/g, "");
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-  };
-  const watchRegions = [
+  const todayIso = getIndianTodayIsoDate();
+  const watchRegions: WatchRegion[] = [
     {
       code: "IN",
       label: "India",
-      providers: dedupeProviders([
-        ...toOttProviders(flattenWatchProviders(providers.results?.IN)),
+      optionsUrl: providers.results?.IN?.link ?? null,
+      // Tracker entries first: they carry the direct links and dates.
+      providers: mergeProviders([
         ...indiaFrom123,
+        ...toOttProviders(flattenWatchProviders(providers.results?.IN)),
       ]),
     },
     {
       code: "US",
       label: "United States",
-      providers: toOttProviders(flattenWatchProviders(providers.results?.US)),
+      optionsUrl: providers.results?.US?.link ?? null,
+      providers: mergeProviders(
+        toOttProviders(flattenWatchProviders(providers.results?.US))
+      ),
     },
   ].filter((region) => region.providers.length > 0);
+  const watchNow = indiaFrom123.find(
+    (provider) => provider.watchUrl && (!provider.date || provider.date <= todayIso)
+  );
 
   const hiddenKeys = new Set(hiddenKeyList);
   const customBackdrop = customImages.find((r) => r.image_type === "backdrop");
@@ -642,7 +669,44 @@ export default async function MovieDetailPage({ params }: Props) {
                   {movie.overview}
                 </p>
 
-                <MovieDetailClient trailerKey={trailerKey} videos={allVideos} />
+                <div className="flex flex-wrap items-center gap-3">
+                  <MovieDetailClient trailerKey={trailerKey} videos={allVideos} />
+                  {watchNow?.watchUrl ? (
+                    <a
+                      href={watchNow.watchUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={buttonVariants({
+                        variant: "outline",
+                        size: "lg",
+                        className: "gap-2.5 border-white/25 bg-black/30 px-5 text-white hover:bg-black/50",
+                      })}
+                    >
+                      {watchNow.logoPath ? (
+                        <Image
+                          src={getImageUrl(watchNow.logoPath, "w200")}
+                          alt=""
+                          width={26}
+                          height={26}
+                          className="rounded"
+                          unoptimized
+                        />
+                      ) : null}
+                      Watch on {watchNow.name}
+                    </a>
+                  ) : watchRegions.length ? (
+                    <a
+                      href="#watch"
+                      className={buttonVariants({
+                        variant: "outline",
+                        size: "lg",
+                        className: "border-white/25 bg-black/30 px-5 text-white hover:bg-black/50",
+                      })}
+                    >
+                      Where to Watch
+                    </a>
+                  ) : null}
+                </div>
 
                 {director && (
                   <p className="text-sm text-gray-300 mt-4">
@@ -726,41 +790,7 @@ export default async function MovieDetailPage({ params }: Props) {
           </div>
         )}
 
-        {/* Watch Providers — grouped by region (India OTT, then US). */}
-        {watchRegions.length > 0 && (
-          <div className="mt-12">
-            <SectionHeader title="Where to Watch" />
-            <div className="space-y-5">
-              {watchRegions.map((region) => (
-                <div key={region.code}>
-                  <p className="mb-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-accent)]">
-                    {region.label}
-                  </p>
-                  <div className="flex flex-wrap gap-4">
-                    {region.providers.map((p) => (
-                      <div
-                        key={p.name}
-                        className="flex items-center gap-2 bg-gray-900 rounded-lg px-3 py-2"
-                      >
-                        {p.logoPath && (
-                          <Image
-                            src={getImageUrl(p.logoPath, "w200")}
-                            alt={p.name}
-                            width={32}
-                            height={32}
-                            className="rounded"
-                            unoptimized
-                          />
-                        )}
-                        <span className="text-sm text-gray-300">{p.name}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+        <WhereToWatch regions={watchRegions} todayIso={todayIso} />
 
         {/* Reviews */}
         <section id="reviews" className="mt-12 scroll-mt-[112px] lg:scroll-mt-6">

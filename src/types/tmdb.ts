@@ -41,7 +41,7 @@ export interface Movie {
   aliases?: string[];
   // When and where the film landed on an Indian streaming platform. Only set on
   // the "Movies online" feed, for films the OTT tracker lists.
-  streaming?: { date: string; platform: string };
+  streaming?: { date: string; platform: string; url: string | null };
 }
 
 export interface MovieDetails extends Movie {

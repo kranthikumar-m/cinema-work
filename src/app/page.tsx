@@ -381,6 +381,7 @@ function toOttWidgetEntries(calendar: OttCalendarEntry[], pool: Movie[]): OttWid
         logoPath: entry.logoPath,
         date: entry.date,
         url: entry.url,
+        watchUrl: entry.watchUrl,
         language: entry.language,
         movieId: movie?.id ?? null,
         posterPath: movie?.poster_url ?? movie?.poster_path ?? null,

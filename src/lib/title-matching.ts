@@ -45,6 +45,19 @@ function levenshteinDistance(a: string, b: string) {
   return previous[b.length];
 }
 
+// A short title sits inside many unrelated ones ("RRR" even reduces to "r" once
+// repeated letters are collapsed), so below this length only whole words count.
+const MIN_PARTIAL_MATCH_LENGTH = 6;
+
+function containsTitle(a: string, b: string): boolean {
+  const [shorter, longer] = a.length <= b.length ? [a, b] : [b, a];
+  return shorter.length >= MIN_PARTIAL_MATCH_LENGTH && longer.includes(shorter);
+}
+
+function containsWholeWords(a: string, b: string): boolean {
+  return ` ${a} `.includes(` ${b} `) || ` ${b} `.includes(` ${a} `);
+}
+
 export function getTitleSimilarityScore(a: string, b: string) {
   const normalizedA = normalizeMovieTitle(a);
   const normalizedB = normalizeMovieTitle(b);
@@ -56,7 +69,9 @@ export function getTitleSimilarityScore(a: string, b: string) {
   const compactB = compactNormalizedMovieTitle(b);
 
   if (compactA === compactB) return 0.98;
-  if (compactA.includes(compactB) || compactB.includes(compactA)) return 0.93;
+  if (containsWholeWords(normalizedA, normalizedB) || containsTitle(compactA, compactB)) {
+    return 0.93;
+  }
 
   const tokensA = normalizedA.split(" ").filter(Boolean);
   const tokensB = normalizedB.split(" ").filter(Boolean);
@@ -101,8 +116,6 @@ export function getTeluguTitleSimilarityScore(a: string, b: string): number {
 
   if (!canonicalA || !canonicalB) return base;
   if (canonicalA === canonicalB) return Math.max(base, 0.99);
-  if (canonicalA.includes(canonicalB) || canonicalB.includes(canonicalA)) {
-    return Math.max(base, 0.93);
-  }
+  if (containsTitle(canonicalA, canonicalB)) return Math.max(base, 0.93);
   return Math.max(base, getTitleSimilarityScore(canonicalA, canonicalB));
 }

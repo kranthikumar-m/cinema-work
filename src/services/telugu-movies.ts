@@ -25,7 +25,15 @@ import {
   getWikipediaTeluguReleases,
   getUpcomingWikipediaTeluguReleases,
 } from "@/services/wikipedia";
-import { getTeluguOttCalendar, type OttCalendarEntry } from "@/services/telugu-ott";
+import {
+  getOttLanguageCode,
+  getTeluguOttCalendar,
+  isOttFilm,
+  isPlausibleOttRelease,
+  OTT_TITLE_MIN_SCORE,
+  scoreOttTitle,
+  type OttCalendarEntry,
+} from "@/services/telugu-ott";
 import { getMovieFallbackAssets } from "@/services/google-images";
 import { getManuallyAddedMovies, mergeUnique } from "@/services/manual-movies";
 import { attachImdbRatings, resolveImdbIdFromTitle } from "@/services/omdb";
@@ -864,19 +872,10 @@ const ONLINE_BROWSE_LIMIT = 120;
 const ONLINE_DISCOVER_MAX_PAGES = 6;
 const ONLINE_WATCH_REGION = "IN";
 const ONLINE_MONETIZATION_TYPES = "flatrate|free|ads";
-// Films reach streaming within roughly a year of release; anything older with
-// the same title is a different film.
-const OTT_MAX_DAYS_AFTER_RELEASE = 400;
-const OTT_MAX_DAYS_BEFORE_RELEASE = 7;
-const OTT_TITLE_MIN_SCORE = 0.85;
 const OTT_RECENT_RELEASE_DAYS = 120;
 const TMDB_RELEASES_LOOKBACK_DAYS = 365;
 const TMDB_RELEASES_MAX_PAGES = 15;
 const FEATURE_MIN_RUNTIME_MINUTES = 75;
-const OTT_LANGUAGE_CODES: Record<string, string> = {
-  telugu: "te", hindi: "hi", tamil: "ta", malayalam: "ml", kannada: "kn",
-  bengali: "bn", marathi: "mr", english: "en", korean: "ko", japanese: "ja",
-};
 
 /**
  * Loads whatever validated movies are stored for a past year — whether the year
@@ -1211,25 +1210,6 @@ async function collectOnlineTeluguMovies(sortBy: string, limit: number): Promise
   return collected.slice(0, limit);
 }
 
-// Only films map to TMDB movies. Series, talk shows and short films on the
-// tracker often share a title with an unrelated feature film.
-function isOttFilm(entry: OttCalendarEntry): boolean {
-  if (entry.language === "other" || !entry.date) return false;
-  return !/series|show|short/i.test(entry.descriptor ?? "");
-}
-
-function isPlausibleOttRelease(releaseDate: string, ottDate: string): boolean {
-  const days = (Date.parse(ottDate) - Date.parse(releaseDate)) / 86_400_000;
-  return days >= -OTT_MAX_DAYS_BEFORE_RELEASE && days <= OTT_MAX_DAYS_AFTER_RELEASE;
-}
-
-function scoreOttTitle(ottTitle: string, title: string): number {
-  // The tracker shortens subtitles ("Ramayana" for "Ramayana: Rise of a Legend").
-  const short = normalizeMovieTitle(ottTitle);
-  if (short && normalizeMovieTitle(title).startsWith(`${short} `)) return OTT_TITLE_MIN_SCORE;
-  return getTeluguTitleSimilarityScore(ottTitle, title);
-}
-
 /** Finds the TMDB film behind an OTT tracker row, or null when unsure. */
 async function resolveOttMovie(
   entry: OttCalendarEntry,
@@ -1237,8 +1217,7 @@ async function resolveOttMovie(
 ): Promise<Movie | null> {
   const ottDate = entry.date as string;
   const title = entry.title.replace(/\s+movie$/i, "");
-  const languageName = entry.descriptor?.match(/[a-z]+/i)?.[0].toLowerCase() ?? "";
-  const language = OTT_LANGUAGE_CODES[languageName];
+  const language = getOttLanguageCode(entry.descriptor);
   if (!language) return null;
 
   const found = await searchMovies(title)
@@ -1304,16 +1283,19 @@ export async function getTeluguMoviesOnline(limit = ONLINE_BROWSE_LIMIT): Promis
   const catalogue = dedupeMovies([...newest, ...popular]);
 
   const resolved = await Promise.all(
-    calendar.filter(isOttFilm).map(async (entry) => ({
-      date: entry.date as string,
-      platform: entry.platform,
-      movie: await resolveOttMovie(entry, matchPool),
-    }))
+    calendar
+      .filter((entry) => entry.date && entry.language !== "other" && isOttFilm(entry))
+      .map(async (entry) => ({
+        date: entry.date as string,
+        platform: entry.platform,
+        url: entry.watchUrl,
+        movie: await resolveOttMovie(entry, matchPool),
+      }))
   );
 
   const tracked = new Map<number, Movie>();
   const notYetStreaming = new Set<number>();
-  for (const { date, platform, movie } of resolved) {
+  for (const { date, platform, url, movie } of resolved) {
     if (!movie) continue;
     if (date > today) {
       notYetStreaming.add(movie.id);
@@ -1321,7 +1303,7 @@ export async function getTeluguMoviesOnline(limit = ONLINE_BROWSE_LIMIT): Promis
     }
     const current = tracked.get(movie.id)?.streaming;
     if (!current || date > current.date) {
-      tracked.set(movie.id, { ...movie, streaming: { date, platform } });
+      tracked.set(movie.id, { ...movie, streaming: { date, platform, url } });
     }
   }
 
