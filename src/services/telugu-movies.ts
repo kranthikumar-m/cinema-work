@@ -1050,15 +1050,8 @@ function computeYearBounds(movies: Movie[]): { min: number; max: number } {
   return { min: Math.min(...years), max: Math.max(...years) };
 }
 
-/**
- * Telugu films currently available to watch online in India — discovered via
- * TMDB's watch-provider filter (flatrate / free / ad-supported), so we get the
- * streaming catalogue in one set of paged queries instead of a per-movie
- * provider lookup. Enriched with fallback artwork like the other feeds.
- */
-export async function getTeluguMoviesOnline(limit = ONLINE_BROWSE_LIMIT): Promise<Movie[]> {
+async function collectOnlineTeluguMovies(sortBy: string, limit: number): Promise<Movie[]> {
   const collected: Movie[] = [];
-  const seen = new Set<number>();
 
   for (let page = 1; page <= ONLINE_DISCOVER_MAX_PAGES; page += 1) {
     let response: PaginatedResponse<Movie>;
@@ -1068,7 +1061,8 @@ export async function getTeluguMoviesOnline(limit = ONLINE_BROWSE_LIMIT): Promis
           with_original_language: TELUGU_LANGUAGE,
           watch_region: ONLINE_WATCH_REGION,
           with_watch_monetization_types: ONLINE_MONETIZATION_TYPES,
-          sort_by: "popularity.desc",
+          "primary_release_date.lte": getIndianTodayIsoDate(),
+          sort_by: sortBy,
           include_adult: "false",
         },
         page
@@ -1077,19 +1071,34 @@ export async function getTeluguMoviesOnline(limit = ONLINE_BROWSE_LIMIT): Promis
       break;
     }
 
-    for (const movie of response.results) {
-      if (movie.original_language !== TELUGU_LANGUAGE) continue;
-      if (seen.has(movie.id)) continue;
-      seen.add(movie.id);
-      collected.push(movie);
-    }
+    collected.push(
+      ...response.results.filter((movie) => movie.original_language === TELUGU_LANGUAGE)
+    );
 
     if (collected.length >= limit) break;
     if (page >= (response.total_pages || page)) break;
   }
 
-  const visible = await adjustMovies(collected);
-  return withMovieAssetList(visible.slice(0, limit));
+  return collected.slice(0, limit);
+}
+
+/**
+ * Telugu films currently available to watch online in India — discovered via
+ * TMDB's watch-provider filter (flatrate / free / ad-supported), so we get the
+ * streaming catalogue in one set of paged queries instead of a per-movie
+ * provider lookup. Combines the newest titles with the most popular ones (up to
+ * `limit` of each): a popularity-only pool misses new releases that haven't
+ * gained traction yet, and a newest-only pool drops older favourites. Returned
+ * newest first, enriched with fallback artwork like the other feeds.
+ */
+export async function getTeluguMoviesOnline(limit = ONLINE_BROWSE_LIMIT): Promise<Movie[]> {
+  const [newest, popular] = await Promise.all([
+    collectOnlineTeluguMovies("primary_release_date.desc", limit),
+    collectOnlineTeluguMovies("popularity.desc", limit),
+  ]);
+
+  const visible = await adjustMovies(dedupeMovies(mergeUnique(newest, popular)));
+  return withMovieAssetList(sortBrowseMovies(visible, "newest"));
 }
 
 /**
