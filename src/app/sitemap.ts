@@ -25,6 +25,7 @@ const SECTIONS: { path: string; changeFrequency: "daily" | "hourly"; priority: n
   { path: "/box-office", changeFrequency: "daily", priority: 0.8 },
   { path: "/box-office?view=all-time", changeFrequency: "daily", priority: 0.7 },
   { path: "/box-office?view=hits-flops", changeFrequency: "daily", priority: 0.7 },
+  { path: "/birthdays", changeFrequency: "daily", priority: 0.7 },
   { path: "/people", changeFrequency: "daily", priority: 0.7 },
   { path: "/music", changeFrequency: "daily", priority: 0.7 },
   { path: "/photos", changeFrequency: "daily", priority: 0.7 },

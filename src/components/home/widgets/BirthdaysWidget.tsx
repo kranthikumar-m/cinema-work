@@ -15,11 +15,13 @@ interface BirthdaysWidgetProps {
   todayIso: string;
 }
 
-function ageLine(person: BirthdayWidgetPerson, todayIso: string) {
-  const birthYear = Number(person.birthday.slice(0, 4));
-  if (person.deathday) return `${birthYear} – ${person.deathday.slice(0, 4)}`;
-  const age = Number(todayIso.slice(0, 4)) - birthYear;
-  return `${birthYear} · ${age} years`;
+const DAY_OFFSETS: Record<Tab, number> = { yesterday: -1, today: 0, tomorrow: 1 };
+
+function ageLine(person: BirthdayWidgetPerson, todayIso: string, tab: Tab) {
+  if (!person.birthYear) return person.role;
+  const date = new Date(`${todayIso}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + DAY_OFFSETS[tab]);
+  return `${tab === "yesterday" ? "Turned" : "Turns"} ${date.getUTCFullYear() - person.birthYear}`;
 }
 
 function dateLabel(todayIso: string) {
@@ -32,7 +34,7 @@ export function BirthdaysWidget({ buckets, todayIso }: BirthdaysWidgetProps) {
   const list = buckets[tab] ?? [];
 
   return (
-    <WidgetShell title="Birthdays" icon={Cake} note={dateLabel(todayIso)} href="/people">
+    <WidgetShell title="Birthdays" icon={Cake} note={dateLabel(todayIso)} href="/birthdays">
       <WidgetTabs<Tab>
         tabs={[
           { key: "yesterday", label: "Yesterday", count: buckets.yesterday.length },
@@ -67,13 +69,13 @@ export function BirthdaysWidget({ buckets, todayIso }: BirthdaysWidgetProps) {
                 <p className="line-clamp-2 text-[11px] font-semibold leading-tight text-white">
                   {person.name}
                 </p>
-                <p className="mt-0.5 text-[9.5px] text-white/60">{ageLine(person, todayIso)}</p>
+                <p className="mt-0.5 text-[9.5px] text-white/60">{ageLine(person, todayIso, tab)}</p>
               </div>
             </Link>
           ))}
         </div>
       ) : (
-        <WidgetEmpty>No birthdays on the roster {tab}.</WidgetEmpty>
+        <WidgetEmpty>No birthdays {tab}.</WidgetEmpty>
       )}
     </WidgetShell>
   );

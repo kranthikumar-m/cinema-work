@@ -17,8 +17,8 @@ export interface BirthdayWidgetPerson {
   id: number;
   name: string;
   profile_path: string | null;
-  birthday: string;
-  deathday: string | null;
+  /** Null when the year isn't certain. */
+  birthYear: number | null;
   role: string;
 }
 

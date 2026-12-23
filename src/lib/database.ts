@@ -318,6 +318,11 @@ export interface BoxOfficeArchiveRow {
   updated_at: string;
 }
 
+export interface BirthdayWishRow {
+  person_id: number;
+  voter_key: string;
+}
+
 export interface BoxOfficeSyncRow {
   started_at: string | null;
   finished_at: string | null;
@@ -498,6 +503,8 @@ interface StorageProvider {
   upsertBoxOfficeArchive(rows: BoxOfficeArchiveRow[]): Promise<void>;
   getBoxOfficeSync(): Promise<BoxOfficeSyncRow | null>;
   setBoxOfficeSync(sync: BoxOfficeSyncRow): Promise<void>;
+  listBirthdayWishes(year: number, personIds: number[]): Promise<BirthdayWishRow[]>;
+  addBirthdayWish(wish: BirthdayWishRow & { year: number; created_at: string }): Promise<void>;
   clearValidatedYearFreeze(year: number): Promise<void>;
 }
 
@@ -859,6 +866,14 @@ function initializeSqliteDatabase(database: BetterSqlite3Database) {
       payload TEXT NOT NULL,
       updated_at TEXT NOT NULL,
       PRIMARY KEY (movie_id, source)
+    );
+
+    CREATE TABLE IF NOT EXISTS birthday_wishes (
+      person_id INTEGER NOT NULL,
+      year INTEGER NOT NULL,
+      voter_key TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      PRIMARY KEY (person_id, year, voter_key)
     );
 
     CREATE TABLE IF NOT EXISTS box_office_sync (
@@ -1919,6 +1934,24 @@ function createSqliteStorageProvider(databaseUrl: string): StorageProvider {
         )
         .run(sync.started_at, sync.finished_at);
     },
+    async listBirthdayWishes(year, personIds) {
+      if (!personIds.length) return [];
+      const placeholders = personIds.map(() => "?").join(", ");
+      return database
+        .prepare(
+          `SELECT person_id, voter_key FROM birthday_wishes
+           WHERE year = ? AND person_id IN (${placeholders})`
+        )
+        .all<BirthdayWishRow>(year, ...personIds);
+    },
+    async addBirthdayWish(wish) {
+      database
+        .prepare(
+          `INSERT OR IGNORE INTO birthday_wishes (person_id, year, voter_key, created_at)
+           VALUES (?, ?, ?, ?)`
+        )
+        .run(wish.person_id, wish.year, wish.voter_key, wish.created_at);
+    },
   };
 }
 
@@ -2866,6 +2899,22 @@ function createSupabaseStorageProvider(databaseUrl: string): StorageProvider {
         prefer: ["resolution=merge-duplicates"],
       });
     },
+    async listBirthdayWishes(year, personIds) {
+      if (!personIds.length) return [];
+      return selectRows<BirthdayWishRow>("birthday_wishes", {
+        select: "person_id,voter_key",
+        year: `eq.${year}`,
+        person_id: `in.(${personIds.join(",")})`,
+      });
+    },
+    async addBirthdayWish(wish) {
+      await request("birthday_wishes", {
+        method: "POST",
+        query: { on_conflict: "person_id,year,voter_key" },
+        body: wish,
+        prefer: ["resolution=ignore-duplicates"],
+      });
+    },
   };
 }
 
@@ -3346,4 +3395,17 @@ export async function getBoxOfficeSyncRecord() {
 
 export async function setBoxOfficeSyncRecord(sync: BoxOfficeSyncRow) {
   return requireStorageProvider().setBoxOfficeSync(sync);
+}
+
+export async function listBirthdayWishRecords(year: number, personIds: number[]) {
+  return requireStorageProvider().listBirthdayWishes(year, personIds);
+}
+
+export async function addBirthdayWishRecord(personId: number, year: number, voterKey: string) {
+  return requireStorageProvider().addBirthdayWish({
+    person_id: personId,
+    year,
+    voter_key: voterKey,
+    created_at: new Date().toISOString(),
+  });
 }

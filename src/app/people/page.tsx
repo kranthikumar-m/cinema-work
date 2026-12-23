@@ -34,7 +34,7 @@ export default async function PeoplePage({ searchParams }: PeoplePageProps) {
 
   return (
     <div className="app-page-shell py-8">
-      <SectionHeader title="Cast & Crew" />
+      <SectionHeader title="Cast & Crew" href="/birthdays" linkText="Birthdays" />
 
       <div className="mb-6 flex flex-wrap gap-2">
         {TELUGU_PEOPLE_CATEGORIES.map((category) => {

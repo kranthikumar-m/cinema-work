@@ -54,6 +54,7 @@ export function Footer({
               <li><Link href="/reviews" className="transition-colors hover:text-[var(--color-text)]">Reviews</Link></li>
               <li><Link href="/interviews" className="transition-colors hover:text-[var(--color-text)]">Interviews</Link></li>
               <li><Link href="/features" className="transition-colors hover:text-[var(--color-text)]">Features</Link></li>
+              <li><Link href="/birthdays" className="transition-colors hover:text-[var(--color-text)]">Birthdays</Link></li>
             </ul>
           </div>
           <div>

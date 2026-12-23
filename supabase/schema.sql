@@ -217,6 +217,14 @@ create table if not exists public.box_office_archive (
   primary key (movie_id, source)
 );
 
+create table if not exists public.birthday_wishes (
+  person_id bigint not null,
+  year integer not null,
+  voter_key text not null,
+  created_at text not null,
+  primary key (person_id, year, voter_key)
+);
+
 create table if not exists public.box_office_sync (
   id integer primary key check (id = 1),
   started_at text,
@@ -232,3 +240,4 @@ alter table public.quiz_answers enable row level security;
 alter table public.movie_box_office enable row level security;
 alter table public.box_office_archive enable row level security;
 alter table public.box_office_sync enable row level security;
+alter table public.birthday_wishes enable row level security;
