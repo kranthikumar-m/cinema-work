@@ -29,7 +29,8 @@ import { CriticVerdictWidget } from "@/components/home/widgets/CriticVerdictWidg
 import { PollWidget } from "@/components/home/widgets/PollWidget";
 import { QuizWidget } from "@/components/home/widgets/QuizWidget";
 import { BoxOfficeWidget } from "@/components/home/widgets/BoxOfficeWidget";
-import { getBoxOfficeViews, getPollViews, getQuizViews, type BoxOfficeView, type PollView, type QuizView } from "@/services/community";
+import { getBoxOfficeTables, type BoxOfficeTable } from "@/services/box-office";
+import { getPollViews, getQuizViews, type PollView, type QuizView } from "@/services/community";
 import { getCurrentUser } from "@/lib/auth";
 import { peekVoterKey } from "@/lib/voter-key";
 import { getHomeFeed } from "@/services/home-feed";
@@ -321,7 +322,7 @@ interface HomeData {
   ott: OttWidgetEntry[];
   polls: PollView[];
   quiz: QuizView[];
-  boxOffice: BoxOfficeView[];
+  boxOffice: BoxOfficeTable | null;
   todayIso: string;
 }
 
@@ -448,7 +449,9 @@ async function getData(): Promise<HomeData> {
         getTeluguOttCalendar().catch(() => [] as OttCalendarEntry[]),
         getPollViews(voterKey, { activeOnly: true, limit: 5 }),
         getQuizViews(voterKey, { activeOnly: true, limit: 5 }),
-        getBoxOfficeViews(6),
+        getBoxOfficeTables()
+          .then((tables) => tables[0] ?? null)
+          .catch(() => null),
       ]);
 
     const heroSlides = heroSlideResults
@@ -504,7 +507,7 @@ async function getData(): Promise<HomeData> {
       ott: [],
       polls: [],
       quiz: [],
-      boxOffice: [],
+      boxOffice: null,
       todayIso,
     };
   }
@@ -544,7 +547,7 @@ export default async function HomePage() {
               <ReleasesWidget today={releasesToday} upcoming={upcoming} latest={latestReleases} />
               <CriticVerdictWidget verdicts={verdicts} />
               <BirthdaysWidget buckets={birthdays} todayIso={todayIso} />
-              <BoxOfficeWidget entries={boxOffice} />
+              <BoxOfficeWidget table={boxOffice} />
               <OttWidget entries={ott} todayIso={todayIso} />
               <QuizWidget questions={quiz} />
               <PollWidget polls={polls} />

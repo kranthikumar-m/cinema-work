@@ -323,7 +323,8 @@ async function searchWikipediaPageTitles(year: number) {
   return Array.from(titleSet);
 }
 
-async function fetchWikipediaPageHtml(title: string) {
+/** A page's rendered HTML, or null when it is missing or Wikipedia refuses. */
+export async function fetchWikipediaPageHtml(title: string) {
   const url = new URL(WIKIPEDIA_API_URL);
   url.searchParams.set("action", "parse");
   url.searchParams.set("page", title);

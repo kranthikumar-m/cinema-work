@@ -1,0 +1,937 @@
+{
+ "complete": true,
+ "years": {
+  "2025": {
+   "asOf": "2026-12-23",
+   "entries": [
+    {
+     "title": "Mahavatar Narsimha",
+     "gross": "₹300–325 Cr",
+     "amount": 300,
+     "year": 2025,
+     "movieId": 1383072,
+     "posterPath": "/wfGTnnP35bWCd8iOtmKa2Hy7MAQ.jpg",
+     "releaseDate": "2025-07-25"
+    },
+    {
+     "title": "They Call Him OG",
+     "gross": "₹295 Cr",
+     "amount": 295,
+     "year": 2025,
+     "movieId": 1080365,
+     "posterPath": "/oWOJ4VMyF92IEcTmrQO0xFDqeyk.jpg",
+     "releaseDate": "2025-09-24"
+    },
+    {
+     "title": "Sankranthiki Vasthunam",
+     "gross": "₹260 Cr",
+     "amount": 260,
+     "year": 2025,
+     "movieId": 1380920,
+     "posterPath": "/gFa07KuR3tWFI6YFTeGz930zeMo.jpg",
+     "releaseDate": "2025-01-14"
+    },
+    {
+     "title": "Game Changer",
+     "gross": "₹195 Cr",
+     "amount": 195,
+     "year": 2025,
+     "movieId": 811944,
+     "posterPath": "/qtOGsZoLW7QceqKmsOy5nSM6Aik.jpg",
+     "releaseDate": "2025-01-09"
+    },
+    {
+     "title": "Mirai",
+     "gross": "₹190 Cr",
+     "amount": 190,
+     "year": 2025,
+     "movieId": 1222479,
+     "posterPath": "/28mjgY8UHW96JtOmpgc9lZt5ZFq.jpg",
+     "releaseDate": "2025-09-12"
+    },
+    {
+     "title": "Kuberaa",
+     "gross": "₹132 Cr",
+     "amount": 132,
+     "year": 2025,
+     "movieId": 1171101,
+     "posterPath": "/xjLC5DeA4FQTBv4xe8r3wYqh8lu.jpg",
+     "releaseDate": "2025-06-19"
+    },
+    {
+     "title": "Daaku Maharaaj",
+     "gross": "₹130 Cr",
+     "amount": 130,
+     "year": 2025,
+     "movieId": 1202235,
+     "posterPath": "/u5skP8XShAgNTckeEqjhgSULnM8.jpg",
+     "releaseDate": "2025-01-12"
+    },
+    {
+     "title": "Akhanda 2: Thaandavam",
+     "gross": "₹120–128 Cr",
+     "amount": 120,
+     "year": 2025,
+     "movieId": 1372588,
+     "posterPath": "/jo9efbQSGDZNQ6xMocyD1prFjdF.jpg",
+     "releaseDate": "2025-12-12"
+    },
+    {
+     "title": "HIT: The Third Case",
+     "gross": "₹120 Cr",
+     "amount": 120,
+     "year": 2025,
+     "movieId": 1060046,
+     "posterPath": "/wT9tGyFol4RBwkjESXUWeBdnLJn.jpg",
+     "releaseDate": "2025-04-30"
+    },
+    {
+     "title": "Hari Hara Veera Mallu",
+     "gross": "₹117 Cr",
+     "amount": 117.16,
+     "year": 2025,
+     "movieId": 727121,
+     "posterPath": "/mKM3yC7kepjfs8A723dqd9hOky8.jpg",
+     "releaseDate": "2025-07-23"
+    }
+   ]
+  },
+  "2026": {
+   "asOf": "2026-12-23",
+   "entries": [
+    {
+     "title": "Peddi",
+     "gross": "₹330–337 Cr",
+     "amount": 330,
+     "year": 2026,
+     "movieId": 1057265,
+     "posterPath": "/tQkUqSEj0z7t7gMwkxVHanI7JfP.jpg",
+     "releaseDate": "2026-06-03"
+    },
+    {
+     "title": "Mana Shankara Vara Prasad Garu",
+     "gross": "₹300–310 Cr",
+     "amount": 300,
+     "year": 2026,
+     "movieId": 1439713,
+     "posterPath": "/rTX65rvT74skCodJNjf3cJLs3Fa.jpg",
+     "releaseDate": "2026-01-11"
+    },
+    {
+     "title": "Irumudi",
+     "gross": "₹245–251 Cr",
+     "amount": 244.97,
+     "year": 2026,
+     "movieId": 1441228,
+     "posterPath": "/dVFtTKMWW1aq7aWq30wjwOP6W3J.jpg",
+     "releaseDate": "2026-08-20"
+    },
+    {
+     "title": "The RajaSaab",
+     "gross": "₹208 Cr",
+     "amount": 208.38,
+     "year": 2026,
+     "movieId": 1022453,
+     "posterPath": "/nvK6gYa4diCnQkDVN42uoYXPrdT.jpg",
+     "releaseDate": "2026-01-08"
+    },
+    {
+     "title": "The Paradise",
+     "gross": "₹169 Cr",
+     "amount": 169,
+     "year": 2026,
+     "movieId": 1376856,
+     "posterPath": "/smghVMoMWSIFi5dgIz4w1UIcEcY.jpg",
+     "releaseDate": "2026-09-23"
+    },
+    {
+     "title": "Anaganaga Oka Raju",
+     "gross": "₹100 Cr",
+     "amount": 100.2,
+     "year": 2026,
+     "movieId": 1407432,
+     "posterPath": "/iCzGY1JD4DXqAjDKhsesKzs9vdK.jpg",
+     "releaseDate": "2026-01-14"
+    },
+    {
+     "title": "Maa Inti Bangaaram",
+     "gross": "₹100 Cr",
+     "amount": 100,
+     "year": 2026,
+     "movieId": 1227241,
+     "posterPath": "/iSRIxnizjINdc7Dy68HQRkcPSR2.jpg",
+     "releaseDate": "2026-06-18"
+    },
+    {
+     "title": "Ustaad Bhagat Singh",
+     "gross": "₹95 Cr",
+     "amount": 95,
+     "year": 2026,
+     "movieId": 868668,
+     "posterPath": "/8n4ypYQWztEXlR8JxD0fctdKwfC.jpg",
+     "releaseDate": "2026-03-18"
+    },
+    {
+     "title": "Aakasamlo Oka Tara",
+     "gross": "₹88.7 Cr",
+     "amount": 88.66,
+     "year": 2026,
+     "movieId": 1322273,
+     "posterPath": "/tN7NLrqxwhDsAgXuJSMg3CPmtTj.jpg",
+     "releaseDate": "2026-11-20"
+    },
+    {
+     "title": "Vrushakarma",
+     "gross": "₹81.2–90 Cr",
+     "amount": 81.15,
+     "year": 2026,
+     "movieId": 1395627,
+     "posterPath": "/amNYQ0qy5NNn29ZRXdy9RdwIp1G.jpg",
+     "releaseDate": "2026-12-03"
+    }
+   ]
+  }
+ },
+ "regions": {
+  "allTime": {
+   "asOf": "2026-12-23",
+   "entries": [
+    {
+     "title": "Baahubali 2: The Conclusion",
+     "gross": "₹1,811 Cr",
+     "amount": 1810.6,
+     "year": 2017,
+     "movieId": 350312,
+     "posterPath": "/21sC2assImQIYCEDA84Qh9d1RsK.jpg",
+     "releaseDate": "2017-04-27"
+    },
+    {
+     "title": "Pushpa 2: The Rule",
+     "gross": "₹1,642–1,800 Cr",
+     "amount": 1642,
+     "year": 2024,
+     "movieId": 857598,
+     "posterPath": "/1T21FblunT0y8fz7YaW8JMYgUKm.jpg",
+     "releaseDate": "2024-12-04"
+    },
+    {
+     "title": "RRR",
+     "gross": "₹1,300–1,387 Cr",
+     "amount": 1300,
+     "year": 2022,
+     "movieId": 579974,
+     "posterPath": "/wE0I6efAW4cDDmZQWtwZMOW44EJ.jpg",
+     "releaseDate": "2022-03-24"
+    },
+    {
+     "title": "Kalki 2898 AD",
+     "gross": "₹1,042–1,100 Cr",
+     "amount": 1042,
+     "year": 2024,
+     "movieId": 801688,
+     "posterPath": "/rstcAnBeCkxNQjNp3YXrF6IP1tW.jpg",
+     "releaseDate": "2024-06-26"
+    },
+    {
+     "title": "Salaar: Part 1 – Ceasefire",
+     "gross": "₹614–702 Cr",
+     "amount": 614,
+     "year": 2023,
+     "movieId": 770906,
+     "posterPath": "/nlu9WbcetNFRGXXPWITr30ob7W6.jpg",
+     "releaseDate": "2023-12-21"
+    },
+    {
+     "title": "Baahubali: The Beginning",
+     "gross": "₹600–650 Cr",
+     "amount": 599.72,
+     "year": 2015,
+     "movieId": 256040,
+     "posterPath": "/9BAjt8nSSms62uOVYn1t3C3dVto.jpg",
+     "releaseDate": "2015-07-09"
+    },
+    {
+     "title": "Saaho",
+     "gross": "₹434–439 Cr",
+     "amount": 434,
+     "year": 2019,
+     "movieId": 454292,
+     "posterPath": "/rWXIpR2uPkwb1Hrhjj2FA62FGdu.jpg",
+     "releaseDate": "2019-08-29"
+    },
+    {
+     "title": "Adipurush",
+     "gross": "₹393 Cr",
+     "amount": 392.7,
+     "year": 2023,
+     "movieId": 734253,
+     "posterPath": "/1H2xEZOixs0z0JKwyjANZiKNNVJ.jpg",
+     "releaseDate": "2023-06-16"
+    },
+    {
+     "title": "Devara: Part 1",
+     "gross": "₹380–521 Cr",
+     "amount": 380,
+     "year": 2024,
+     "movieId": 811941,
+     "posterPath": "/lQfuaXjANoTsdx5iS0gCXlK9D2L.jpg",
+     "releaseDate": "2024-09-26"
+    },
+    {
+     "title": "Pushpa: The Rise",
+     "gross": "₹360–394 Cr",
+     "amount": 360,
+     "year": 2021,
+     "movieId": 690957,
+     "posterPath": "/4DpNRjV7ITZ1GzCvrvCk86th0w.jpg",
+     "releaseDate": "2021-12-16"
+    },
+    {
+     "title": "Peddi",
+     "gross": "₹330–337 Cr",
+     "amount": 330,
+     "year": 2026,
+     "movieId": 1057265,
+     "posterPath": "/tQkUqSEj0z7t7gMwkxVHanI7JfP.jpg",
+     "releaseDate": "2026-06-03"
+    },
+    {
+     "title": "Mana Shankara Vara Prasad Garu",
+     "gross": "₹300–310 Cr",
+     "amount": 300,
+     "year": 2026,
+     "movieId": 1439713,
+     "posterPath": "/rTX65rvT74skCodJNjf3cJLs3Fa.jpg",
+     "releaseDate": "2026-01-11"
+    },
+    {
+     "title": "Hanu-Man",
+     "gross": "₹298–350 Cr",
+     "amount": 298,
+     "year": 2024,
+     "movieId": 869760,
+     "posterPath": "/m1zq48rWSXxplzoJR8YtbXWnnHM.jpg",
+     "releaseDate": "2024-01-11"
+    },
+    {
+     "title": "They Call Him OG",
+     "gross": "₹294–300 Cr",
+     "amount": 293.65,
+     "year": 2025,
+     "movieId": 1080365,
+     "posterPath": "/oWOJ4VMyF92IEcTmrQO0xFDqeyk.jpg",
+     "releaseDate": "2025-09-24"
+    },
+    {
+     "title": "Sankranthiki Vasthunam",
+     "gross": "₹275–300 Cr",
+     "amount": 275,
+     "year": 2025,
+     "movieId": 1380920,
+     "posterPath": "/gFa07KuR3tWFI6YFTeGz930zeMo.jpg",
+     "releaseDate": "2025-01-14"
+    },
+    {
+     "title": "Ala Vaikunthapurramuloo",
+     "gross": "₹262–280 Cr",
+     "amount": 262,
+     "year": 2020,
+     "movieId": 628241,
+     "posterPath": "/2rzORJaegE2bbKNVkQXbZCeV0BP.jpg",
+     "releaseDate": "2020-01-12"
+    },
+    {
+     "title": "Irumudi",
+     "gross": "₹251 Cr",
+     "amount": 251.25,
+     "year": 2026,
+     "movieId": 1441228,
+     "posterPath": "/dVFtTKMWW1aq7aWq30wjwOP6W3J.jpg",
+     "releaseDate": "2026-08-20"
+    },
+    {
+     "title": "Sye Raa Narasimha Reddy",
+     "gross": "₹240 Cr",
+     "amount": 240,
+     "year": 2019,
+     "movieId": 496495,
+     "posterPath": "/uEheujJysophwGaqHWPu1UCPthl.jpg",
+     "releaseDate": "2019-10-02"
+    },
+    {
+     "title": "Waltair Veerayya",
+     "gross": "₹236 Cr",
+     "amount": 236.15,
+     "year": 2023,
+     "movieId": 989017,
+     "posterPath": "/xtNjRjoDsHm5gzE2XmD1ukVAVEE.jpg",
+     "releaseDate": "2023-01-13"
+    },
+    {
+     "title": "Sarileru Neekevvaru",
+     "gross": "₹260 Cr",
+     "amount": 260,
+     "year": 2020,
+     "movieId": 607313,
+     "posterPath": "/2IhWzaIOowmXattw8Xozwr9rJ76.jpg",
+     "releaseDate": "2020-01-10"
+    },
+    {
+     "title": "Rangasthalam",
+     "gross": "₹216 Cr",
+     "amount": 216,
+     "year": 2018,
+     "movieId": 461126,
+     "posterPath": "/yiEzDgBBFC25Zd6z0r7sMngn5vr.jpg",
+     "releaseDate": "2018-03-29"
+    },
+    {
+     "title": "The RajaSaab",
+     "gross": "₹208 Cr",
+     "amount": 208,
+     "year": 2026,
+     "movieId": 1022453,
+     "posterPath": "/nvK6gYa4diCnQkDVN42uoYXPrdT.jpg",
+     "releaseDate": "2026-01-08"
+    },
+    {
+     "title": "Game Changer",
+     "gross": "₹195 Cr",
+     "amount": 195,
+     "year": 2025,
+     "movieId": 811944,
+     "posterPath": "/qtOGsZoLW7QceqKmsOy5nSM6Aik.jpg",
+     "releaseDate": "2025-01-09"
+    },
+    {
+     "title": "Aravinda Sametha Veera Raghava",
+     "gross": "₹190 Cr",
+     "amount": 190,
+     "year": 2018,
+     "movieId": 534530,
+     "posterPath": "/bbJG9h7zP7EiiE9kSy49e0PjoAA.jpg",
+     "releaseDate": "2018-10-11"
+    },
+    {
+     "title": "Attarintiki Daredi",
+     "gross": "₹187 Cr",
+     "amount": 187,
+     "year": 2013,
+     "movieId": 224061,
+     "posterPath": "/htv7AcIhJc94dPmbkhVdZ5tFET7.jpg",
+     "releaseDate": "2013-09-27"
+    },
+    {
+     "title": "Guntur Kaaram",
+     "gross": "₹184 Cr",
+     "amount": 184,
+     "year": 2024,
+     "movieId": 868660,
+     "posterPath": "/qvBt4YLy274ZmoMAfVlwmHkjVkq.jpg",
+     "releaseDate": "2024-01-11"
+    },
+    {
+     "title": "Sarkaru Vaari Paata",
+     "gross": "₹180–230 Cr",
+     "amount": 180,
+     "year": 2022,
+     "movieId": 784696,
+     "posterPath": "/jFwdKKDmgzKjZGFnSJma7I5XMpk.jpg",
+     "releaseDate": "2022-05-11"
+    },
+    {
+     "title": "Maharshi",
+     "gross": "₹175–200 Cr",
+     "amount": 175,
+     "year": 2019,
+     "movieId": 541487,
+     "posterPath": "/vpLFrK2UitvZjHyzIUymGFlRpK5.jpg",
+     "releaseDate": "2019-05-09"
+    },
+    {
+     "title": "Khaidi No. 150",
+     "gross": "₹164 Cr",
+     "amount": 164,
+     "year": 2017,
+     "movieId": 412326,
+     "posterPath": "/fTtE0ENBSYEQeMhucVVFglUWemx.jpg",
+     "releaseDate": "2017-01-15"
+    },
+    {
+     "title": "Bheemla Nayak",
+     "gross": "₹160 Cr",
+     "amount": 160,
+     "year": 2022,
+     "movieId": 811942,
+     "posterPath": "/14KeWSkgzTbfJmmD4bXT9mwkaYz.jpg",
+     "releaseDate": "2022-02-25"
+    },
+    {
+     "title": "Magadheera",
+     "gross": "₹151 Cr",
+     "amount": 150.5,
+     "year": 2009,
+     "movieId": 23790,
+     "posterPath": "/xK7MEV56GF291VG0U5XnVJuvNv3.jpg",
+     "releaseDate": "2009-07-31"
+    },
+    {
+     "title": "Jai Lava Kusa",
+     "gross": "₹150–175 Cr",
+     "amount": 150,
+     "year": 2017,
+     "movieId": 101736,
+     "posterPath": "/6HYF8bbD7ty0rEkRpAKEEnkleOY.jpg",
+     "releaseDate": "2017-09-21"
+    },
+    {
+     "title": "Gabbar Singh",
+     "gross": "₹150 Cr",
+     "amount": 150,
+     "year": 2012,
+     "movieId": 111836,
+     "posterPath": "/tFDhzLPhWnjDNda7YHcbeB4gcGi.jpg",
+     "releaseDate": "2012-05-11"
+    },
+    {
+     "title": "Janatha Garage",
+     "gross": "₹150 Cr",
+     "amount": 150,
+     "year": 2016,
+     "movieId": 405924,
+     "posterPath": "/t55gljwGdc7t3JyoSfeiHmCfqYP.jpg",
+     "releaseDate": "2016-09-01"
+    },
+    {
+     "title": "DJ: Duvvada Jagannadham",
+     "gross": "₹150 Cr",
+     "amount": 150,
+     "year": 2017,
+     "movieId": 443635,
+     "posterPath": "/rAlmSaKlmgcWVZSBpZssP5Zl3Ie.jpg",
+     "releaseDate": "2017-06-23"
+    },
+    {
+     "title": "Akhanda",
+     "gross": "₹150 Cr",
+     "amount": 150,
+     "year": 2021,
+     "movieId": 794961,
+     "posterPath": "/1mjw3CdnDJk3W0gki3N9K5Ol0EL.jpg",
+     "releaseDate": "2021-12-02"
+    },
+    {
+     "title": "Bharat Ane Nenu",
+     "gross": "₹149–225 Cr",
+     "amount": 149,
+     "year": 2018,
+     "movieId": 501987,
+     "posterPath": "/a0hFV8G0ofyPgPEjVcYrueuxFex.jpg",
+     "releaseDate": "2018-04-20"
+    },
+    {
+     "title": "Srimanthudu",
+     "gross": "₹144–200 Cr",
+     "amount": 144,
+     "year": 2015,
+     "movieId": 353533,
+     "posterPath": "/qHSgSMZUiIqKCe76PBs6QuA6MRM.jpg",
+     "releaseDate": "2015-08-07"
+    },
+    {
+     "title": "Mirai",
+     "gross": "₹141–150 Cr",
+     "amount": 141,
+     "year": 2025,
+     "movieId": 1222479,
+     "posterPath": "/28mjgY8UHW96JtOmpgc9lZt5ZFq.jpg",
+     "releaseDate": "2025-09-12"
+    },
+    {
+     "title": "Radhe Shyam",
+     "gross": "₹140–214 Cr",
+     "amount": 140,
+     "year": 2022,
+     "movieId": 673392,
+     "posterPath": "/szAa23SWNIgJHsvSRyQrvyFT8ef.jpg",
+     "releaseDate": "2022-03-10"
+    },
+    {
+     "title": "Bhagavanth Kesari",
+     "gross": "₹138 Cr",
+     "amount": 138,
+     "year": 2023,
+     "movieId": 979669,
+     "posterPath": "/tvADrBoLJgyrxMYl8QyQW2125xv.jpg",
+     "releaseDate": "2023-10-19"
+    },
+    {
+     "title": "Vakeel Saab",
+     "gross": "₹138 Cr",
+     "amount": 137.5,
+     "year": 2021,
+     "movieId": 673732,
+     "posterPath": "/jiIKf2tXZJDnpeDxEsA5UnH6DID.jpg",
+     "releaseDate": "2021-04-09"
+    },
+    {
+     "title": "Tillu Square",
+     "gross": "₹135 Cr",
+     "amount": 135,
+     "year": 2024,
+     "movieId": 1039482,
+     "posterPath": "/unRseguQgs9YQbzSHTZKIE3qXa7.jpg",
+     "releaseDate": "2024-03-29"
+    },
+    {
+     "title": "Veera Simha Reddy",
+     "gross": "₹134 Cr",
+     "amount": 134,
+     "year": 2023,
+     "movieId": 896669,
+     "posterPath": "/4xBFmIiIqbzEes6Nnh27Q1jOKBa.jpg",
+     "releaseDate": "2023-01-12"
+    },
+    {
+     "title": "Geetha Govindam",
+     "gross": "₹132 Cr",
+     "amount": 132,
+     "year": 2018,
+     "movieId": 540468,
+     "posterPath": "/4pPnvasj2vwcs8EMmUPUUBhNycT.jpg",
+     "releaseDate": "2018-08-15"
+    },
+    {
+     "title": "Daaku Maharaaj",
+     "gross": "₹130 Cr",
+     "amount": 130,
+     "year": 2025,
+     "movieId": 1202235,
+     "posterPath": "/u5skP8XShAgNTckeEqjhgSULnM8.jpg",
+     "releaseDate": "2025-01-12"
+    },
+    {
+     "title": "Akhanda 2: Thaandavam",
+     "gross": "₹128 Cr",
+     "amount": 128,
+     "year": 2025,
+     "movieId": 1372588,
+     "posterPath": "/jo9efbQSGDZNQ6xMocyD1prFjdF.jpg",
+     "releaseDate": "2025-12-12"
+    },
+    {
+     "title": "Sarrainodu",
+     "gross": "₹128 Cr",
+     "amount": 127.6,
+     "year": 2016,
+     "movieId": 374954,
+     "posterPath": "/qbiW01I4uYXZ8LWoxinEsMGpIz4.jpg",
+     "releaseDate": "2016-04-08"
+    },
+    {
+     "title": "F2: Fun and Frustration",
+     "gross": "₹127–140 Cr",
+     "amount": 127.2,
+     "year": 2019,
+     "movieId": 566914,
+     "posterPath": "/cuIiSZSPr7ioJJM5N0WZqSYLnJF.jpg",
+     "releaseDate": "2019-01-12"
+    },
+    {
+     "title": "Race Gurram",
+     "gross": "₹125–150 Cr",
+     "amount": 125,
+     "year": 2014,
+     "movieId": 262227,
+     "posterPath": "/gu3bzAFuQH3fZEFnCsj9uWGZH0v.jpg",
+     "releaseDate": "2014-04-11"
+    }
+   ]
+  },
+  "india": {
+   "asOf": "2026-12-23",
+   "entries": [
+    {
+     "title": "Baahubali 2: The Conclusion",
+     "gross": "₹1,430 Cr",
+     "amount": 1429.83,
+     "year": 2017,
+     "movieId": 350312,
+     "posterPath": "/21sC2assImQIYCEDA84Qh9d1RsK.jpg",
+     "releaseDate": "2017-04-27"
+    },
+    {
+     "title": "Pushpa 2: The Rule",
+     "gross": "₹1,381 Cr",
+     "amount": 1381,
+     "year": 2024,
+     "movieId": 857598,
+     "posterPath": "/1T21FblunT0y8fz7YaW8JMYgUKm.jpg",
+     "releaseDate": "2024-12-04"
+    },
+    {
+     "title": "RRR",
+     "gross": "₹944 Cr",
+     "amount": 944,
+     "year": 2022,
+     "movieId": 579974,
+     "posterPath": "/wE0I6efAW4cDDmZQWtwZMOW44EJ.jpg",
+     "releaseDate": "2022-03-24"
+    },
+    {
+     "title": "Kalki 2898 AD",
+     "gross": "₹776 Cr",
+     "amount": 776,
+     "year": 2024,
+     "movieId": 801688,
+     "posterPath": "/rstcAnBeCkxNQjNp3YXrF6IP1tW.jpg",
+     "releaseDate": "2024-06-26"
+    },
+    {
+     "title": "Baahubali: The Beginning",
+     "gross": "₹516 Cr",
+     "amount": 515.77,
+     "year": 2015,
+     "movieId": 256040,
+     "posterPath": "/9BAjt8nSSms62uOVYn1t3C3dVto.jpg",
+     "releaseDate": "2015-07-09"
+    },
+    {
+     "title": "Salaar: Part 1 – Ceasefire",
+     "gross": "₹475 Cr",
+     "amount": 475.1,
+     "year": 2023,
+     "movieId": 770906,
+     "posterPath": "/nlu9WbcetNFRGXXPWITr30ob7W6.jpg",
+     "releaseDate": "2023-12-21"
+    },
+    {
+     "title": "Devara: Part 1",
+     "gross": "₹347 Cr",
+     "amount": 347,
+     "year": 2024,
+     "movieId": 811941,
+     "posterPath": "/lQfuaXjANoTsdx5iS0gCXlK9D2L.jpg",
+     "releaseDate": "2024-09-26"
+    },
+    {
+     "title": "Pushpa: The Rise",
+     "gross": "₹346 Cr",
+     "amount": 346.3,
+     "year": 2021,
+     "movieId": 690957,
+     "posterPath": "/4DpNRjV7ITZ1GzCvrvCk86th0w.jpg",
+     "releaseDate": "2021-12-16"
+    },
+    {
+     "title": "Saaho",
+     "gross": "₹339 Cr",
+     "amount": 339.25,
+     "year": 2019,
+     "movieId": 454292,
+     "posterPath": "/rWXIpR2uPkwb1Hrhjj2FA62FGdu.jpg",
+     "releaseDate": "2019-08-29"
+    },
+    {
+     "title": "Adipurush",
+     "gross": "₹305 Cr",
+     "amount": 305,
+     "year": 2024,
+     "movieId": 734253,
+     "posterPath": "/1H2xEZOixs0z0JKwyjANZiKNNVJ.jpg",
+     "releaseDate": "2023-06-16"
+    }
+   ]
+  },
+  "teluguStates": {
+   "asOf": "2026-12-23",
+   "entries": [
+    {
+     "title": "RRR",
+     "gross": "₹415 Cr",
+     "amount": 415,
+     "year": 2022,
+     "movieId": 579974,
+     "posterPath": "/wE0I6efAW4cDDmZQWtwZMOW44EJ.jpg",
+     "releaseDate": "2022-03-24"
+    },
+    {
+     "title": "Pushpa 2: The Rule",
+     "gross": "₹342 Cr",
+     "amount": 342,
+     "year": 2024,
+     "movieId": 857598,
+     "posterPath": "/1T21FblunT0y8fz7YaW8JMYgUKm.jpg",
+     "releaseDate": "2024-12-04"
+    },
+    {
+     "title": "Baahubali 2: The Conclusion",
+     "gross": "₹327 Cr",
+     "amount": 327,
+     "year": 2017,
+     "movieId": 350312,
+     "posterPath": "/21sC2assImQIYCEDA84Qh9d1RsK.jpg",
+     "releaseDate": "2017-04-27"
+    },
+    {
+     "title": "Kalki 2898 AD",
+     "gross": "₹291 Cr",
+     "amount": 291,
+     "year": 2024,
+     "movieId": 801688,
+     "posterPath": "/rstcAnBeCkxNQjNp3YXrF6IP1tW.jpg",
+     "releaseDate": "2024-06-26"
+    },
+    {
+     "title": "Devara: Part 1",
+     "gross": "₹237 Cr",
+     "amount": 237,
+     "year": 2024,
+     "movieId": 811941,
+     "posterPath": "/lQfuaXjANoTsdx5iS0gCXlK9D2L.jpg",
+     "releaseDate": "2024-09-26"
+    },
+    {
+     "title": "Salaar: Part 1 – Ceasefire",
+     "gross": "₹235 Cr",
+     "amount": 235,
+     "year": 2023,
+     "movieId": 770906,
+     "posterPath": "/nlu9WbcetNFRGXXPWITr30ob7W6.jpg",
+     "releaseDate": "2023-12-21"
+    },
+    {
+     "title": "Mana Shankara Vara Prasad Garu",
+     "gross": "₹225 Cr",
+     "amount": 225,
+     "year": 2026,
+     "movieId": 1439713,
+     "posterPath": "/rTX65rvT74skCodJNjf3cJLs3Fa.jpg",
+     "releaseDate": "2026-01-11"
+    },
+    {
+     "title": "Irumudi",
+     "gross": "₹222 Cr",
+     "amount": 222,
+     "year": 2026,
+     "movieId": 1441228,
+     "posterPath": "/dVFtTKMWW1aq7aWq30wjwOP6W3J.jpg",
+     "releaseDate": "2026-08-20"
+    },
+    {
+     "title": "Sankranthiki Vasthunam",
+     "gross": "₹206 Cr",
+     "amount": 206.25,
+     "year": 2025,
+     "movieId": 1380920,
+     "posterPath": "/gFa07KuR3tWFI6YFTeGz930zeMo.jpg",
+     "releaseDate": "2025-01-14"
+    },
+    {
+     "title": "Ala Vaikunthapurramuloo",
+     "gross": "₹196 Cr",
+     "amount": 196,
+     "year": 2020,
+     "movieId": 628241,
+     "posterPath": "/2rzORJaegE2bbKNVkQXbZCeV0BP.jpg",
+     "releaseDate": "2020-01-12"
+    }
+   ]
+  },
+  "northAmerica": {
+   "asOf": "2026-12-23",
+   "entries": [
+    {
+     "title": "Baahubali 2: The Conclusion",
+     "gross": "$22M",
+     "amount": 22,
+     "year": 2017,
+     "movieId": 350312,
+     "posterPath": "/21sC2assImQIYCEDA84Qh9d1RsK.jpg",
+     "releaseDate": "2017-04-27"
+    },
+    {
+     "title": "Kalki 2898 AD",
+     "gross": "$18.6M",
+     "amount": 18.573,
+     "year": 2024,
+     "movieId": 801688,
+     "posterPath": "/rstcAnBeCkxNQjNp3YXrF6IP1tW.jpg",
+     "releaseDate": "2024-06-26"
+    },
+    {
+     "title": "Pushpa 2: The Rule",
+     "gross": "$15.3M",
+     "amount": 15.28,
+     "year": 2024,
+     "movieId": 857598,
+     "posterPath": "/1T21FblunT0y8fz7YaW8JMYgUKm.jpg",
+     "releaseDate": "2024-12-04"
+    },
+    {
+     "title": "RRR",
+     "gross": "$15.2M",
+     "amount": 15.156,
+     "year": 2022,
+     "movieId": 579974,
+     "posterPath": "/wE0I6efAW4cDDmZQWtwZMOW44EJ.jpg",
+     "releaseDate": "2022-03-24"
+    },
+    {
+     "title": "Salaar: Part 1 – Ceasefire",
+     "gross": "$8.9M",
+     "amount": 8.942,
+     "year": 2023,
+     "movieId": 770906,
+     "posterPath": "/nlu9WbcetNFRGXXPWITr30ob7W6.jpg",
+     "releaseDate": "2023-12-21"
+    },
+    {
+     "title": "Baahubali: The Beginning",
+     "gross": "$8.5M",
+     "amount": 8.46,
+     "year": 2015,
+     "movieId": 256040,
+     "posterPath": "/9BAjt8nSSms62uOVYn1t3C3dVto.jpg",
+     "releaseDate": "2015-07-09"
+    },
+    {
+     "title": "Devara: Part 1",
+     "gross": "$6.1M",
+     "amount": 6.077,
+     "year": 2024,
+     "movieId": 811941,
+     "posterPath": "/lQfuaXjANoTsdx5iS0gCXlK9D2L.jpg",
+     "releaseDate": "2024-09-26"
+    },
+    {
+     "title": "They Call Him OG",
+     "gross": "$5.5M",
+     "amount": 5.525,
+     "year": 2025,
+     "movieId": 1080365,
+     "posterPath": "/oWOJ4VMyF92IEcTmrQO0xFDqeyk.jpg",
+     "releaseDate": "2025-09-24"
+    },
+    {
+     "title": "Hanu-Man",
+     "gross": "$5.3M",
+     "amount": 5.314,
+     "year": 2024,
+     "movieId": 869760,
+     "posterPath": "/m1zq48rWSXxplzoJR8YtbXWnnHM.jpg",
+     "releaseDate": "2024-01-11"
+    },
+    {
+     "title": "Ala Vaikunthapurramuloo",
+     "gross": "$3.7M",
+     "amount": 3.651,
+     "year": 2020,
+     "movieId": 628241,
+     "posterPath": "/2rzORJaegE2bbKNVkQXbZCeV0BP.jpg",
+     "releaseDate": "2020-01-12"
+    }
+   ]
+  }
+ }
+}

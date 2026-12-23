@@ -42,6 +42,7 @@ export function Footer({
               <li><Link href="/movies/popular" className="transition-colors hover:text-[var(--color-text)]">Popular Telugu</Link></li>
               <li><Link href="/movies/upcoming" className="transition-colors hover:text-[var(--color-text)]">Upcoming Telugu</Link></li>
               <li><Link href="/movies/top-rated" className="transition-colors hover:text-[var(--color-text)]">Top Rated Telugu</Link></li>
+              <li><Link href="/box-office" className="transition-colors hover:text-[var(--color-text)]">Box Office</Link></li>
             </ul>
           </div>
           <div>
