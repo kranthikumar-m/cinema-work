@@ -2,6 +2,9 @@ import Link from "next/link";
 import { AccountProfileForm } from "@/components/auth/AccountProfileForm";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { requireAuthenticatedUser } from "@/lib/auth";
+import { privatePageMetadata } from "@/lib/seo";
+
+export const metadata = privatePageMetadata("Your Account");
 
 export default async function AccountPage() {
   const user = await requireAuthenticatedUser("/account");

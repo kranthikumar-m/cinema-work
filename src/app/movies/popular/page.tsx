@@ -1,8 +1,14 @@
 import { getPopularTeluguMovies } from "@/services/telugu-movies";
 import { MovieGrid } from "@/components/movie/MovieGrid";
 import { SectionHeader } from "@/components/shared/SectionHeader";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata = { title: "Popular Telugu Movies - Telugu Cinema Updates" };
+export const metadata = pageMetadata({
+  title: "Popular Telugu Movies",
+  description:
+    "The most popular Telugu movies, with trailers, songs, cast and reviews.",
+  path: "/movies/popular",
+});
 export const dynamic = "force-dynamic";
 
 export default async function PopularPage() {

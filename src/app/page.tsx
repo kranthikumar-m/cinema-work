@@ -44,7 +44,12 @@ import { featuredHomepageHeroSeed } from "@/data/homepage";
 import { formatRuntime } from "@/lib/utils";
 import type { HomepageHeroItem, HomepageHeroSlide } from "@/types/homepage";
 import type { Credits, Movie, Video } from "@/types/tmdb";
+import { SITE_DESCRIPTION, SITE_NAME, pageMetadata } from "@/lib/seo";
 
+export const metadata = {
+  ...pageMetadata({ title: SITE_NAME, description: SITE_DESCRIPTION, path: "/" }),
+  title: { absolute: `${SITE_NAME}: News, Trailers, Songs and Releases` },
+};
 export const dynamic = "force-dynamic";
 
 const HERO_SLIDE_TARGET = 5;

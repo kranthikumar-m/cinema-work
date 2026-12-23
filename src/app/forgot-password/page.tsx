@@ -1,6 +1,9 @@
 import { AuthPageShell } from "@/components/auth/AuthPageShell";
 import { ForgotPasswordForm } from "@/components/auth/ForgotPasswordForm";
 import { requireLoggedOutUser } from "@/lib/auth";
+import { privatePageMetadata } from "@/lib/seo";
+
+export const metadata = privatePageMetadata("Forgot Password");
 
 interface ForgotPasswordPageProps {
   searchParams?: {

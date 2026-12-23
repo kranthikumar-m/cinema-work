@@ -1,7 +1,13 @@
 import { NewsList } from "@/components/news/NewsList";
 import { getTeluguNews } from "@/services/telugu-news";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata = { title: "Interviews - Telugu Cinema Updates" };
+export const metadata = pageMetadata({
+  title: "Telugu Cinema Interviews",
+  description:
+    "Interviews with Telugu actors, directors and technicians.",
+  path: "/interviews",
+});
 export const revalidate = 1800;
 
 export default async function InterviewsPage() {

@@ -11,8 +11,14 @@ import {
   type BrowseTab,
 } from "@/components/movie/MovieBrowseToolbar";
 import type { Genre } from "@/types/tmdb";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata = { title: "Music - Telugu Cinema Updates" };
+export const metadata = pageMetadata({
+  title: "Telugu Songs and Music",
+  description:
+    "Songs, albums and lyrics from the latest and most popular Telugu movies.",
+  path: "/music",
+});
 export const dynamic = "force-dynamic";
 
 const MUSIC_TABS: BrowseTab[] = [

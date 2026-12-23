@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { getMovieCredits } from "@/services/tmdb";
 import { getMovieDetailsWithFallback } from "@/services/telugu-movies";
 import { getMovieMusic } from "@/services/movie-music";
+import { movieShareImage, pageMetadata } from "@/lib/seo";
 import { getMoviePosterUrl } from "@/lib/utils";
 import { MusicPlayerClient } from "./client";
 
@@ -15,9 +16,14 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   try {
     const movie = await getMovieDetailsWithFallback(Number(params.id));
-    return { title: `${movie.title} — Songs` };
+    return pageMetadata({
+      title: `${movie.title} Songs and Lyrics`,
+      description: `Listen to the songs of ${movie.title}, with lyrics, singers and videos.`,
+      path: `/music/${params.id}`,
+      image: movieShareImage(movie),
+    });
   } catch {
-    return { title: "Songs - Telugu Cinema Updates" };
+    return { title: "Songs" };
   }
 }
 

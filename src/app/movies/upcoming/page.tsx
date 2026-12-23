@@ -1,8 +1,14 @@
 import { getUpcomingTeluguMovies } from "@/services/telugu-movies";
 import { MovieGrid } from "@/components/movie/MovieGrid";
 import { SectionHeader } from "@/components/shared/SectionHeader";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata = { title: "Upcoming Telugu Movies - Telugu Cinema Updates" };
+export const metadata = pageMetadata({
+  title: "Upcoming Telugu Movies",
+  description:
+    "Upcoming Telugu movies with release dates, trailers and cast.",
+  path: "/movies/upcoming",
+});
 export const dynamic = "force-dynamic";
 
 export default async function UpcomingPage() {

@@ -1,6 +1,9 @@
 import { AuthPageShell } from "@/components/auth/AuthPageShell";
 import { ResetPasswordForm } from "@/components/auth/ResetPasswordForm";
 import { requireLoggedOutUser, verifyPasswordResetToken } from "@/lib/auth";
+import { privatePageMetadata } from "@/lib/seo";
+
+export const metadata = privatePageMetadata("Reset Password");
 
 interface ResetPasswordPageProps {
   searchParams?: {

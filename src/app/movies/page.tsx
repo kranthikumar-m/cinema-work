@@ -9,9 +9,9 @@ import { MovieGrid } from "@/components/movie/MovieGrid";
 import { MovieBrowseToolbar } from "@/components/movie/MovieBrowseToolbar";
 import { AboCalibrationProvider } from "@/components/movie/AboCalibration";
 import { MoviesAdminMenu } from "@/components/movie/MoviesAdminMenu";
+import { pageMetadata } from "@/lib/seo";
 import type { Genre } from "@/types/tmdb";
 
-export const metadata = { title: "Telugu Movies - Telugu Cinema Updates" };
 export const dynamic = "force-dynamic";
 
 const VALID_VIEWS: TeluguBrowseView[] = [
@@ -24,6 +24,11 @@ const VALID_VIEWS: TeluguBrowseView[] = [
 
 function firstParam(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
+}
+
+function resolveView(value: string | string[] | undefined): TeluguBrowseView {
+  const view = firstParam(value) as TeluguBrowseView | undefined;
+  return view && VALID_VIEWS.includes(view) ? view : "latest";
 }
 
 function clampRating(value: string | undefined, fallback: number): number {
@@ -70,10 +75,40 @@ interface MoviesPageProps {
   searchParams: { [key: string]: string | string[] | undefined };
 }
 
+const VIEW_METADATA: Record<TeluguBrowseView, { title: string; description: string }> = {
+  latest: {
+    title: "Latest Telugu Movies",
+    description: "The newest Telugu movie releases, with trailers, songs, cast and reviews.",
+  },
+  popular: {
+    title: "Popular Telugu Movies",
+    description: "The most popular Telugu movies, with trailers, songs, cast and reviews.",
+  },
+  upcoming: {
+    title: "Upcoming Telugu Movies",
+    description: "Upcoming Telugu movies with release dates, trailers and cast.",
+  },
+  online: {
+    title: "Telugu Movies Online: New OTT Releases",
+    description:
+      "New Telugu movies on Netflix, Prime Video, JioHotstar, Aha, ZEE5 and more, with streaming dates.",
+  },
+  az: {
+    title: "Telugu Movies A-Z",
+    description: "Every Telugu movie in our catalogue, in alphabetical order.",
+  },
+};
+
+export function generateMetadata({ searchParams }: MoviesPageProps) {
+  const view = resolveView(searchParams.view);
+  return pageMetadata({
+    ...VIEW_METADATA[view],
+    path: view === "latest" ? "/movies" : `/movies?view=${view}`,
+  });
+}
+
 export default async function MoviesPage({ searchParams }: MoviesPageProps) {
-  const viewParam = firstParam(searchParams.view) as TeluguBrowseView | undefined;
-  const view: TeluguBrowseView =
-    viewParam && VALID_VIEWS.includes(viewParam) ? viewParam : "latest";
+  const view = resolveView(searchParams.view);
 
   const genreParam = firstParam(searchParams.genre);
   const genreId = genreParam && /^\d+$/.test(genreParam) ? genreParam : "";

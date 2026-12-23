@@ -1,6 +1,9 @@
 import { AuthPageShell } from "@/components/auth/AuthPageShell";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { requireLoggedOutUser } from "@/lib/auth";
+import { privatePageMetadata } from "@/lib/seo";
+
+export const metadata = privatePageMetadata("Log In");
 
 interface LoginPageProps {
   searchParams?: {

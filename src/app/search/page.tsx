@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
+import { privatePageMetadata } from "@/lib/seo";
 import { SearchClient } from "./search-client";
 
-export const metadata: Metadata = { title: "Search - Telugu Cinema Updates" };
+export const metadata = privatePageMetadata("Search");
 export const dynamic = "force-dynamic";
 
 export default function SearchPage() {

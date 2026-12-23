@@ -26,6 +26,18 @@ function getConfiguredDatabaseUrl(): string | undefined {
   return optionalEnvFallbacks.DATABASE_URL;
 }
 
+// Links in emails, share previews and the sitemap need a full address. On Vercel
+// the platform provides it, so setting NEXT_PUBLIC_SITE_URL is optional there.
+function getSiteUrl(): string {
+  if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL;
+
+  const vercelHost =
+    process.env.VERCEL_ENV === "production"
+      ? process.env.VERCEL_PROJECT_PRODUCTION_URL
+      : process.env.VERCEL_URL;
+  return vercelHost ? `https://${vercelHost}` : "http://localhost:3000";
+}
+
 function getConfiguredEnvVar(key: string): string | undefined {
   const allowFallbacks = (process.env.NODE_ENV || "development") !== "production";
   const fallback =
@@ -58,7 +70,7 @@ export const env = {
   TMDB_BASE_URL:
     getOptionalEnvVar("TMDB_BASE_URL", "https://api.themoviedb.org/3") ||
     "https://api.themoviedb.org/3",
-  NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+  NEXT_PUBLIC_SITE_URL: getSiteUrl(),
   NODE_ENV: process.env.NODE_ENV || "development",
 } as const;
 

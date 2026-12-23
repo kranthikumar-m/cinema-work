@@ -1,6 +1,9 @@
 import { AuthPageShell } from "@/components/auth/AuthPageShell";
 import { RegisterForm } from "@/components/auth/RegisterForm";
 import { requireLoggedOutUser } from "@/lib/auth";
+import { privatePageMetadata } from "@/lib/seo";
+
+export const metadata = privatePageMetadata("Create Account");
 
 interface RegisterPageProps {
   searchParams?: {

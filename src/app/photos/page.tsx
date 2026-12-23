@@ -2,8 +2,14 @@ import { Suspense } from "react";
 import { getGalleryWall } from "@/services/gallery";
 import { GalleryMasonry } from "@/components/gallery/GalleryMasonry";
 import { SectionHeader } from "@/components/shared/SectionHeader";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata = { title: "Gallery - Telugu Cinema Updates" };
+export const metadata = pageMetadata({
+  title: "Telugu Movie Photos and Posters",
+  description:
+    "Stills, posters and wallpapers from the latest and upcoming Telugu movies.",
+  path: "/photos",
+});
 export const dynamic = "force-dynamic";
 
 export default async function PhotosPage() {

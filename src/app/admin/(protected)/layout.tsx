@@ -4,6 +4,9 @@ import { AdminSectionTabs } from "@/components/admin/AdminSectionTabs";
 import { AdminSignOutButton } from "@/components/admin/AdminSignOutButton";
 import { SiteLogo } from "@/components/layout/SiteLogo";
 import { requireAdminUser, userCanManageUsers } from "@/lib/auth";
+import { privatePageMetadata } from "@/lib/seo";
+
+export const metadata = privatePageMetadata("Admin");
 
 export default async function AdminProtectedLayout({
   children,

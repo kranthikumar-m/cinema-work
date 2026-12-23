@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import {
-  getMovieDetails,
   getMovieCredits,
   getMovieVideos,
   getMovieImages,
@@ -65,6 +64,14 @@ import {
 import { VideoSection } from "@/components/movie/VideoSection";
 import type { VideoItem } from "@/components/movie/VideoSection";
 import type { Movie, MovieImage, WatchProvider, WatchProviderResult } from "@/types/tmdb";
+import {
+  absoluteUrl,
+  jsonLdScript,
+  movieDescription,
+  movieShareImage,
+  pageMetadata,
+  summarize,
+} from "@/lib/seo";
 import type { Metadata } from "next";
 
 interface Props {
@@ -145,13 +152,31 @@ function shouldUseUnoptimizedImage(src: string) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   try {
-    const movie = await getMovieDetails(Number(params.id));
-    return {
-      title: `${movie.title} - Telugu Cinema Updates`,
-      description: movie.overview,
-    };
+    const id = Number(params.id);
+    const [movie, releaseOverride, customImages] = await Promise.all([
+      getMovieDetailsWithFallback(id),
+      hasDatabaseConfiguration()
+        ? getMovieReleaseOverrideRecord(id).catch(() => null)
+        : Promise.resolve(null),
+      hasDatabaseConfiguration()
+        ? getCustomImageRecordsByMovieId(id).catch(() => [])
+        : Promise.resolve([]),
+    ]);
+    const releaseDate = releaseOverride?.release_date || movie.release_date;
+    const year = releaseDate?.slice(0, 4);
+    const customBackdrop = customImages.some((image) => image.image_type === "backdrop")
+      ? `/api/images/custom/${id}/backdrop`
+      : null;
+
+    return pageMetadata({
+      title: year ? `${movie.title} (${year})` : movie.title,
+      description: movieDescription(movie, releaseDate),
+      path: `/movie/${id}`,
+      type: "video.movie",
+      image: movieShareImage(movie, customBackdrop),
+    });
   } catch {
-    return { title: "Movie - Telugu Cinema Updates" };
+    return { title: "Movie" };
   }
 }
 
@@ -488,8 +513,25 @@ export default async function MovieDetailPage({ params }: Props) {
     allVideos.find((v) => v.category === "teaser");
   const trailerKey = firstTrailer?.key ?? null;
 
+  // Lets Google show the film's poster, date and cast in search results.
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "Movie",
+    name: movie.title,
+    url: absoluteUrl(`/movie/${id}`),
+    ...(posterImage.startsWith("/placeholder") ? {} : { image: absoluteUrl(posterImage) }),
+    description: summarize(movieDescription(movie, releaseDateDisplay)),
+    ...(releaseDateDisplay ? { datePublished: releaseDateDisplay } : {}),
+    genre: movie.genres.map((genre) => genre.name),
+    ...(director ? { director: { "@type": "Person", name: director.name } } : {}),
+    actor: credits.cast
+      .slice(0, 8)
+      .map((member) => ({ "@type": "Person", name: member.name })),
+  };
+
   return (
     <div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(structuredData)} />
       {/* Hero with backdrop background */}
       <div className="relative min-h-[100dvh] bg-gray-950">
         {/* Backdrop image */}

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { getPersonDetails } from "@/services/tmdb";
 import { getImageUrl, formatDate } from "@/lib/utils";
+import { pageMetadata } from "@/lib/seo";
 import { MovieCard } from "@/components/movie/MovieCard";
 import { PhotoGallery } from "@/components/movie/PhotoGallery";
 import { ExpandableText } from "@/components/shared/ExpandableText";
@@ -61,9 +62,24 @@ function computeAge(birthday: string, deathday: string | null): number | null {
 export async function generateMetadata({ params }: PersonPageProps) {
   try {
     const person = await getPersonDetails(Number(params.id));
-    return { title: `${person.name} - Telugu Cinema` };
+    return pageMetadata({
+      title: person.name,
+      description:
+        person.biography?.trim() ||
+        `${person.name}: Telugu movies, photos, age and biography.`,
+      path: `/person/${params.id}`,
+      type: "profile",
+      image: person.profile_path
+        ? {
+            url: getImageUrl(person.profile_path, "w500"),
+            width: 500,
+            height: 750,
+            alt: person.name,
+          }
+        : null,
+    });
   } catch {
-    return { title: "Cast & Crew - Telugu Cinema" };
+    return { title: "Cast & Crew" };
   }
 }
 

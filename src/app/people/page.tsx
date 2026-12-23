@@ -6,8 +6,14 @@ import {
   TELUGU_PEOPLE_CATEGORIES,
   type TeluguPeopleCategory,
 } from "@/services/telugu-people";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata = { title: "Cast & Crew - Telugu Cinema" };
+export const metadata = pageMetadata({
+  title: "Telugu Actors, Directors and Crew",
+  description:
+    "Telugu cinema actors, actresses, directors, music directors, producers and writers, with their films and photos.",
+  path: "/people",
+});
 // Matches the people-roster derivation cache.
 export const revalidate = 86400;
 

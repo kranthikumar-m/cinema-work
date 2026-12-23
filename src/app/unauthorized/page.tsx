@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { privatePageMetadata } from "@/lib/seo";
+
+export const metadata = privatePageMetadata("Not Allowed");
 
 export default function UnauthorizedPage() {
   return (

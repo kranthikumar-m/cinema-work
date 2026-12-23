@@ -2,8 +2,14 @@ import { Suspense } from "react";
 import { getVideoWall } from "@/services/videos-feed";
 import { VideoWall } from "@/components/video/VideoWall";
 import { SectionHeader } from "@/components/shared/SectionHeader";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata = { title: "Videos & Trailers - Telugu Cinema Updates" };
+export const metadata = pageMetadata({
+  title: "Telugu Movie Trailers and Videos",
+  description:
+    "Watch the latest Telugu movie trailers, teasers, songs, promos, interviews and event videos.",
+  path: "/videos",
+});
 export const dynamic = "force-dynamic";
 
 export default async function VideosPage() {

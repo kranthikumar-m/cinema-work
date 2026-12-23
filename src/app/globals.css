@@ -38,6 +38,13 @@
   --app-max-narrow-width: 960px;
 }
 
+/* Extra letters first: their unicode-range skips them for ordinary text. Set on
+   body because that is where next/font defines the variables. */
+body {
+  --font-body: var(--font-body-extra), var(--font-body-latin);
+  --font-heading: var(--font-heading-extra), var(--font-heading-latin);
+}
+
 body {
   background:
     radial-gradient(circle at top, rgba(194, 154, 98, 0.08) 0%, rgba(194, 154, 98, 0) 34%),
