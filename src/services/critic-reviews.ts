@@ -1,5 +1,5 @@
 import "server-only";
-import { unstable_cache } from "next/cache";
+import { cacheNonEmpty } from "@/lib/cache-non-empty";
 import { getTeluguNews, type NewsItem } from "@/services/telugu-news";
 import { getTitleSimilarityScore, normalizeMovieTitle } from "@/lib/title-matching";
 
@@ -80,7 +80,7 @@ async function fetchReviewRating(item: NewsItem): Promise<number | null> {
   }
 }
 
-const buildCriticVerdicts = unstable_cache(
+const buildCriticVerdicts = cacheNonEmpty(
   async (): Promise<CriticVerdict[]> => {
     const items = (await getTeluguNews("review", MAX_REVIEWS)).filter(
       (item) => item.source !== "teluguone"
@@ -141,7 +141,7 @@ const buildCriticVerdicts = unstable_cache(
 
     return verdicts.sort((a, b) => (b.latestAt ?? "").localeCompare(a.latestAt ?? ""));
   },
-  ["critic-verdicts-v1"],
+  ["critic-verdicts-v2"],
   { revalidate: 21600 }
 );
 

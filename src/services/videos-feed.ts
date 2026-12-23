@@ -1,5 +1,5 @@
 import "server-only";
-import { unstable_cache } from "next/cache";
+import { cacheNonEmpty } from "@/lib/cache-non-empty";
 import { getMovieVideos } from "@/services/tmdb";
 import {
   getLatestTeluguReleases,
@@ -78,7 +78,7 @@ async function movieVideos(movie: Movie): Promise<VideoWallItem[]> {
   return Array.from(byKey.values());
 }
 
-const buildVideoWall = unstable_cache(
+const buildVideoWall = cacheNonEmpty(
   async (): Promise<VideoWallItem[]> => {
     const [latest, upcoming] = await Promise.all([
       getLatestTeluguReleases(LATEST_MOVIES).catch(() => [] as Movie[]),
@@ -108,7 +108,7 @@ const buildVideoWall = unstable_cache(
 
     return items.sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""));
   },
-  ["video-wall-v1"],
+  ["video-wall-v2"],
   { revalidate: 3600 }
 );
 

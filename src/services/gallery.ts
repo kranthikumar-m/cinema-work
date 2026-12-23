@@ -1,5 +1,5 @@
 import "server-only";
-import { unstable_cache } from "next/cache";
+import { cacheNonEmpty } from "@/lib/cache-non-empty";
 import { getMovieImages } from "@/services/tmdb";
 import {
   getLatestTeluguReleases,
@@ -58,7 +58,7 @@ async function movieGallery(movie: Movie): Promise<GalleryWallItem[]> {
   }
 }
 
-const buildGalleryWall = unstable_cache(
+const buildGalleryWall = cacheNonEmpty(
   async (): Promise<GalleryWallItem[]> => {
     const [latest, upcoming] = await Promise.all([
       getLatestTeluguReleases(LATEST_MOVIES).catch(() => [] as Movie[]),
@@ -79,7 +79,7 @@ const buildGalleryWall = unstable_cache(
     // Newest films first; within a film keep TMDB's quality order.
     return items.sort((a, b) => (b.releaseDate || "9999").localeCompare(a.releaseDate || "9999"));
   },
-  ["gallery-wall-v1"],
+  ["gallery-wall-v2"],
   { revalidate: 21600 }
 );
 

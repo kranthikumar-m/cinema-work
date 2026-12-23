@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { unstable_cache } from "next/cache";
+import { cacheNonEmpty } from "@/lib/cache-non-empty";
 import {
   discoverMovies,
   findMovieByImdbId,
@@ -627,7 +627,7 @@ async function resolveAndhraBoxOfficeMovie(
 // AndhraBoxOffice-listed upcoming Telugu films, resolved to TMDB records so
 // they're real, linkable movies — covering titles TMDB discover missed. Cached
 // 24h (heavy: a search, sometimes an IMDb lookup, per title).
-const getAndhraBoxOfficeSourcedUpcoming = unstable_cache(
+const getAndhraBoxOfficeSourcedUpcoming = cacheNonEmpty(
   async (): Promise<Movie[]> => {
     const today = getIndianTodayIsoDate();
     const entries = await getAndhraBoxOfficeUpcoming().catch(
@@ -652,7 +652,7 @@ const getAndhraBoxOfficeSourcedUpcoming = unstable_cache(
     const movies = dedupeMovies(resolved.filter((m): m is Movie => m !== null));
     return withMovieAssetList(movies);
   },
-  ["abo-sourced-upcoming-v1"],
+  ["abo-sourced-upcoming-v2"],
   { revalidate: 86400, tags: [VALIDATED_CATALOG_CACHE_TAG] }
 );
 
@@ -976,7 +976,7 @@ export async function runValidationBackfill(): Promise<ValidationBackfillResult>
  * the multi-year burst that previously rate-limited (429) the APIs. Cached 6h;
  * the current year is part of the cache key.
  */
-const getCachedValidatedTeluguCatalog = unstable_cache(
+const getCachedValidatedTeluguCatalog = cacheNonEmpty(
   async (currentYear: number): Promise<Movie[]> => {
     const releases: Movie[] = [];
 

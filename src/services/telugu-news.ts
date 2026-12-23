@@ -1,5 +1,5 @@
 import "server-only";
-import { unstable_cache } from "next/cache";
+import { cacheNonEmpty } from "@/lib/cache-non-empty";
 
 /**
  * Aggregates real Telugu movie news/reviews/interviews from public sources
@@ -132,36 +132,36 @@ function parse123Telugu(html: string, category: NewsCategory): NewsItem[] {
     .filter((item) => item.title && /^https?:\/\//.test(item.url));
 }
 
-// TeluguOne — React SPA, but page 1 is prerendered. Real cards carry a date
-// (onther-child-time); the trailing skeleton placeholders don't, so we skip them.
+// TeluguOne — page 1 of the cinema news list is prerendered as article cards.
 function parseTeluguOne(html: string, category: NewsCategory): NewsItem[] {
   const items: NewsItem[] = [];
-  const cardRe = /<li class="movie-news-card">([\s\S]*?)<\/li>/g;
+  const cardRe = /<article class="tmdb-list-card">([\s\S]*?)<\/article>/g;
   let match: RegExpExecArray | null;
 
   while ((match = cardRe.exec(html))) {
     const block = match[1];
-    if (!/onther-child-time/.test(block)) continue; // skeleton placeholder
+    const titleM = block.match(
+      /<a class="tmdb-list-card-title"[^>]*\bhref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/
+    );
+    const title = titleM ? clean(titleM[2]) : "";
+    if (!titleM || !title) continue;
 
-    const urlM = block.match(/href="(\/news\/[^"]+\.html)"/);
-    if (!urlM) continue;
-    const titleM = block.match(/<h6 class="movie-news-card-title-tl">([\s\S]*?)<\/h6>/);
-    const title = titleM ? clean(titleM[1]) : "";
-    if (!title) continue;
-
-    const imgM = block.match(/<img[^>]*\bsrc="([^"]+)"[^>]*class="movie-news-card-img"/);
-    const descM = block.match(/<p class="movie-news-card-description-tl">([\s\S]*?)<\/p>/);
-    const dateM = block.match(/<span class="onther-child-time">([^<]+)<\/span>/);
+    const url = new URL(titleM[1], "https://teluguone.com").toString();
+    const imgM = block.match(/<img class="tmdb-list-card-image"[^>]*\bsrc="([^"]+)"/);
+    const descM = block.match(/<p class="tmdb-list-card-description">([\s\S]*?)<\/p>/);
+    const dateM = block.match(/<time class="tmdb-list-card-date">([\s\S]*?)<\/time>/);
+    const date = dateM ? clean(dateM[1]).replace(/^Published on:\s*/i, "") : "";
 
     items.push({
-      id: `https://www.teluguone.com${urlM[1]}`,
-      url: `https://www.teluguone.com${urlM[1]}`,
+      id: url,
+      url,
       title,
       source: "teluguone",
       sourceLabel: "TeluguOne",
       image: imgM ? imgM[1] : null,
       excerpt: descM ? truncate(clean(descM[1]), 200) : null,
-      publishedAt: dateM ? toIso(dateM[1].replace(/(\d)(AM|PM)/i, "$1 $2")) : null,
+      // The site prints Indian time without a zone.
+      publishedAt: date ? toIso(`${date.replace(/(\d)(AM|PM)/i, "$1 $2")} GMT+0530`) : null,
       category,
     });
   }
@@ -213,7 +213,7 @@ function sortNews(items: NewsItem[]): NewsItem[] {
   return [...dated, ...undated];
 }
 
-const getCachedCategoryNews = unstable_cache(
+const getCachedCategoryNews = cacheNonEmpty(
   async (category: NewsCategory): Promise<NewsItem[]> => {
     const sources = SOURCES[category] ?? [];
     const results = await Promise.all(
@@ -224,7 +224,7 @@ const getCachedCategoryNews = unstable_cache(
     );
     return sortNews(dedupeByUrl(results.flat()));
   },
-  ["telugu-news-v1"],
+  ["telugu-news-v2"],
   { revalidate: 1800 }
 );
 

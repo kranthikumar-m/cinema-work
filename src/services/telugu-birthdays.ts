@@ -1,5 +1,5 @@
 import "server-only";
-import { unstable_cache } from "next/cache";
+import { cacheNonEmpty } from "@/lib/cache-non-empty";
 import { getPersonDetails } from "@/services/tmdb";
 import { getTeluguPeople } from "@/services/telugu-people";
 import { getIndianTodayIsoDate } from "@/lib/date";
@@ -30,7 +30,7 @@ export interface BirthdayBuckets {
   tomorrow: BirthdayPerson[];
 }
 
-const buildBirthdayRoster = unstable_cache(
+const buildBirthdayRoster = cacheNonEmpty(
   async (): Promise<BirthdayPerson[]> => {
     const roster = await getTeluguPeople();
     const picks = [
@@ -66,7 +66,7 @@ const buildBirthdayRoster = unstable_cache(
     }
     return out;
   },
-  ["telugu-birthdays-v1"],
+  ["telugu-birthdays-v2"],
   { revalidate: 86400 }
 );
 

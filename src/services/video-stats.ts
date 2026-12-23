@@ -1,5 +1,5 @@
 import "server-only";
-import { unstable_cache } from "next/cache";
+import { cacheNonEmpty } from "@/lib/cache-non-empty";
 import { env } from "@/lib/env";
 
 /**
@@ -65,9 +65,12 @@ export async function getYouTubeStats(keys: string[]): Promise<Map<string, YouTu
   const result = new Map<string, YouTubeStats>();
   for (let i = 0; i < unique.length; i += 50) {
     const chunk = unique.slice(i, i + 50);
-    const stats = await unstable_cache(() => fetchStats(chunk), ["yt-stats-v1", chunk.join(",")], {
-      revalidate: 21600,
-    })();
+    const stats = await cacheNonEmpty(
+      () => fetchStats(chunk),
+      ["yt-stats-v2", chunk.join(",")],
+      { revalidate: 21600 },
+      (found) => Object.keys(found).length === 0
+    )();
     for (const [key, value] of Object.entries(stats)) result.set(key, value);
   }
   return result;

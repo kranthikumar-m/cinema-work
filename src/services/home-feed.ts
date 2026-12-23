@@ -1,5 +1,5 @@
 import "server-only";
-import { unstable_cache } from "next/cache";
+import { cacheNonEmpty } from "@/lib/cache-non-empty";
 import { getMovieImages, getMovieVideos } from "@/services/tmdb";
 import {
   getLatestTeluguReleases,
@@ -131,7 +131,7 @@ function sortFeed(items: FeedItem[]): FeedItem[] {
   return [...dated, ...undated];
 }
 
-const buildHomeFeed = unstable_cache(
+const buildHomeFeed = cacheNonEmpty(
   async (): Promise<FeedItem[]> => {
     const [news, reviews, interviews, features, latest, upcoming] = await Promise.all([
       getTeluguNews("news", 18).catch(() => [] as NewsItem[]),
@@ -164,7 +164,7 @@ const buildHomeFeed = unstable_cache(
     for (const item of all) if (!byId.has(item.id)) byId.set(item.id, item);
     return sortFeed(Array.from(byId.values()));
   },
-  ["home-feed-v1"],
+  ["home-feed-v2"],
   { revalidate: 1200 }
 );
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { unstable_cache } from "next/cache";
+import { cacheNonEmpty } from "@/lib/cache-non-empty";
 import { getMovieCredits } from "@/services/tmdb";
 import { getValidatedTeluguCatalog } from "@/services/telugu-movies";
 import type { CastMember, CrewMember } from "@/types/tmdb";
@@ -136,7 +136,7 @@ function sortForDisplay(list: TeluguPersonSummary[]): TeluguPersonSummary[] {
   });
 }
 
-const buildTeluguPeople = unstable_cache(
+const buildTeluguPeople = cacheNonEmpty(
   async (): Promise<Record<TeluguPeopleCategory, TeluguPersonSummary[]>> => {
     const catalog = await getValidatedTeluguCatalog();
     // Scan the most recent releases so the roster reflects current cinema and the
@@ -225,8 +225,9 @@ const buildTeluguPeople = unstable_cache(
 
     return { actors, actresses, directors, music, cinematographers, editors, producers, writers };
   },
-  ["telugu-people-roster-v2"],
-  { revalidate: 86400 }
+  ["telugu-people-roster-v3"],
+  { revalidate: 86400 },
+  (roster) => Object.values(roster).every((people) => people.length === 0)
 );
 
 export async function getTeluguPeople(): Promise<
