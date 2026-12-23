@@ -273,6 +273,8 @@ export interface DatabasePollRow {
   movie_id: number | null;
   movie_title: string | null;
   is_active: number;
+  /** ISO date after which the poll no longer makes sense, or null. */
+  closes_on: string | null;
   created_by_user_id: number | null;
   created_at: string;
 }
@@ -367,6 +369,7 @@ interface InsertPollInput {
   movieId: number | null;
   movieTitle: string | null;
   isActive: boolean;
+  closesOn: string | null;
   createdByUserId: number | null;
   createdAt: string;
 }
@@ -546,7 +549,8 @@ const MANUAL_MOVIE_SELECT =
 const USER_RATING_SELECT = "user_id,movie_id,rating,watch_status,updated_at";
 const USER_REVIEW_SELECT =
   "id,user_id,movie_id,movie_title,author_name,title,body,rating,status,created_at,updated_at";
-const POLL_SELECT = "id,question,options,movie_id,movie_title,is_active,created_by_user_id,created_at";
+const POLL_SELECT =
+  "id,question,options,movie_id,movie_title,is_active,closes_on,created_by_user_id,created_at";
 const POLL_VOTE_SELECT = "poll_id,voter_key,option_index,created_at";
 const QUIZ_SELECT = "id,question,options,correct_index,category,is_active,created_by_user_id,created_at";
 const QUIZ_ANSWER_SELECT = "question_id,voter_key,option_index,is_correct,created_at";
@@ -887,6 +891,7 @@ function initializeSqliteDatabase(database: BetterSqlite3Database) {
 
   ensureColumn(database, "users", "name", "ALTER TABLE users ADD COLUMN name TEXT");
   ensureColumn(database, "users", "image", "ALTER TABLE users ADD COLUMN image TEXT");
+  ensureColumn(database, "polls", "closes_on", "ALTER TABLE polls ADD COLUMN closes_on TEXT");
   ensureColumn(
     database,
     "users",
@@ -1753,8 +1758,9 @@ function createSqliteStorageProvider(databaseUrl: string): StorageProvider {
     async insertPoll(input) {
       const result = database
         .prepare(
-          `INSERT INTO polls (question, options, movie_id, movie_title, is_active, created_by_user_id, created_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?)`
+          `INSERT INTO polls
+             (question, options, movie_id, movie_title, is_active, closes_on, created_by_user_id, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
         )
         .run(
           input.question,
@@ -1762,6 +1768,7 @@ function createSqliteStorageProvider(databaseUrl: string): StorageProvider {
           input.movieId,
           input.movieTitle,
           input.isActive ? 1 : 0,
+          input.closesOn,
           input.createdByUserId,
           input.createdAt
         );
@@ -2736,6 +2743,7 @@ function createSupabaseStorageProvider(databaseUrl: string): StorageProvider {
           movie_id: input.movieId,
           movie_title: input.movieTitle,
           is_active: input.isActive ? 1 : 0,
+          closes_on: input.closesOn,
           created_by_user_id: input.createdByUserId,
           created_at: input.createdAt,
         },

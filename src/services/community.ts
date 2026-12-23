@@ -13,6 +13,7 @@ import {
   type DatabaseUserReviewRow,
   type WatchStatus,
 } from "@/lib/database";
+import { getIndianTodayIsoDate } from "@/lib/date";
 import type { AuthUser } from "@/types/auth";
 
 /**
@@ -125,6 +126,7 @@ export interface PollView {
   movieTitle: string | null;
   createdAt: string;
   isActive: boolean;
+  closesOn: string | null;
   totalVotes: number;
   options: { label: string; votes: number; percent: number }[];
   myVote: number | null;
@@ -145,7 +147,10 @@ export async function getPollViews(
 ): Promise<PollView[]> {
   if (!hasDatabaseConfiguration()) return [];
   try {
-    const polls = (await listPollRecords(activeOnly)).slice(0, limit);
+    const today = getIndianTodayIsoDate();
+    const polls = (await listPollRecords(activeOnly))
+      .filter((poll) => !activeOnly || !poll.closes_on || poll.closes_on >= today)
+      .slice(0, limit);
     return Promise.all(
       polls.map(async (poll) => {
         const votes = await listPollVoteRecords(poll.id);
@@ -160,7 +165,8 @@ export async function getPollViews(
           movieId: poll.movie_id,
           movieTitle: poll.movie_title,
           createdAt: poll.created_at,
-          isActive: poll.is_active === 1,
+          isActive: poll.is_active === 1 && (!poll.closes_on || poll.closes_on >= today),
+          closesOn: poll.closes_on,
           totalVotes: total,
           options: labels.map((label, index) => ({
             label,
@@ -194,13 +200,28 @@ export interface QuizView {
   correctIndex: number | null;
 }
 
+/** A different set each day, moving through every question before repeating. */
+function pickForToday<T extends { id: number }>(items: T[], limit: number): T[] {
+  if (items.length <= limit) return items;
+  const ordered = [...items].sort((a, b) => a.id - b.id);
+  const day = Math.floor(Date.parse(getIndianTodayIsoDate()) / 86_400_000);
+  const start = (day * limit) % ordered.length;
+  return Array.from({ length: limit }, (_, index) => ordered[(start + index) % ordered.length]);
+}
+
 export async function getQuizViews(
   voterKey: string | null,
-  { activeOnly = true, limit = 3, reveal = false }: { activeOnly?: boolean; limit?: number; reveal?: boolean } = {}
+  {
+    activeOnly = true,
+    limit = 3,
+    reveal = false,
+    rotateDaily = false,
+  }: { activeOnly?: boolean; limit?: number; reveal?: boolean; rotateDaily?: boolean } = {}
 ): Promise<QuizView[]> {
   if (!hasDatabaseConfiguration()) return [];
   try {
-    const questions = (await listQuizQuestionRecords(activeOnly)).slice(0, limit);
+    const all = await listQuizQuestionRecords(activeOnly);
+    const questions = rotateDaily ? pickForToday(all, limit) : all.slice(0, limit);
     return Promise.all(
       questions.map(async (question) => {
         const answers = await listQuizAnswerRecords(question.id);

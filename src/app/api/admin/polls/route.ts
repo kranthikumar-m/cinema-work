@@ -11,7 +11,7 @@ export async function GET() {
   return NextResponse.json({ polls }, { headers: { "Cache-Control": "no-store" } });
 }
 
-/** Creates a poll. Body: { question, options: string[], movieId?, movieTitle? }. */
+/** Creates a poll. Body: { question, options: string[], movieId?, movieTitle?, closesOn? }. */
 export async function POST(request: Request) {
   const auth = await requireAdminApiUser(["admin", "editor"]);
   if (auth.response) return auth.response;
@@ -19,7 +19,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
   }
 
-  let body: { question?: unknown; options?: unknown; movieId?: unknown; movieTitle?: unknown };
+  let body: {
+    question?: unknown;
+    options?: unknown;
+    movieId?: unknown;
+    movieTitle?: unknown;
+    closesOn?: unknown;
+  };
   try {
     body = (await request.json()) as typeof body;
   } catch {
@@ -39,12 +45,18 @@ export async function POST(request: Request) {
   const movieId = Number(body.movieId);
   const movieTitle = typeof body.movieTitle === "string" ? body.movieTitle.trim() : "";
 
+  const closesOn =
+    typeof body.closesOn === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.closesOn)
+      ? body.closesOn
+      : null;
+
   const poll = await insertPollRecord({
     question,
     options,
     movieId: Number.isInteger(movieId) && movieId > 0 ? movieId : null,
     movieTitle: movieTitle || null,
     isActive: true,
+    closesOn,
     createdByUserId: auth.user.id,
     createdAt: new Date().toISOString(),
   });

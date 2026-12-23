@@ -165,6 +165,9 @@ create table if not exists public.polls (
   created_at text not null
 );
 
+-- After this date the poll no longer makes sense and stops showing.
+alter table public.polls add column if not exists closes_on text;
+
 create table if not exists public.poll_votes (
   poll_id bigint not null references public.polls(id) on delete cascade,
   voter_key text not null,

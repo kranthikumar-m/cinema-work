@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { consumeRateLimit, getRequestClientId } from "@/lib/auth-rate-limit";
 import { getPollRecord, hasDatabaseConfiguration, upsertPollVoteRecord } from "@/lib/database";
+import { getIndianTodayIsoDate } from "@/lib/date";
 import { resolveVoterIdentity, VOTER_COOKIE, voterCookieOptions } from "@/lib/voter-key";
 import { getPollViews } from "@/services/community";
 
@@ -38,7 +39,8 @@ export async function POST(request: Request, { params }: RouteContext) {
   }
 
   const poll = await getPollRecord(pollId);
-  if (!poll || poll.is_active !== 1) {
+  const isOver = poll?.closes_on != null && poll.closes_on < getIndianTodayIsoDate();
+  if (!poll || poll.is_active !== 1 || isOver) {
     return NextResponse.json({ error: "This poll is closed." }, { status: 404 });
   }
   let optionCount = 0;

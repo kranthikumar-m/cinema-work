@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { BarChart3, BrainCircuit, Eye, EyeOff, Loader2, MessageSquareText, Plus, Trash2 } from "lucide-react";
+import { AdminQuestionSuggestions } from "@/components/admin/AdminQuestionSuggestions";
 import { Button } from "@/components/ui/button";
 import { cn, formatDate } from "@/lib/utils";
 import type { PollView, QuizView, UserReviewView } from "@/services/community";
@@ -199,6 +200,8 @@ export function AdminCommunityManager() {
       {notice && <p className="mt-4 text-sm text-[var(--color-accent)]">{notice}</p>}
       {loading && <Loader2 className="mt-4 h-5 w-5 animate-spin text-[var(--color-accent)]" />}
 
+      {tab !== "reviews" && <AdminQuestionSuggestions key={tab} kind={tab} onApproved={load} />}
+
       {tab === "polls" && (
         <div className="mt-6 grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
           <form onSubmit={createPoll} className="space-y-3">
@@ -225,6 +228,7 @@ export function AdminCommunityManager() {
                       <span className={poll.isActive ? "text-emerald-400" : "text-[var(--color-muted)]"}>
                         {poll.isActive ? "Open" : "Closed"}
                       </span>
+                      {poll.closesOn ? ` · ${poll.isActive ? "closes" : "closed"} ${formatDate(poll.closesOn)}` : ""}
                     </p>
                     <p className="mt-1 text-xs text-[var(--color-muted-strong)]">
                       {poll.options.map((option) => `${option.label} ${option.percent}%`).join(" · ")}

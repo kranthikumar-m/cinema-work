@@ -448,7 +448,7 @@ async function getData(): Promise<HomeData> {
         getBirthdayBuckets(todayIso).catch(() => EMPTY_BIRTHDAYS),
         getTeluguOttCalendar().catch(() => [] as OttCalendarEntry[]),
         getPollViews(voterKey, { activeOnly: true, limit: 5 }),
-        getQuizViews(voterKey, { activeOnly: true, limit: 5 }),
+        getQuizViews(voterKey, { activeOnly: true, limit: 5, rotateDaily: true }),
         getBoxOfficeTables()
           .then((tables) => tables[0] ?? null)
           .catch(() => null),
