@@ -121,7 +121,7 @@ export default async function BoxOfficePage({ searchParams }: BoxOfficePageProps
           <SourceLink href="https://en.wikipedia.org/wiki/List_of_highest-grossing_Telugu_films">
             Wikipedia
           </SourceLink>{" "}
-          (CC BY-SA). Share is what distributors keep after theatre costs and taxes;
+          (CC BY-SA) and <SourceLink href="https://sacnic.com/">Sacnic</SourceLink>. Share is what distributors keep after theatre costs and taxes;
           break-even is how much of their target they earned back. A range means reports differ. 1 Cr (crore) is 10 million rupees.
         </p>
         <p className="mt-1 text-xs leading-6 text-[var(--color-muted)]">

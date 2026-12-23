@@ -60,7 +60,7 @@ export function RunningFilms({ films }: { films: RunningFilm[] }) {
                   </p>
                 ) : null}
                 {report.dailyGross.length >= 3 ? (
-                  <DailyBars dailyGross={report.dailyGross} className="mt-auto h-6 pt-1" />
+                  <DailyBars values={report.dailyGross} className="mt-auto h-6 pt-1" />
                 ) : null}
               </div>
             </Link>

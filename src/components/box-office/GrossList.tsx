@@ -25,6 +25,7 @@ function withRanks(entries: BoxOfficeEntry[]): RankedEntry[] {
 
 function sourceName(entry: BoxOfficeEntry): string {
   if (entry.source === "t2blive") return "T2BLive";
+  if (entry.source === "sacnic") return "Sacnic";
   if (entry.source === "editor") return entry.editorNote || "Our editors";
   return "Wikipedia";
 }

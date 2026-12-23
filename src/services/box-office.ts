@@ -1,11 +1,18 @@
 import "server-only";
 import { cache } from "react";
 import snapshot from "@/data/box-office-snapshot.json";
+import sacnicSnapshot from "@/data/sacnic-snapshot.json";
 import t2bSnapshot from "@/data/t2blive-snapshot.json";
 import { cacheNonEmpty } from "@/lib/cache-non-empty";
 import { getIndianCurrentYear, getIndianTodayIsoDate } from "@/lib/date";
 import { getTeluguTitleSimilarityScore } from "@/lib/title-matching";
 import { getBoxOfficeViews, type BoxOfficeView } from "@/services/community";
+import {
+  getSacnicDetails,
+  getSacnicFilms,
+  type SacnicDetails,
+  type SacnicFilm,
+} from "@/services/sacnic";
 import { getT2bReports, type T2bReport } from "@/services/t2blive";
 import { getValidatedTeluguCatalog } from "@/services/telugu-movies";
 import { searchMovies } from "@/services/tmdb";
@@ -14,13 +21,13 @@ import type { Movie } from "@/types/tmdb";
 
 /**
  * Box office tables. In order of trust: editor entries, T2BLive's reports, then
- * Wikipedia's sourced lists, which also cover older films. TMDB's revenue field
- * isn't used: it covers few Telugu films and some values are far off. Dated
- * copies of both sources ship with the app, so the pages still work when a
+ * Wikipedia's sourced lists, which also cover older films, then Sacnic, which
+ * adds small films. TMDB's revenue field isn't used: it covers few Telugu films
+ * and some values are far off. Dated copies of the sources ship with the app, so the pages still work when a
  * source can't be reached.
  */
 
-export type BoxOfficeSource = "editor" | "t2blive" | "wikipedia";
+export type BoxOfficeSource = "editor" | "t2blive" | "wikipedia" | "sacnic";
 
 export interface BoxOfficeEntry {
   title: string;
@@ -268,7 +275,9 @@ export interface FilmReport extends T2bReport {
 
 const SAVED_REPORTS = t2bSnapshot as unknown as { savedOn: string; reports: FilmReport[] };
 
+/** Amounts in crore; very small ones read better in lakh (a hundredth). */
 export function formatCrore(amount: number): string {
+  if (amount > 0 && amount < 0.1) return `₹${Math.max(1, Math.round(amount * 100))} L`;
   return formatGross(`₹${amount} crore`);
 }
 
@@ -312,6 +321,71 @@ const getFilmReports = cache(async (): Promise<Map<number, FilmReport>> => {
   }
   return reports;
 });
+
+// --- Sacnic figures ---------------------------------------------------------
+
+/** A Sacnic film matched to its TMDB entry. */
+export interface MatchedSacnicFilm extends SacnicFilm {
+  movieId: number;
+  posterPath: string | null;
+}
+
+const SAVED_SACNIC = sacnicSnapshot as unknown as MatchedSacnicFilm[];
+const SACNIC_DATE_TOLERANCE_DAYS = 10;
+
+function matchSacnicFilms(films: SacnicFilm[], catalog: Movie[]): MatchedSacnicFilm[] {
+  const matched: MatchedSacnicFilm[] = [];
+  for (const film of films) {
+    const best = catalog
+      .filter((movie) => {
+        const days = (Date.parse(movie.release_date) - Date.parse(film.releaseDate)) / 86_400_000;
+        return Math.abs(days) <= SACNIC_DATE_TOLERANCE_DAYS;
+      })
+      .map((movie) => ({ movie, score: getTeluguTitleSimilarityScore(film.title, movie.title) }))
+      .sort((a, b) => b.score - a.score)[0];
+    if (best && best.score >= TITLE_MIN_SCORE) {
+      matched.push({ ...film, movieId: best.movie.id, posterPath: best.movie.poster_path });
+    }
+  }
+  return matched;
+}
+
+/** This year's Sacnic films, by movie id. */
+const getMatchedSacnicFilms = cache(async (): Promise<Map<number, MatchedSacnicFilm>> => {
+  const [films, catalog] = await Promise.all([
+    getSacnicFilms(getIndianCurrentYear()).catch(() => [] as SacnicFilm[]),
+    getValidatedTeluguCatalog().catch(() => [] as Movie[]),
+  ]);
+  const byMovie = new Map(SAVED_SACNIC.map((film) => [film.movieId, film]));
+  for (const film of matchSacnicFilms(films, catalog)) byMovie.set(film.movieId, film);
+  return byMovie;
+});
+
+/** Adds films that no other source lists. */
+function addSacnicFilms(
+  entries: BoxOfficeEntry[],
+  films: MatchedSacnicFilm[],
+  limit: number
+): BoxOfficeEntry[] {
+  const listed = new Set(entries.map((entry) => entry.movieId));
+  const added = films.flatMap((film): BoxOfficeEntry[] =>
+    film.worldwideGross && !listed.has(film.movieId)
+      ? [
+          {
+            title: film.title,
+            gross: formatCrore(film.worldwideGross),
+            amount: film.worldwideGross,
+            year: Number(film.releaseDate.slice(0, 4)),
+            movieId: film.movieId,
+            posterPath: film.posterPath,
+            releaseDate: film.releaseDate,
+            source: "sacnic",
+          },
+        ]
+      : []
+  );
+  return [...entries, ...added].sort((a, b) => b.amount - a.amount).slice(0, limit);
+}
 
 function toReportEntry(
   report: FilmReport,
@@ -479,9 +553,10 @@ const YEAR_LIST_LIMIT = 25;
 /** Every table that has figures, this year first. */
 export async function getBoxOfficeTables(): Promise<BoxOfficeTable[]> {
   const currentYear = getIndianCurrentYear();
-  const [data, reportsByFilm, editorViews] = await Promise.all([
+  const [data, reportsByFilm, sacnicFilms, editorViews] = await Promise.all([
     getBoxOfficeData(),
     getFilmReports(),
+    getMatchedSacnicFilms(),
     getBoxOfficeViews(500),
   ]);
   const reports = Array.from(reportsByFilm.values());
@@ -499,10 +574,16 @@ export async function getBoxOfficeTables(): Promise<BoxOfficeTable[]> {
       unit: "Gross",
       asOf: latestReport ?? data.years[year]?.asOf ?? today,
       entries: mergeEditorEntries(
-        mergeReports(
-          data.years[year]?.entries ?? [],
-          yearReports,
-          (report) => report.worldwideGross,
+        addSacnicFilms(
+          mergeReports(
+            data.years[year]?.entries ?? [],
+            yearReports,
+            (report) => report.worldwideGross,
+            YEAR_LIST_LIMIT
+          ),
+          Array.from(sacnicFilms.values()).filter((film) =>
+            film.releaseDate.startsWith(String(year))
+          ),
           YEAR_LIST_LIMIT
         ),
         editorEntries,
@@ -547,9 +628,37 @@ export async function getBoxOfficeTables(): Promise<BoxOfficeTable[]> {
   return [...years, buildHitsAndFlops(reports, today), ...regions].filter((table) => table.entries.length > 0);
 }
 
+export interface TheatreFigures {
+  film: MatchedSacnicFilm;
+  details: SacnicDetails | null;
+  /** Whether the last day counted is recent, so "latest" figures mean something. */
+  isRunning: boolean;
+}
+
+const RUNNING_GAP_DAYS = 4;
+const RUNNING_MIN_SHOWS = 50;
+
+async function getTheatreFigures(movieId: number): Promise<TheatreFigures | null> {
+  const film = (await getMatchedSacnicFilms()).get(movieId);
+  if (!film?.indiaNet) return null;
+  const today = getIndianTodayIsoDate();
+  const details = await getSacnicDetails(film, today);
+  const age = (Date.parse(today) - Date.parse(film.releaseDate)) / 86_400_000;
+  return {
+    film,
+    details,
+    isRunning:
+      details !== null &&
+      age - details.lastDay <= RUNNING_GAP_DAYS &&
+      (details.latest?.shows ?? 0) >= RUNNING_MIN_SHOWS,
+  };
+}
+
 export interface MovieBoxOffice {
   /** T2BLive's report, when there is one. */
   report: FilmReport | null;
+  /** Sacnic's India net, with daily occupancy when it could be read. */
+  theatres: TheatreFigures | null;
   /** The best worldwide gross to display, with where it came from. */
   worldwide: { gross: string; asOf: string; source: BoxOfficeSource } | null;
   /**
@@ -563,11 +672,16 @@ export async function getMovieBoxOffice(
   movieId: number,
   tmdbRevenueUsd: number
 ): Promise<MovieBoxOffice> {
-  const [data, reports] = await Promise.all([getBoxOfficeData(), getFilmReports()]);
+  const [data, reports, theatres] = await Promise.all([
+    getBoxOfficeData(),
+    getFilmReports(),
+    getTheatreFigures(movieId).catch(() => null),
+  ]);
   const report = reports.get(movieId) ?? null;
   if (report) {
     return {
       report,
+      theatres,
       worldwide: {
         gross: formatCrore(report.worldwideGross),
         asOf: report.reportedOn,
@@ -586,16 +700,31 @@ export async function getMovieBoxOffice(
     if (entry) {
       return {
         report: null,
+        theatres,
         worldwide: { gross: entry.gross, asOf: list.asOf, source: "wikipedia" },
         isTmdbRevenueCredible: false,
       };
     }
   }
 
+  if (theatres?.film.worldwideGross) {
+    return {
+      report: null,
+      theatres,
+      worldwide: {
+        gross: formatCrore(theatres.film.worldwideGross),
+        asOf: getIndianTodayIsoDate(),
+        source: "sacnic",
+      },
+      isTmdbRevenueCredible: false,
+    };
+  }
+
   const lowestAllTimeCrore = data.regions.allTime?.entries.at(-1)?.amount ?? Infinity;
   const revenueCrore = (tmdbRevenueUsd / 1_000_000) * APPROX_CRORE_PER_MILLION_USD;
   return {
     report: null,
+    theatres,
     worldwide: null,
     isTmdbRevenueCredible: revenueCrore <= lowestAllTimeCrore,
   };

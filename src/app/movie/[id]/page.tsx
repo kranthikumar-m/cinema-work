@@ -418,7 +418,7 @@ export default async function MovieDetailPage({ params }: Props) {
   }
   if (!boxOffice && earnings?.worldwide) {
     const { gross, asOf, source } = earnings.worldwide;
-    const credit = source === "t2blive" ? "T2BLive" : "Wikipedia";
+    const credit = { t2blive: "T2BLive", sacnic: "Sacnic", wikipedia: "Wikipedia", editor: "Our editors" }[source];
     detailFacts = [
       ...detailFacts.filter((row) => row.label !== "Worldwide Gross" && row.label !== "Revenue"),
       { label: "Worldwide Gross", values: [`${gross} (${credit}, ${formatDate(asOf)})`] },
@@ -808,7 +808,9 @@ export default async function MovieDetailPage({ params }: Props) {
 
         <WhereToWatch regions={watchRegions} todayIso={todayIso} />
 
-        {earnings?.report ? <BoxOfficePanel report={earnings.report} /> : null}
+        {earnings?.report || earnings?.theatres ? (
+          <BoxOfficePanel report={earnings.report} theatres={earnings.theatres} />
+        ) : null}
 
         {/* Reviews */}
         <section id="reviews" className="mt-12 scroll-mt-[112px] lg:scroll-mt-6">
