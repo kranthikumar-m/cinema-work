@@ -304,6 +304,25 @@ export interface DatabaseQuizAnswerRow {
   created_at: string;
 }
 
+/** The last known figures for a film from one tracker; kept for good. */
+export interface BoxOfficeArchiveRow {
+  movie_id: number;
+  source: string;
+  /** Days covered, or null when the source gave a final total. */
+  days: number | null;
+  worldwide_gross: number | null;
+  /** ISO date of the source's report. */
+  reported_on: string | null;
+  /** The figures as JSON. */
+  payload: string;
+  updated_at: string;
+}
+
+export interface BoxOfficeSyncRow {
+  started_at: string | null;
+  finished_at: string | null;
+}
+
 export interface DatabaseBoxOfficeRow {
   movie_id: number;
   movie_title: string;
@@ -475,6 +494,10 @@ interface StorageProvider {
   getBoxOffice(movieId: number): Promise<DatabaseBoxOfficeRow | null>;
   upsertBoxOffice(input: UpsertBoxOfficeInput): Promise<void>;
   deleteBoxOffice(movieId: number): Promise<void>;
+  listBoxOfficeArchive(): Promise<BoxOfficeArchiveRow[]>;
+  upsertBoxOfficeArchive(rows: BoxOfficeArchiveRow[]): Promise<void>;
+  getBoxOfficeSync(): Promise<BoxOfficeSyncRow | null>;
+  setBoxOfficeSync(sync: BoxOfficeSyncRow): Promise<void>;
   clearValidatedYearFreeze(year: number): Promise<void>;
 }
 
@@ -520,6 +543,9 @@ const POLL_SELECT = "id,question,options,movie_id,movie_title,is_active,created_
 const POLL_VOTE_SELECT = "poll_id,voter_key,option_index,created_at";
 const QUIZ_SELECT = "id,question,options,correct_index,category,is_active,created_by_user_id,created_at";
 const QUIZ_ANSWER_SELECT = "question_id,voter_key,option_index,is_correct,created_at";
+const BOX_OFFICE_ARCHIVE_SELECT =
+  "movie_id, source, days, worldwide_gross, reported_on, payload, updated_at";
+const SUPABASE_PAGE_SIZE = 1000;
 const BOX_OFFICE_SELECT =
   "movie_id,movie_title,poster_path,release_date,worldwide_gross,note,as_of,added_by_user_id,updated_at";
 const MOVIE_VIDEO_SELECT =
@@ -822,6 +848,23 @@ function initializeSqliteDatabase(database: BetterSqlite3Database) {
       added_by_user_id INTEGER,
       updated_at TEXT NOT NULL,
       FOREIGN KEY (added_by_user_id) REFERENCES users(id) ON DELETE SET NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS box_office_archive (
+      movie_id INTEGER NOT NULL,
+      source TEXT NOT NULL,
+      days INTEGER,
+      worldwide_gross REAL,
+      reported_on TEXT,
+      payload TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      PRIMARY KEY (movie_id, source)
+    );
+
+    CREATE TABLE IF NOT EXISTS box_office_sync (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      started_at TEXT,
+      finished_at TEXT
     );
   `);
 
@@ -1831,6 +1874,51 @@ function createSqliteStorageProvider(databaseUrl: string): StorageProvider {
     async deleteBoxOffice(movieId) {
       database.prepare("DELETE FROM movie_box_office WHERE movie_id = ?").run(movieId);
     },
+    async listBoxOfficeArchive() {
+      return database
+        .prepare(`SELECT ${BOX_OFFICE_ARCHIVE_SELECT} FROM box_office_archive`)
+        .all<BoxOfficeArchiveRow>();
+    },
+    async upsertBoxOfficeArchive(rows) {
+      const statement = database.prepare(
+        `INSERT INTO box_office_archive (${BOX_OFFICE_ARCHIVE_SELECT})
+         VALUES (?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(movie_id, source) DO UPDATE SET
+           days = excluded.days,
+           worldwide_gross = excluded.worldwide_gross,
+           reported_on = excluded.reported_on,
+           payload = excluded.payload,
+           updated_at = excluded.updated_at`
+      );
+      for (const row of rows) {
+        statement.run(
+          row.movie_id,
+          row.source,
+          row.days,
+          row.worldwide_gross,
+          row.reported_on,
+          row.payload,
+          row.updated_at
+        );
+      }
+    },
+    async getBoxOfficeSync() {
+      return (
+        database
+          .prepare("SELECT started_at, finished_at FROM box_office_sync WHERE id = 1")
+          .get<BoxOfficeSyncRow>() ?? null
+      );
+    },
+    async setBoxOfficeSync(sync) {
+      database
+        .prepare(
+          `INSERT INTO box_office_sync (id, started_at, finished_at) VALUES (1, ?, ?)
+           ON CONFLICT(id) DO UPDATE SET
+             started_at = excluded.started_at,
+             finished_at = excluded.finished_at`
+        )
+        .run(sync.started_at, sync.finished_at);
+    },
   };
 }
 
@@ -2741,6 +2829,43 @@ function createSupabaseStorageProvider(databaseUrl: string): StorageProvider {
     async deleteBoxOffice(movieId) {
       await request("movie_box_office", { method: "DELETE", query: { movie_id: `eq.${movieId}` } });
     },
+    async listBoxOfficeArchive() {
+      const rows: BoxOfficeArchiveRow[] = [];
+      // Supabase returns at most 1,000 rows per request.
+      for (let offset = 0; ; offset += SUPABASE_PAGE_SIZE) {
+        const page = await selectRows<BoxOfficeArchiveRow>("box_office_archive", {
+          select: BOX_OFFICE_ARCHIVE_SELECT,
+          order: "movie_id.asc,source.asc",
+          limit: SUPABASE_PAGE_SIZE,
+          offset,
+        });
+        rows.push(...page);
+        if (page.length < SUPABASE_PAGE_SIZE) return rows;
+      }
+    },
+    async upsertBoxOfficeArchive(rows) {
+      if (!rows.length) return;
+      await request("box_office_archive", {
+        method: "POST",
+        query: { on_conflict: "movie_id,source" },
+        body: rows,
+        prefer: ["resolution=merge-duplicates"],
+      });
+    },
+    async getBoxOfficeSync() {
+      return selectSingleRow<BoxOfficeSyncRow>("box_office_sync", {
+        select: "started_at,finished_at",
+        id: "eq.1",
+      });
+    },
+    async setBoxOfficeSync(sync) {
+      await request("box_office_sync", {
+        method: "POST",
+        query: { on_conflict: "id" },
+        body: { id: 1, ...sync },
+        prefer: ["resolution=merge-duplicates"],
+      });
+    },
   };
 }
 
@@ -3205,4 +3330,20 @@ export async function upsertBoxOfficeRecord(input: UpsertBoxOfficeInput) {
 
 export async function deleteBoxOfficeRecord(movieId: number) {
   return requireStorageProvider().deleteBoxOffice(movieId);
+}
+
+export async function listBoxOfficeArchiveRows() {
+  return requireStorageProvider().listBoxOfficeArchive();
+}
+
+export async function upsertBoxOfficeArchiveRows(rows: BoxOfficeArchiveRow[]) {
+  return requireStorageProvider().upsertBoxOfficeArchive(rows);
+}
+
+export async function getBoxOfficeSyncRecord() {
+  return requireStorageProvider().getBoxOfficeSync();
+}
+
+export async function setBoxOfficeSyncRecord(sync: BoxOfficeSyncRow) {
+  return requireStorageProvider().setBoxOfficeSync(sync);
 }

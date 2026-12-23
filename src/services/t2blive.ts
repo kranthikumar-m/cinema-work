@@ -23,7 +23,6 @@ const FINAL_REPORTS_CATEGORY = 17;
 const LIST_PAGE_SIZE = 100;
 const CONTENT_BATCH_SIZE = 20;
 const REQUEST_PAUSE_MS = 500;
-const RECENT_DAYS = 45;
 const REVIEW_POSTS = 20;
 // Final reports follow within about five months of release.
 const MAX_DAYS_AFTER_RELEASE = 170;
@@ -503,8 +502,7 @@ export function combineReports<T extends T2bReport>(reports: T[]): T {
 
 async function collectTeluguReports(
   films: FilmRef[],
-  after: string,
-  before: string | null
+  after: string
 ): Promise<T2bReport[]> {
   const reports: T2bReport[] = [];
   for (let page = 1; ; page += 1) {
@@ -512,7 +510,6 @@ async function collectTeluguReports(
       search: "Collections Report",
       categories: TELUGU_REPORTS_CATEGORY,
       after: `${after}T00:00:00`,
-      ...(before ? { before: `${before}T00:00:00` } : {}),
       per_page: String(LIST_PAGE_SIZE),
       page: String(page),
       _fields: "id,date,link,title,content,categories",
@@ -530,8 +527,7 @@ async function collectTeluguReports(
 
 async function collectEnglishReports(
   films: FilmRef[],
-  after: string,
-  before: string | null
+  after: string
 ): Promise<T2bReport[]> {
   // Titles first, so full articles are only fetched for the reports we keep.
   const latest = new Map<number, WordPressPost[]>();
@@ -540,7 +536,6 @@ async function collectEnglishReports(
       search: "Total WW Collections",
       categories: REPORTS_CATEGORY,
       after: `${after}T00:00:00`,
-      ...(before ? { before: `${before}T00:00:00` } : {}),
       per_page: String(LIST_PAGE_SIZE),
       page: String(page),
       _fields: "id,date,link,title",
@@ -584,15 +579,11 @@ async function collectEnglishReports(
   return reports;
 }
 
-export async function collectReports(
-  films: FilmRef[],
-  after: string,
-  before: string | null = null
-): Promise<T2bReport[]> {
+async function collectReports(films: FilmRef[], after: string): Promise<T2bReport[]> {
   // One after the other, to go easy on the site.
-  const english = await collectEnglishReports(films, after, before);
+  const english = await collectEnglishReports(films, after);
   await pause();
-  const telugu = await collectTeluguReports(films, after, before);
+  const telugu = await collectTeluguReports(films, after);
 
   const byFilm = new Map<number, T2bReport[]>();
   for (const report of [...english, ...telugu]) {
@@ -614,43 +605,9 @@ function filmsInPlay(films: FilmRef[], since: string, until: string): FilmRef[] 
     .sort((a, b) => a.id - b.id);
 }
 
-// Reports for films still running change daily; older ones are settled.
-const getRecentReports = cacheNonEmpty(
-  (films: FilmRef[], today: string) => collectReports(films, daysBefore(today, RECENT_DAYS)),
-  ["t2b-recent-v4"],
-  { revalidate: 3 * 3600 }
-);
-
-const getSettledReports = cacheNonEmpty(
-  async (films: FilmRef[], since: string, until: string) => ({
-    loaded: true,
-    reports: await collectReports(films, since, until),
-  }),
-  ["t2b-settled-v4"],
-  { revalidate: 7 * 86400 },
-  (result) => !result.loaded
-);
-
-/**
- * The latest report per film since `savedOn`, the date of the copy that ships
- * with the app. Returns what could be read; failures leave the saved figures.
- */
-export async function getT2bReports(films: FilmRef[], savedOn: string): Promise<T2bReport[]> {
-  const today = getIndianTodayIsoDate();
-  const since = daysBefore(savedOn, 7);
-  const recentStart = daysBefore(today, RECENT_DAYS);
-  // Week-aligned, so the settled list isn't rebuilt every day.
-  const settledEnd = daysBefore(recentStart, new Date(`${recentStart}T00:00:00Z`).getUTCDay());
-
-  const [settled, recent] = await Promise.all([
-    since < settledEnd
-      ? getSettledReports(filmsInPlay(films, since, settledEnd), since, settledEnd)
-          .then((result) => result.reports)
-          .catch(() => [] as T2bReport[])
-      : Promise.resolve([] as T2bReport[]),
-    getRecentReports(filmsInPlay(films, recentStart, today), today).catch(() => [] as T2bReport[]),
-  ]);
-  return [...settled, ...recent];
+/** The best report per film among those published since a date. */
+export function fetchT2bReports(films: FilmRef[], since: string): Promise<T2bReport[]> {
+  return collectReports(filmsInPlay(films, since, getIndianTodayIsoDate()), since);
 }
 
 // --- Review ratings ---------------------------------------------------------
@@ -690,7 +647,7 @@ const getCachedReviews = cacheNonEmpty(
     return reviews;
   },
   ["t2b-reviews-v1"],
-  { revalidate: 6 * 3600 }
+  { revalidate: 86400 }
 );
 
 /** Star ratings from T2BLive's latest reviews, for the films given. */

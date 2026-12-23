@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
-import { env } from "@/lib/env";
+import { isCronAuthorized } from "@/lib/cron-auth";
 import {
   getLatestTeluguReleases,
   getUpcomingTeluguMovies,
@@ -20,23 +20,8 @@ export const maxDuration = 300;
 const CANDIDATE_CAP = 50;
 const MENTION_WINDOW_HOURS = 48;
 
-function isAuthorized(request: Request): boolean {
-  const secret = env.CRON_SECRET;
-  // No secret configured (e.g. local dev) — allow.
-  if (!secret) return true;
-
-  const url = new URL(request.url);
-  const fromQuery = url.searchParams.get("secret");
-  const authHeader = request.headers.get("authorization");
-  const fromHeader = authHeader?.startsWith("Bearer ")
-    ? authHeader.slice("Bearer ".length)
-    : null;
-
-  return fromQuery === secret || fromHeader === secret;
-}
-
 export async function GET(request: Request) {
-  if (!isAuthorized(request)) {
+  if (!isCronAuthorized(request)) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
 

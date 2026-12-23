@@ -1,21 +1,24 @@
 import "server-only";
 import { cache } from "react";
 import snapshot from "@/data/box-office-snapshot.json";
-import sacnicSnapshot from "@/data/sacnic-snapshot.json";
-import t2bSnapshot from "@/data/t2blive-snapshot.json";
 import { cacheNonEmpty } from "@/lib/cache-non-empty";
+import { hasDatabaseConfiguration } from "@/lib/database";
 import { getIndianCurrentYear, getIndianTodayIsoDate } from "@/lib/date";
 import { getTeluguTitleSimilarityScore } from "@/lib/title-matching";
+import {
+  getBoxOfficeArchive,
+  saveToArchive,
+  type FilmReport,
+  type MatchedSacnicFilm,
+} from "@/services/box-office-archive";
 import { getBoxOfficeViews, type BoxOfficeView } from "@/services/community";
 import {
-  getSacnicDetails,
-  getSacnicFilms,
+  getFinishedSacnicDetails,
+  sacnicFilmUrl,
   type SacnicDetails,
   type SacnicFilm,
-  sacnicFilmUrl,
 } from "@/services/sacnic";
-import { getTollyboData, isFilmTag, tollyboPostUrl } from "@/services/tollybo";
-import { combineReports, getT2bReports, type T2bReport } from "@/services/t2blive";
+import { isFilmTag, SAVED as SAVED_TOLLYBO, tollyboPostUrl } from "@/services/tollybo";
 import { getValidatedTeluguCatalog } from "@/services/telugu-movies";
 import { searchMovies } from "@/services/tmdb";
 import { fetchWikipediaPageHtml } from "@/services/wikipedia";
@@ -29,6 +32,7 @@ import type { Movie } from "@/types/tmdb";
  * source can't be reached.
  */
 
+export type { FilmReport } from "@/services/box-office-archive";
 export type BoxOfficeSource = "editor" | "t2blive" | "wikipedia" | "sacnic";
 
 export interface BoxOfficeEntry {
@@ -268,15 +272,6 @@ const getBoxOfficeData = cache(async (): Promise<BoxOfficeData> => {
 
 // --- T2BLive figures --------------------------------------------------------
 
-/** A report with what's needed to list the film. */
-export interface FilmReport extends T2bReport {
-  title: string;
-  posterPath: string | null;
-  releaseDate: string;
-}
-
-const SAVED_REPORTS = t2bSnapshot as unknown as { savedOn: string; reports: FilmReport[] };
-
 /** Amounts in crore; very small ones read better in lakh (a hundredth). */
 export function formatCrore(amount: number): string {
   if (amount > 0 && amount < 0.1) return `₹${Math.max(1, Math.round(amount * 100))} L`;
@@ -288,8 +283,10 @@ export function formatCroreExact(amount: number): string {
   return `₹${amount.toLocaleString("en-IN", { maximumFractionDigits: 2 })} Cr`;
 }
 
-/** The newest report for each film, by movie id. */
-const getFilmReports = cache(async (): Promise<Map<number, FilmReport>> => {
+/** Every film the trackers may report on: the Telugu catalog and the yearly tables. */
+export async function getBoxOfficeFilms(): Promise<
+  { id: number; title: string; release_date: string; poster_path: string | null }[]
+> {
   const [catalog, data] = await Promise.all([
     getValidatedTeluguCatalog().catch(() => [] as Movie[]),
     getBoxOfficeData(),
@@ -306,22 +303,16 @@ const getFilmReports = cache(async (): Promise<Map<number, FilmReport>> => {
       });
     }
   }
-  for (const movie of catalog) if (movie.release_date) films.set(movie.id, movie);
-
-  const live = await getT2bReports(Array.from(films.values()), SAVED_REPORTS.savedOn);
-  const reports = new Map(SAVED_REPORTS.reports.map((report) => [report.movieId, report]));
-  for (const report of live) {
-    const film = films.get(report.movieId);
-    const known = reports.get(report.movieId);
-    if (!film) continue;
-    const current: FilmReport = {
-      ...report,
-      title: film.title,
-      posterPath: film.poster_path,
-      releaseDate: film.release_date,
-    };
-    reports.set(report.movieId, known ? combineReports([known, current]) : current);
+  for (const { id, title, release_date, poster_path } of catalog) {
+    if (release_date) films.set(id, { id, title, release_date, poster_path });
   }
+  return Array.from(films.values());
+}
+
+/** T2BLive's latest report for each film, by movie id. */
+const getFilmReports = cache(async (): Promise<Map<number, FilmReport>> => {
+  const [archive, data] = await Promise.all([getBoxOfficeArchive(), getBoxOfficeData()]);
+  const reports = new Map(archive.t2blive);
   // One spelling everywhere: the lists' titles over TMDB's.
   for (const entry of Object.values(data.years).flatMap((list) => list.entries)) {
     const report = entry.movieId ? reports.get(entry.movieId) : undefined;
@@ -332,16 +323,12 @@ const getFilmReports = cache(async (): Promise<Map<number, FilmReport>> => {
 
 // --- Sacnic figures ---------------------------------------------------------
 
-/** A Sacnic film matched to its TMDB entry. */
-export interface MatchedSacnicFilm extends SacnicFilm {
-  movieId: number;
-  posterPath: string | null;
-}
-
-const SAVED_SACNIC = sacnicSnapshot as unknown as MatchedSacnicFilm[];
 const SACNIC_DATE_TOLERANCE_DAYS = 10;
 
-function matchSacnicFilms(films: SacnicFilm[], catalog: Movie[]): MatchedSacnicFilm[] {
+export function matchSacnicFilms(
+  films: SacnicFilm[],
+  catalog: { id: number; title: string; release_date: string; poster_path: string | null }[]
+): MatchedSacnicFilm[] {
   const matched: MatchedSacnicFilm[] = [];
   for (const film of films) {
     const best = catalog
@@ -357,17 +344,6 @@ function matchSacnicFilms(films: SacnicFilm[], catalog: Movie[]): MatchedSacnicF
   }
   return matched;
 }
-
-/** This year's Sacnic films, by movie id. */
-const getMatchedSacnicFilms = cache(async (): Promise<Map<number, MatchedSacnicFilm>> => {
-  const [films, catalog] = await Promise.all([
-    getSacnicFilms(getIndianCurrentYear()).catch(() => [] as SacnicFilm[]),
-    getValidatedTeluguCatalog().catch(() => [] as Movie[]),
-  ]);
-  const byMovie = new Map(SAVED_SACNIC.map((film) => [film.movieId, film]));
-  for (const film of matchSacnicFilms(films, catalog)) byMovie.set(film.movieId, film);
-  return byMovie;
-});
 
 /** Adds films that no other source lists. */
 function addSacnicFilms(
@@ -558,13 +534,25 @@ const REGION_TABLES: { key: RegionKey; view: string; label: string; title: strin
 
 const YEAR_LIST_LIMIT = 25;
 
+/**
+ * Starts the daily check in the background when it's due and nothing schedules
+ * it. Vercel stops work after a response, so there the cron job does it.
+ */
+function startDailyCheck(): void {
+  if (process.env.VERCEL || process.env.NEXT_PHASE === "phase-production-build") return;
+  import("@/services/box-office-sync")
+    .then(({ syncBoxOfficeIfDue }) => syncBoxOfficeIfDue())
+    .catch((error) => console.warn("[box-office] daily check failed.", error));
+}
+
 /** Every table that has figures, this year first. */
 export async function getBoxOfficeTables(): Promise<BoxOfficeTable[]> {
   const currentYear = getIndianCurrentYear();
-  const [data, reportsByFilm, sacnicFilms, editorViews] = await Promise.all([
+  startDailyCheck();
+  const [data, reportsByFilm, archive, editorViews] = await Promise.all([
     getBoxOfficeData(),
     getFilmReports(),
-    getMatchedSacnicFilms(),
+    getBoxOfficeArchive(),
     getBoxOfficeViews(500),
   ]);
   const reports = Array.from(reportsByFilm.values());
@@ -589,7 +577,7 @@ export async function getBoxOfficeTables(): Promise<BoxOfficeTable[]> {
             (report) => report.worldwideGross,
             YEAR_LIST_LIMIT
           ),
-          Array.from(sacnicFilms.values()).filter((film) =>
+          Array.from(archive.sacnic.values(), ({ film }) => film).filter((film) =>
             film.releaseDate.startsWith(String(year))
           ),
           YEAR_LIST_LIMIT
@@ -647,11 +635,18 @@ const RUNNING_GAP_DAYS = 4;
 const RUNNING_MIN_SHOWS = 50;
 
 async function getTheatreFigures(movieId: number): Promise<TheatreFigures | null> {
-  const film = (await getMatchedSacnicFilms()).get(movieId);
-  if (!film?.indiaNet) return null;
-  const today = getIndianTodayIsoDate();
-  const details = await getSacnicDetails(film, today);
-  const age = (Date.parse(today) - Date.parse(film.releaseDate)) / 86_400_000;
+  const record = (await getBoxOfficeArchive()).sacnic.get(movieId);
+  if (!record?.film.indiaNet) return null;
+  const { film } = record;
+  let { details } = record;
+  if (!details) {
+    // Finished before the daily check began: read it once, then keep it.
+    details = await getFinishedSacnicDetails(film.slug, film.indiaNet ?? 0);
+    if (details && hasDatabaseConfiguration()) {
+      await saveToArchive({ sacnic: new Map([[movieId, { film, details }]]) }).catch(() => 0);
+    }
+  }
+  const age = (Date.parse(getIndianTodayIsoDate()) - Date.parse(film.releaseDate)) / 86_400_000;
   return {
     film,
     details,
@@ -705,10 +700,12 @@ async function getTrackerFigures(
   const title = report?.title ?? theatres?.film.title;
   const releaseDate = report?.releaseDate ?? theatres?.film.releaseDate;
   if (title && releaseDate) {
-    const { figures } = await getTollyboData();
-    const latest = figures
-      .filter((item) => isFilmTag(item.tag, item.postedOn, { title, releaseDate }))
-      .sort((a, b) => b.days - a.days)[0];
+    const saved = (await getBoxOfficeArchive()).tollybo.get(movieId);
+    const latest =
+      saved ??
+      SAVED_TOLLYBO.figures.find((item) =>
+        isFilmTag(item.tag, item.postedOn, { title, releaseDate })
+      );
     if (latest) {
       trackers.push({
         source: "TollyBO",
@@ -756,6 +753,7 @@ export async function getMovieBoxOffice(
   movieId: number,
   tmdbRevenueUsd: number
 ): Promise<MovieBoxOffice> {
+  startDailyCheck();
   const [data, reports, theatres] = await Promise.all([
     getBoxOfficeData(),
     getFilmReports(),

@@ -205,6 +205,24 @@ create table if not exists public.movie_box_office (
   updated_at text not null
 );
 
+-- The last known figures for each film from each tracker; never deleted.
+create table if not exists public.box_office_archive (
+  movie_id bigint not null,
+  source text not null,
+  days integer,
+  worldwide_gross double precision,
+  reported_on text,
+  payload text not null,
+  updated_at text not null,
+  primary key (movie_id, source)
+);
+
+create table if not exists public.box_office_sync (
+  id integer primary key check (id = 1),
+  started_at text,
+  finished_at text
+);
+
 alter table public.movie_user_ratings enable row level security;
 alter table public.movie_user_reviews enable row level security;
 alter table public.polls enable row level security;
@@ -212,3 +230,5 @@ alter table public.poll_votes enable row level security;
 alter table public.quiz_questions enable row level security;
 alter table public.quiz_answers enable row level security;
 alter table public.movie_box_office enable row level security;
+alter table public.box_office_archive enable row level security;
+alter table public.box_office_sync enable row level security;

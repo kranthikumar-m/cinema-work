@@ -11,6 +11,7 @@ import { cacheNonEmpty } from "@/lib/cache-non-empty";
 const BASE_URL = "https://sacnic.com";
 const HEADERS = { "user-agent": "TeluguCinemaUpdatesBot/1.0", accept: "text/html" };
 const TIMEOUT_MS = 6000;
+export const REQUEST_PAUSE_MS = 1200;
 // Premieres before day 1 are in the total but not always in the table.
 const DAILY_TOTAL_TOLERANCE = 0.15;
 
@@ -132,14 +133,10 @@ export function parseFilmList(html: string, year: number): SacnicFilm[] {
   return films;
 }
 
-export const getSacnicFilms = cacheNonEmpty(
-  async (year: number): Promise<SacnicFilm[]> => {
-    const html = await fetchPage(`/movie/tollywood-box-office-${year}`);
-    return html ? parseFilmList(html, year) : [];
-  },
-  ["sacnic-films-v1"],
-  { revalidate: 3 * 3600 }
-);
+export async function fetchSacnicFilms(year: number): Promise<SacnicFilm[]> {
+  const html = await fetchPage(`/movie/tollywood-box-office-${year}`);
+  return html ? parseFilmList(html, year) : [];
+}
 
 /** "₹59.20L" → "₹59.20 L", as money is written elsewhere on the site. */
 function spaceUnit(text: string): string {
@@ -266,10 +263,15 @@ export function parseDayPage(html: string, lastDay: number, indiaNet: number): S
   };
 }
 
-async function loadDetails(slug: string, indiaNet: number): Promise<SacnicDetails | null> {
+/** Daily occupancy and India net for one film, read from its two pages. */
+export async function fetchSacnicDetails(
+  slug: string,
+  indiaNet: number
+): Promise<SacnicDetails | null> {
   const filmPage = await fetchPage(`/movie/${slug}-box-office-collection`);
   const lastDay = filmPage?.match(/Total India Net \(D\d+–D(\d+)\)/)?.[1];
   if (!lastDay) return null;
+  await new Promise((resolve) => setTimeout(resolve, REQUEST_PAUSE_MS));
   const dayPage = await fetchPage(`/day/${slug}-day-${lastDay}`);
   if (!dayPage) return null;
   const liveDay = Number(lastDay) + 1;
@@ -279,30 +281,13 @@ async function loadDetails(slug: string, indiaNet: number): Promise<SacnicDetail
   };
 }
 
-// Short, because films still running have figures for the day in progress.
-const getRunningDetails = cacheNonEmpty(
-  loadDetails,
-  ["sacnic-details-v3"],
-  { revalidate: 30 * 60 },
-  (details) => details === null
-);
-
-const getFinishedDetails = cacheNonEmpty(
-  loadDetails,
-  ["sacnic-finished-v3"],
+/**
+ * The same for a finished film nobody has opened yet. A failure isn't retried
+ * for a few minutes, so visitors don't wait on it again and again.
+ */
+export const getFinishedSacnicDetails = cacheNonEmpty(
+  (slug: string, indiaNet: number) => fetchSacnicDetails(slug, indiaNet).catch(() => null),
+  ["sacnic-finished-v4"],
   { revalidate: 30 * 86400 },
   (details) => details === null
 );
-
-const MAX_RUN_DAYS = 45;
-
-/** Daily occupancy and India net for one film, or null when unavailable. */
-export async function getSacnicDetails(
-  film: SacnicFilm,
-  todayIso: string
-): Promise<SacnicDetails | null> {
-  if (!film.indiaNet) return null;
-  const age = (Date.parse(todayIso) - Date.parse(film.releaseDate)) / 86_400_000;
-  const load = age <= MAX_RUN_DAYS ? getRunningDetails : getFinishedDetails;
-  return load(film.slug, film.indiaNet).catch(() => null);
-}

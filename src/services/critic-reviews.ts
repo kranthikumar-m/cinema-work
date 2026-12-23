@@ -1,8 +1,9 @@
 import "server-only";
 import { cacheNonEmpty } from "@/lib/cache-non-empty";
+import { getBoxOfficeArchive } from "@/services/box-office-archive";
 import { getTeluguNews, type NewsItem } from "@/services/telugu-news";
 import {
-  getTollyboData,
+  SAVED as SAVED_TOLLYBO,
   isFilmTag,
   tollyboPostUrl,
   type TollyboRating,
@@ -193,9 +194,8 @@ const buildCriticVerdicts = cacheNonEmpty(
 
 export async function getCriticVerdicts(limit = 8): Promise<CriticVerdict[]> {
   try {
-    // Read outside the cached builder: Next skips the cache for a cached call made
-    // inside another one, and every TollyBO read costs money.
-    const { ratings } = await getTollyboData();
+    const { tollyboRating } = await getBoxOfficeArchive();
+    const ratings = [...SAVED_TOLLYBO.ratings, ...Array.from(tollyboRating.values())];
     return (await buildCriticVerdicts(ratings)).slice(0, limit);
   } catch {
     return [];

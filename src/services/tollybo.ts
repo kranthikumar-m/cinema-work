@@ -15,7 +15,7 @@ import { canonicalizeTeluguRomanization } from "@/lib/title-matching";
 
 const POSTS_URL = "https://api.x.com/2/users/2032546707205140480/tweets";
 const HANDLE = "TheTollyBO";
-const LOOKBACK_DAYS = 5;
+const MAX_LOOKBACK_DAYS = 14;
 const MAX_POSTS_PER_DAY = 50;
 const MIN_PREFIX_LENGTH = 8;
 const MAX_DAYS_AFTER_RELEASE = 100;
@@ -119,7 +119,7 @@ const readDay = cacheNonEmpty(
   (result) => !result.loaded
 );
 
-const SAVED = snapshot as TollyboData;
+export const SAVED = snapshot as TollyboData;
 const RETRY_AFTER_FAILURE_MS = 30 * 60_000;
 
 // Shared by everything asking at once, so simultaneous readers pay only once.
@@ -144,12 +144,13 @@ function getDay(day: string): Promise<TollyboData> {
   return loading;
 }
 
-/** Recent posts' figures, newest last, on top of the copy shipped with the app. */
-export async function getTollyboData(): Promise<TollyboData> {
+/** Figures from the last few full days, oldest first, after the shipped copy. */
+export async function fetchTollyboData(lookbackDays: number): Promise<TollyboData> {
   if (!env.X_BEARER_TOKEN) return SAVED;
+  const count = Math.min(Math.max(lookbackDays, 1), MAX_LOOKBACK_DAYS);
   // Days are UTC and only read once over, so nothing is fetched twice.
-  const days = Array.from({ length: LOOKBACK_DAYS }, (_, index) =>
-    new Date(Date.now() - (LOOKBACK_DAYS - index) * DAY_MS).toISOString().slice(0, 10)
+  const days = Array.from({ length: count }, (_, index) =>
+    new Date(Date.now() - (count - index) * DAY_MS).toISOString().slice(0, 10)
   );
   const results = await Promise.all(days.map(getDay));
   return {
