@@ -72,7 +72,7 @@ export function CriticVerdictWidget({ verdicts }: CriticVerdictWidgetProps) {
         <WidgetEmpty>No rated reviews yet.</WidgetEmpty>
       )}
       <p className="mt-3 text-[10px] text-[var(--color-muted)]">
-        Averaged from Gulte and 123telugu reviews, out of 5.
+        Averaged from Gulte, 123telugu and T2BLive reviews, out of 5.
       </p>
     </WidgetShell>
   );

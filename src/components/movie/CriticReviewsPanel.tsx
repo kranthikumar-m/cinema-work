@@ -26,7 +26,7 @@ export function CriticReviewsPanel({ verdict, imdbRating, imdbVotes }: CriticRev
             </p>
             <p className="text-xs text-[var(--color-muted-strong)]">
               {verdict
-                ? `${verdict.count} ${verdict.count === 1 ? "critic" : "critics"} · Gulte, 123telugu`
+                ? `${verdict.count} ${verdict.count === 1 ? "critic" : "critics"} · ${verdict.reviews.map((review) => review.sourceLabel).join(", ")}`
                 : "No published critic ratings found for this title."}
             </p>
           </div>

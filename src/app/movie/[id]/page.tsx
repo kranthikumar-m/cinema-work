@@ -49,7 +49,8 @@ import { getCriticVerdictForMovie, type CriticVerdict } from "@/services/critic-
 import { classifyVideoTitle } from "@/lib/video-category";
 import { CriticReviewsPanel } from "@/components/movie/CriticReviewsPanel";
 import { MovieCommunityPanel } from "@/components/movie/MovieCommunityPanel";
-import { getMovieGross } from "@/services/box-office";
+import { getMovieBoxOffice } from "@/services/box-office";
+import { BoxOfficePanel } from "@/components/movie/BoxOfficePanel";
 import { MovieBoxOfficeEditor } from "@/components/movie/MovieBoxOfficeEditor";
 import { getMovieCommunity } from "@/services/community";
 import { getCurrentUser } from "@/lib/auth";
@@ -393,7 +394,7 @@ export default async function MovieDetailPage({ params }: Props) {
   const toOttProviders = (list: WatchProvider[]): OttProvider[] =>
     list.map((p) => ({ name: p.provider_name, logoPath: p.logo_path }));
   const currentUser = await getCurrentUser().catch(() => null);
-  const [indiaFrom123, movieNews, criticVerdict, community, boxOffice, movieGross] = await Promise.all([
+  const [indiaFrom123, movieNews, criticVerdict, community, boxOffice, earnings] = await Promise.all([
     getMovieIndiaOttProviders({
       titles: [
         movie.title,
@@ -408,18 +409,19 @@ export default async function MovieDetailPage({ params }: Props) {
     getCriticVerdictForMovie(movie.title, aliasTags).catch(() => null as CriticVerdict | null),
     getMovieCommunity(id, currentUser),
     hasDatabaseConfiguration() ? getBoxOfficeRecord(id).catch(() => null) : Promise.resolve(null),
-    getMovieGross(id, movie.revenue).catch(() => null),
+    getMovieBoxOffice(id, movie.revenue).catch(() => null),
   ]);
   const isTelugu = movie.original_language === "te";
-  if (movieGross && isTelugu && !movieGross.listed && !movieGross.isTmdbRevenueCredible) {
+  if (earnings && isTelugu && !earnings.worldwide && !earnings.isTmdbRevenueCredible) {
     // When TMDB's revenue is far off, its budget usually is too.
     detailFacts = detailFacts.filter((row) => row.label !== "Revenue" && row.label !== "Budget");
   }
-  if (!boxOffice && movieGross?.listed) {
-    const { gross, asOf } = movieGross.listed;
+  if (!boxOffice && earnings?.worldwide) {
+    const { gross, asOf, source } = earnings.worldwide;
+    const credit = source === "t2blive" ? "T2BLive" : "Wikipedia";
     detailFacts = [
       ...detailFacts.filter((row) => row.label !== "Worldwide Gross" && row.label !== "Revenue"),
-      { label: "Worldwide Gross", values: [`${gross} (as of ${formatDate(asOf)})`] },
+      { label: "Worldwide Gross", values: [`${gross} (${credit}, ${formatDate(asOf)})`] },
     ];
   }
   if (boxOffice) {
@@ -805,6 +807,8 @@ export default async function MovieDetailPage({ params }: Props) {
         )}
 
         <WhereToWatch regions={watchRegions} todayIso={todayIso} />
+
+        {earnings?.report ? <BoxOfficePanel report={earnings.report} /> : null}
 
         {/* Reviews */}
         <section id="reviews" className="mt-12 scroll-mt-[112px] lg:scroll-mt-6">

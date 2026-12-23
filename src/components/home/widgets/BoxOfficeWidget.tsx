@@ -59,7 +59,7 @@ export function BoxOfficeWidget({ table }: BoxOfficeWidgetProps) {
       ) : (
         <WidgetEmpty>No box office figures yet.</WidgetEmpty>
       )}
-      <p className="mt-3 text-[10px] text-[var(--color-muted)]">Estimates from trade reports, via Wikipedia and our editors.</p>
+      <p className="mt-3 text-[10px] text-[var(--color-muted)]">Estimates from T2BLive and Wikipedia.</p>
     </WidgetShell>
   );
 }

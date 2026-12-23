@@ -1,13 +1,15 @@
 import "server-only";
 import { cacheNonEmpty } from "@/lib/cache-non-empty";
 import { getTeluguNews, type NewsItem } from "@/services/telugu-news";
+import { getT2bReviews } from "@/services/t2blive";
+import { getValidatedTeluguCatalog } from "@/services/telugu-movies";
 import { getTitleSimilarityScore, normalizeMovieTitle } from "@/lib/title-matching";
 
 /**
  * Critic verdicts aggregated from the review pages we already scrape. Each
  * review article is fetched once (cached 6h) and its "x/5" rating extracted:
  * 123telugu prints "123telugu.com Rating: 3.25/5", Gulte embeds a JSON-LD
- * reviewRating. Reviews of the same film are averaged into one verdict.
+ * reviewRating, and T2BLive closes with a star rating. Reviews of the same film are averaged into one verdict.
  * Best-effort: reviews without a parsable rating are skipped.
  */
 
@@ -21,7 +23,7 @@ export interface CriticReview {
   normalizedTitle: string;
   /** Rating out of 5. */
   rating: number;
-  source: NewsItem["source"];
+  source: NewsItem["source"] | "t2blive";
   sourceLabel: string;
   url: string;
   publishedAt: string | null;
@@ -108,6 +110,22 @@ const buildCriticVerdicts = cacheNonEmpty(
       });
     }
 
+    const t2bReviews = await getValidatedTeluguCatalog()
+      .then(getT2bReviews)
+      .catch(() => []);
+    for (const review of t2bReviews) {
+      reviews.push({
+        movieTitle: review.movieTitle,
+        normalizedTitle: normalizeMovieTitle(review.movieTitle),
+        rating: review.rating,
+        source: "t2blive",
+        sourceLabel: "T2BLive",
+        url: review.url,
+        publishedAt: review.publishedAt,
+        image: null,
+      });
+    }
+
     const groups = new Map<string, CriticReview[]>();
     for (const review of reviews) {
       // Fold near-identical titles (spelling variants across sites) together.
@@ -141,7 +159,7 @@ const buildCriticVerdicts = cacheNonEmpty(
 
     return verdicts.sort((a, b) => (b.latestAt ?? "").localeCompare(a.latestAt ?? ""));
   },
-  ["critic-verdicts-v2"],
+  ["critic-verdicts-v3"],
   { revalidate: 21600 }
 );
 

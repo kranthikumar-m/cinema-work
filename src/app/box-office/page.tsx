@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { verdictClass } from "@/components/movie/BoxOfficePanel";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { pageMetadata } from "@/lib/seo";
 import { cn, formatDate, getImageUrl } from "@/lib/utils";
@@ -45,6 +46,19 @@ export async function generateMetadata({ searchParams }: BoxOfficePageProps) {
   });
 }
 
+function SourceLink({ href, children }: { href: string; children: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="underline underline-offset-2 hover:text-[var(--color-text)]"
+    >
+      {children}
+    </a>
+  );
+}
+
 /** Films with the same figure share a rank. */
 function withRanks(entries: BoxOfficeEntry[]) {
   let rank = 0;
@@ -80,7 +94,17 @@ function GrossRow({ entry, rank, share }: { entry: BoxOfficeEntry; rank: number;
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-3">
           <p className="line-clamp-2 text-sm font-semibold text-[var(--color-text)] transition-colors group-hover:text-[var(--color-accent)] sm:text-base">
-            {entry.title}
+            {entry.title}{" "}
+            {entry.verdict ? (
+              <span
+                className={cn(
+                  "inline-block rounded-full border px-2 py-0.5 align-middle text-[10px] font-semibold",
+                  verdictClass(entry.verdict)
+                )}
+              >
+                {entry.verdict}
+              </span>
+            ) : null}
           </p>
           <p className="shrink-0 text-right font-[family-name:var(--font-heading)] text-sm font-bold tabular-nums text-[var(--color-accent-strong)] sm:text-base">
             {entry.gross}
@@ -88,7 +112,12 @@ function GrossRow({ entry, rank, share }: { entry: BoxOfficeEntry; rank: number;
         </div>
         <p className="mt-0.5 text-xs text-[var(--color-muted-strong)]">
           {released}
-          {entry.isEditorEntry ? ` · ${entry.editorNote || "Updated by our editors"}` : ""}
+          {entry.days ? ` · ${entry.days} days` : ""}
+          {entry.share ? ` · Share ${entry.share}` : ""}
+          {entry.source === "editor" ? ` · ${entry.editorNote || "Updated by our editors"}` : ""}
+          <span className="text-[var(--color-muted)]">
+            {entry.source === "t2blive" ? " · T2BLive" : entry.source === "editor" ? "" : " · Wikipedia"}
+          </span>
         </p>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[rgba(255,255,255,0.06)]">
           <div
@@ -169,17 +198,18 @@ export default async function BoxOfficePage({ searchParams }: BoxOfficePageProps
         </ol>
 
         <p className="mt-4 text-xs leading-6 text-[var(--color-muted)]">
-          Figures are estimates from trade reports, collected by{" "}
-          <a
-            href="https://en.wikipedia.org/wiki/List_of_highest-grossing_Telugu_films"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline underline-offset-2 hover:text-[var(--color-text)]"
-          >
+          Estimates as of {formatDate(table.asOf)}, from{" "}
+          <SourceLink href="https://t2blive.com/">T2BLive</SourceLink> first, then{" "}
+          <SourceLink href="https://en.wikipedia.org/wiki/List_of_highest-grossing_Telugu_films">
             Wikipedia
-          </a>{" "}
-          (CC BY-SA) and our editors, as of {formatDate(table.asOf)}. A range means reports
-          differ. 1 Cr (crore) is 10 million rupees.
+          </SourceLink>{" "}
+          (CC BY-SA). Share is what distributors keep after theatre costs and taxes. A range
+          means reports differ. 1 Cr (crore) is 10 million rupees.
+        </p>
+        <p className="mt-1 text-xs leading-6 text-[var(--color-muted)]">
+          More trackers: <SourceLink href="https://tracktollywood.com/">Track Tollywood</SourceLink>,{" "}
+          <SourceLink href="https://www.sacnilk.com/">Sacnilk</SourceLink>,{" "}
+          <SourceLink href="https://tollybo.com/">TollyBO</SourceLink>
         </p>
       </div>
     </div>

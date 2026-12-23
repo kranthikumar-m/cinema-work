@@ -1,19 +1,26 @@
 import "server-only";
+import { cache } from "react";
 import snapshot from "@/data/box-office-snapshot.json";
+import t2bSnapshot from "@/data/t2blive-snapshot.json";
 import { cacheNonEmpty } from "@/lib/cache-non-empty";
 import { getIndianCurrentYear, getIndianTodayIsoDate } from "@/lib/date";
 import { getTeluguTitleSimilarityScore } from "@/lib/title-matching";
 import { getBoxOfficeViews, type BoxOfficeView } from "@/services/community";
+import { getT2bReports, type T2bReport } from "@/services/t2blive";
+import { getValidatedTeluguCatalog } from "@/services/telugu-movies";
 import { searchMovies } from "@/services/tmdb";
 import { fetchWikipediaPageHtml } from "@/services/wikipedia";
 import type { Movie } from "@/types/tmdb";
 
 /**
- * Box office tables. Figures come from Wikipedia's sourced lists, with editor
- * entries taking priority. TMDB's revenue field isn't used: it covers few Telugu
- * films and some values are far off. A dated copy of the lists ships with the
- * app, so the page still works when Wikipedia refuses the server.
+ * Box office tables. In order of trust: editor entries, T2BLive's reports, then
+ * Wikipedia's sourced lists, which also cover older films. TMDB's revenue field
+ * isn't used: it covers few Telugu films and some values are far off. Dated
+ * copies of both sources ship with the app, so the pages still work when a
+ * source can't be reached.
  */
+
+export type BoxOfficeSource = "editor" | "t2blive" | "wikipedia";
 
 export interface BoxOfficeEntry {
   title: string;
@@ -25,9 +32,14 @@ export interface BoxOfficeEntry {
   movieId: number | null;
   posterPath: string | null;
   releaseDate: string | null;
-  /** Set on figures entered in the admin tools. */
+  /** Wikipedia when absent. */
+  source?: BoxOfficeSource;
   editorNote?: string | null;
-  isEditorEntry?: boolean;
+  /** From T2BLive: the distributors' share, e.g. "₹95.3 Cr". */
+  share?: string;
+  verdict?: string | null;
+  /** Days covered while the film is still running. */
+  days?: number | null;
 }
 
 interface BoxOfficeList {
@@ -233,13 +245,96 @@ const getCachedBoxOfficeData = cacheNonEmpty(
 
 const SAVED = snapshot as unknown as BoxOfficeData;
 
-async function getBoxOfficeData(): Promise<BoxOfficeData> {
+const getBoxOfficeData = cache(async (): Promise<BoxOfficeData> => {
   const live = await getCachedBoxOfficeData(getIndianCurrentYear()).catch(() => null);
   return {
     complete: true,
     years: { ...SAVED.years, ...live?.years },
     regions: { ...SAVED.regions, ...live?.regions },
   };
+});
+
+// --- T2BLive figures --------------------------------------------------------
+
+/** A report with what's needed to list the film. */
+export interface FilmReport extends T2bReport {
+  title: string;
+  posterPath: string | null;
+  releaseDate: string;
+}
+
+const SAVED_REPORTS = t2bSnapshot as unknown as { savedOn: string; reports: FilmReport[] };
+
+export function formatCrore(amount: number): string {
+  return formatGross(`₹${amount} crore`);
+}
+
+/** The newest report for each film, by movie id. */
+const getFilmReports = cache(async (): Promise<Map<number, FilmReport>> => {
+  const [catalog, data] = await Promise.all([
+    getValidatedTeluguCatalog().catch(() => [] as Movie[]),
+    getBoxOfficeData(),
+  ]);
+  const films = new Map<number, { id: number; title: string; release_date: string; poster_path: string | null }>();
+  // The yearly tables add films TMDB files under another language.
+  for (const entry of Object.values(data.years).flatMap((list) => list.entries)) {
+    if (entry.movieId && entry.releaseDate) {
+      films.set(entry.movieId, {
+        id: entry.movieId,
+        title: entry.title,
+        release_date: entry.releaseDate,
+        poster_path: entry.posterPath,
+      });
+    }
+  }
+  for (const movie of catalog) if (movie.release_date) films.set(movie.id, movie);
+
+  const live = await getT2bReports(Array.from(films.values()), SAVED_REPORTS.savedOn);
+  const reports = new Map(SAVED_REPORTS.reports.map((report) => [report.movieId, report]));
+  for (const report of live) {
+    const film = films.get(report.movieId);
+    const known = reports.get(report.movieId);
+    if (!film || (known && known.reportedOn > report.reportedOn)) continue;
+    reports.set(report.movieId, {
+      ...report,
+      title: film.title,
+      posterPath: film.poster_path,
+      releaseDate: film.release_date,
+    });
+  }
+  return reports;
+});
+
+/** Puts T2BLive's figures over the listed ones and adds the films it covers. */
+function mergeReports(
+  entries: BoxOfficeEntry[],
+  reports: FilmReport[],
+  readAmount: (report: FilmReport) => number | null,
+  limit: number
+): BoxOfficeEntry[] {
+  const byMovie = new Map(entries.map((entry) => [entry.movieId, entry]));
+  const merged = [...entries];
+  for (const report of reports) {
+    const amount = readAmount(report);
+    if (!amount) continue;
+    const listed = byMovie.get(report.movieId);
+    const entry: BoxOfficeEntry = {
+      title: listed?.title ?? report.title,
+      gross: formatCrore(amount),
+      amount,
+      year: Number(report.releaseDate.slice(0, 4)),
+      movieId: report.movieId,
+      posterPath: listed?.posterPath ?? report.posterPath,
+      releaseDate: report.releaseDate,
+      source: "t2blive",
+      share: formatCrore(report.worldwideShare),
+      verdict: report.verdict,
+      days: report.days,
+    };
+    if (listed) merged[merged.indexOf(listed)] = entry;
+    else merged.push(entry);
+  }
+  return merged.sort((a, b) => b.amount - a.amount).slice(0, limit);
 }
 
 function toEditorEntry(view: BoxOfficeView): BoxOfficeEntry {
@@ -253,7 +348,7 @@ function toEditorEntry(view: BoxOfficeView): BoxOfficeEntry {
     posterPath: view.posterPath,
     releaseDate: view.releaseDate,
     editorNote: view.note,
-    isEditorEntry: true,
+    source: "editor",
   };
 }
 
@@ -297,66 +392,117 @@ const REGION_TABLES: { key: RegionKey; view: string; label: string; title: strin
   { key: "northAmerica", view: "north-america", label: "North America", title: "Highest-grossing Telugu movies in North America", measure: "Gross in the US and Canada" },
 ];
 
+const YEAR_LIST_LIMIT = 25;
+
 /** Every table that has figures: this year, last year, then the regions. */
 export async function getBoxOfficeTables(): Promise<BoxOfficeTable[]> {
   const currentYear = getIndianCurrentYear();
-  const [data, editorViews] = await Promise.all([getBoxOfficeData(), getBoxOfficeViews(500)]);
+  const [data, reportsByFilm, editorViews] = await Promise.all([
+    getBoxOfficeData(),
+    getFilmReports(),
+    getBoxOfficeViews(500),
+  ]);
+  const reports = Array.from(reportsByFilm.values());
   const editorEntries = editorViews.map(toEditorEntry);
   const today = getIndianTodayIsoDate();
 
-  const years = [currentYear, currentYear - 1].map((year) => ({
-    view: String(year),
-    label: String(year),
-    title: `Highest-grossing Telugu movies of ${year}`,
-    measure: "Worldwide gross",
-    asOf: data.years[year]?.asOf ?? today,
-    entries: mergeEditorEntries(
-      data.years[year]?.entries ?? [],
-      editorEntries,
-      (entry) => entry.year === year
-    ),
-  }));
+  const years = [currentYear, currentYear - 1].map((year) => {
+    const yearReports = reports.filter((report) => report.releaseDate.startsWith(String(year)));
+    const latestReport = yearReports.map((report) => report.reportedOn).sort().pop();
+    return {
+      view: String(year),
+      label: String(year),
+      title: `Highest-grossing Telugu movies of ${year}`,
+      measure: "Worldwide gross",
+      asOf: latestReport ?? data.years[year]?.asOf ?? today,
+      entries: mergeEditorEntries(
+        mergeReports(
+          data.years[year]?.entries ?? [],
+          yearReports,
+          (report) => report.worldwideGross,
+          YEAR_LIST_LIMIT
+        ),
+        editorEntries,
+        (entry) => entry.year === year
+      ),
+    };
+  });
   const regions = REGION_TABLES.map(({ key, ...table }) => {
     const list = data.regions[key];
-    const entries = list?.entries ?? [];
-    const lowest = entries.at(-1)?.amount ?? Infinity;
-    return {
-      ...table,
-      asOf: list?.asOf ?? today,
-      // Editor figures are worldwide totals, so they only fit the worldwide list.
-      entries:
-        key === "allTime"
-          ? mergeEditorEntries(entries, editorEntries, (entry) => entry.amount >= lowest)
-          : entries,
-    };
+    const listed = list?.entries ?? [];
+    const lowest = listed.at(-1)?.amount ?? Infinity;
+    let entries = listed;
+    if (key === "allTime" && listed.length) {
+      entries = mergeEditorEntries(
+        mergeReports(listed, reports, (report) => report.worldwideGross, listed.length),
+        // Editor figures are worldwide totals, so they only fit this list.
+        editorEntries,
+        (entry) => entry.amount >= lowest
+      );
+    } else if (key === "teluguStates" && listed.length) {
+      entries = mergeReports(
+        listed,
+        reports,
+        (report) => report.teluguStatesGross,
+        listed.length
+      ).map((entry) => ({ ...entry, share: undefined }));
+    }
+    return { ...table, asOf: list?.asOf ?? today, entries };
   });
 
   return [...years, ...regions].filter((table) => table.entries.length > 0);
 }
 
-export interface MovieGross {
-  gross: string;
-  asOf: string;
+export interface MovieBoxOffice {
+  /** T2BLive's report, when there is one. */
+  report: FilmReport | null;
+  /** The best worldwide gross to display, with where it came from. */
+  worldwide: { gross: string; asOf: string; source: BoxOfficeSource } | null;
+  /**
+   * Whether TMDB's revenue is believable for a film with no listed figure: one
+   * that earned enough for the all-time list would be on it.
+   */
+  isTmdbRevenueCredible: boolean;
 }
 
-/**
- * A film's worldwide gross from the tables, and whether TMDB's revenue figure is
- * believable: a film that earned enough for the all-time list would be on it.
- */
-export async function getMovieGross(
+export async function getMovieBoxOffice(
   movieId: number,
   tmdbRevenueUsd: number
-): Promise<{ listed: MovieGross | null; isTmdbRevenueCredible: boolean }> {
-  const data = await getBoxOfficeData();
-  const lists = [...Object.values(data.years), ...(data.regions.allTime ? [data.regions.allTime] : [])];
+): Promise<MovieBoxOffice> {
+  const [data, reports] = await Promise.all([getBoxOfficeData(), getFilmReports()]);
+  const report = reports.get(movieId) ?? null;
+  if (report) {
+    return {
+      report,
+      worldwide: {
+        gross: formatCrore(report.worldwideGross),
+        asOf: report.reportedOn,
+        source: "t2blive",
+      },
+      isTmdbRevenueCredible: false,
+    };
+  }
+
+  const lists = [
+    ...Object.values(data.years),
+    ...(data.regions.allTime ? [data.regions.allTime] : []),
+  ];
   for (const list of lists) {
     const entry = list.entries.find((item) => item.movieId === movieId);
     if (entry) {
-      return { listed: { gross: entry.gross, asOf: list.asOf }, isTmdbRevenueCredible: false };
+      return {
+        report: null,
+        worldwide: { gross: entry.gross, asOf: list.asOf, source: "wikipedia" },
+        isTmdbRevenueCredible: false,
+      };
     }
   }
 
   const lowestAllTimeCrore = data.regions.allTime?.entries.at(-1)?.amount ?? Infinity;
   const revenueCrore = (tmdbRevenueUsd / 1_000_000) * APPROX_CRORE_PER_MILLION_USD;
-  return { listed: null, isTmdbRevenueCredible: revenueCrore <= lowestAllTimeCrore };
+  return {
+    report: null,
+    worldwide: null,
+    isTmdbRevenueCredible: revenueCrore <= lowestAllTimeCrore,
+  };
 }
