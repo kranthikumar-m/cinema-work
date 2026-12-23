@@ -68,25 +68,34 @@ function extractGoogleImageMatch(html: string): GoogleImageMatch | null {
 }
 
 async function lookupGoogleImage(query: string) {
-  const response = await fetch(buildSearchUrl(query), {
-    headers: {
-      "accept-language": "en-US,en;q=0.9",
-      "user-agent": env.GOOGLE_IMAGES_USER_AGENT || DEFAULT_USER_AGENT,
-    },
-    next: { revalidate: 86400 },
-  });
+  try {
+    const response = await fetch(buildSearchUrl(query), {
+      headers: {
+        "accept-language": "en-US,en;q=0.9",
+        "user-agent": env.GOOGLE_IMAGES_USER_AGENT || DEFAULT_USER_AGENT,
+      },
+      next: { revalidate: 86400 },
+    });
 
-  if (!response.ok) {
+    if (!response.ok) {
+      return null;
+    }
+
+    const html = await response.text();
+
+    if (/enablejs|SG_REL|httpservice\/retry/i.test(html)) {
+      return null;
+    }
+
+    return extractGoogleImageMatch(html);
+  } catch (error) {
+    // Artwork is optional: a network failure here must not fail the whole page.
+    console.warn(
+      "[google-images] lookup failed; continuing without fallback artwork.",
+      error instanceof Error ? error.message : error
+    );
     return null;
   }
-
-  const html = await response.text();
-
-  if (/enablejs|SG_REL|httpservice\/retry/i.test(html)) {
-    return null;
-  }
-
-  return extractGoogleImageMatch(html);
 }
 
 function buildFallbackQuery(movie: Pick<Movie, "title" | "release_date">, type: "poster" | "backdrop") {
