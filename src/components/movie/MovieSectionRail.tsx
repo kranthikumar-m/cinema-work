@@ -17,6 +17,7 @@ import {
   Music4,
   Newspaper,
   PlayCircle,
+  Scale,
   Star,
   Ticket,
   Users,
@@ -49,6 +50,7 @@ const REPORT_SECTIONS: typeof MOVIE_SECTIONS = [
   { id: "daily", label: "Daily", icon: CalendarDays },
   { id: "areas", label: "Areas", icon: MapPin },
   { id: "theatres", label: "Theatres", icon: Ticket },
+  { id: "trackers", label: "Trackers", icon: Scale },
 ];
 
 /**

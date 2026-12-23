@@ -12,7 +12,7 @@ import { VerdictBadge } from "@/components/box-office/VerdictBadge";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { cn, formatDate } from "@/lib/utils";
 import { formatCrore, type FilmReport, type TheatreFigures } from "@/services/box-office";
-import { sacnicFilmUrl, type SacnicDay, type SacnicDetails } from "@/services/sacnic";
+import { sacnicFilmUrl, type SacnicDay, type SacnicDetails, type TheatreDay } from "@/services/sacnic";
 import type { AreaSplit } from "@/services/t2blive";
 
 const MAX_DAY_BARS = 14;
@@ -117,6 +117,25 @@ function OccupancyBars({ days, className }: { days: SacnicDay[]; className?: str
   );
 }
 
+/** Today's shows so far, which the totals above don't include yet. */
+function LiveLine({ day }: { day: TheatreDay }) {
+  const gross = day.figures.find(({ label }) => label === "Gross")?.value;
+  if (!gross) return null;
+  return (
+    <p className="mt-4 text-xs text-[var(--color-muted-strong)]">
+      <span
+        aria-hidden="true"
+        className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[#e07a6e] align-middle"
+      />
+      Day {day.day} so far: {gross} in India
+      {day.occupancy ? `, ${Math.round(day.occupancy)}% full` : ""}{" "}
+      <span className="text-[var(--color-muted)]">
+        ({day.date}, {day.liveAsOf})
+      </span>
+    </p>
+  );
+}
+
 function TopCities({ details }: { details: SacnicDetails }) {
   return (
     <div className="hidden min-w-0 lg:block">
@@ -124,7 +143,7 @@ function TopCities({ details }: { details: SacnicDetails }) {
         Top cities on day {details.lastDay}
       </h3>
       <ul className="space-y-2 text-xs">
-        {details.cities.slice(0, TOP_CITIES).map((city) => (
+        {(details.latest?.breakdowns.cities ?? []).slice(0, TOP_CITIES).map((city) => (
           <li key={city.name} className="flex justify-between gap-3">
             <span className="truncate text-[var(--color-text)]">{city.name}</span>
             <span className="tabular-nums text-[var(--color-muted-strong)]">
@@ -246,9 +265,14 @@ export function BoxOfficePanel({ movieId, report, theatres }: BoxOfficePanelProp
               COLUMNS
             )}
           >
-            <OccupancyStats theatres={theatres} days={occupancy} />
+            <div>
+              <OccupancyStats theatres={theatres} days={occupancy} />
+              {theatres.isRunning && theatres.details?.live ? (
+                <LiveLine day={theatres.details.live} />
+              ) : null}
+            </div>
             <OccupancyBars days={occupancy} className="h-14" />
-            {theatres.isRunning && theatres.details?.cities.length ? (
+            {theatres.isRunning && theatres.details?.latest?.breakdowns.cities ? (
               <TopCities details={theatres.details} />
             ) : null}
           </div>

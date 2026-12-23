@@ -12,6 +12,7 @@ import {
   RecoveryBar,
   SourceLink,
 } from "@/components/box-office/report-parts";
+import { TheatreDayPanel } from "@/components/box-office/TheatreDayPanel";
 import { VerdictBadge } from "@/components/box-office/VerdictBadge";
 import { getBoxOfficeRecord, hasDatabaseConfiguration } from "@/lib/database";
 import { movieShareImage, pageMetadata } from "@/lib/seo";
@@ -21,6 +22,7 @@ import {
   getMovieBoxOffice,
   type FilmReport,
   type TheatreFigures,
+  type TrackerFigures,
 } from "@/services/box-office";
 import { sacnicFilmUrl, type SacnicDay } from "@/services/sacnic";
 import { getMovieDetailsWithFallback } from "@/services/telugu-movies";
@@ -151,67 +153,63 @@ function Summary({ report, theatres }: { report: FilmReport | null; theatres: Th
   );
 }
 
-function Theatres({ theatres, days }: { theatres: TheatreFigures; days: SacnicDay[] }) {
-  const { details, isRunning } = theatres;
+function OccupancyTrend({ days }: { days: SacnicDay[] }) {
   const shown = days.slice(0, MAX_OCCUPANCY_BARS);
-  const cities = isRunning ? (details?.cities ?? []) : [];
   return (
-    <div
-      className={cn(
-        "grid gap-8 rounded-2xl border border-[var(--color-border)] bg-[rgba(15,19,34,0.5)] p-5",
-        cities.length > 0 && "lg:grid-cols-2 lg:gap-10"
-      )}
-    >
-      <div className="min-w-0">
-        <h3 className="mb-3 text-xs text-[var(--color-muted-strong)]">Occupancy by day, India</h3>
-        <DailyBars
-          values={shown.map((item) => item.occupancy ?? 0)}
-          className="h-32"
-          barClassName="bg-[#7f8aa8]"
-          tooltip={(value, index) =>
-            `Day ${shown[index].day}: ${Math.round(value)}%${
-              shown[index].shows ? `, ${shown[index].shows?.toLocaleString("en-IN")} shows` : ""
-            }`
-          }
-        />
-        <div className="mt-1.5 flex justify-between border-t border-[rgba(255,255,255,0.08)] pt-1.5 text-[11px] text-[var(--color-muted)]">
-          <span>Day 1: {Math.round(shown[0].occupancy ?? 0)}%</span>
-          <span>
-            Day {shown.length}: {Math.round(shown[shown.length - 1].occupancy ?? 0)}%
-          </span>
-        </div>
+    <div className="mb-3 rounded-2xl border border-[var(--color-border)] bg-[rgba(15,19,34,0.5)] p-5">
+      <h3 className="mb-3 text-sm font-semibold text-[var(--color-text)]">
+        Occupancy by day, India
+      </h3>
+      <DailyBars
+        values={shown.map((item) => item.occupancy ?? 0)}
+        className="h-24"
+        barClassName="bg-[#7f8aa8]"
+        tooltip={(value, index) =>
+          `Day ${shown[index].day}: ${Math.round(value)}%${
+            shown[index].shows ? `, ${shown[index].shows?.toLocaleString("en-IN")} shows` : ""
+          }`
+        }
+      />
+      <div className="mt-1.5 flex justify-between border-t border-[rgba(255,255,255,0.08)] pt-1.5 text-[11px] text-[var(--color-muted)]">
+        <span>Day 1: {Math.round(shown[0].occupancy ?? 0)}%</span>
+        <span>
+          Day {shown.length}: {Math.round(shown[shown.length - 1].occupancy ?? 0)}%
+        </span>
       </div>
-      {cities.length ? (
-        <div className="min-w-0">
-          <table className="w-full text-sm">
-            <caption className="mb-2 text-left text-xs text-[var(--color-muted-strong)]">
-              Top cities on day {details?.lastDay}
-            </caption>
-            <thead className="text-xs text-[var(--color-muted)]">
-              <tr className="border-b border-[rgba(255,255,255,0.08)]">
-                <th scope="col" className="py-1.5 text-left font-medium">City</th>
-                <th scope="col" className="py-1.5 text-right font-medium">Of the day&apos;s gross</th>
-                <th scope="col" className="py-1.5 text-right font-medium">Occupancy</th>
-              </tr>
-            </thead>
-            <tbody>
-              {cities.map((city) => (
-                <tr key={city.name} className="border-b border-[rgba(255,255,255,0.05)] last:border-b-0">
-                  <th scope="row" className="py-1.5 text-left font-normal text-[var(--color-text)]">
-                    {city.name}
-                  </th>
-                  <td className="py-1.5 text-right tabular-nums text-[var(--color-muted-strong)]">
-                    {city.share.toFixed(1)}%
-                  </td>
-                  <td className="py-1.5 text-right tabular-nums text-[var(--color-muted-strong)]">
-                    {city.occupancy ? `${Math.round(city.occupancy)}%` : "–"}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : null}
+    </div>
+  );
+}
+
+function TrackerTable({ trackers }: { trackers: TrackerFigures[] }) {
+  const cell = "whitespace-nowrap px-3 py-2 text-right tabular-nums sm:px-4";
+  const hasNet = trackers.some((item) => item.indiaNet);
+  const hasBusiness = trackers.some((item) => item.business);
+  return (
+    <div className="overflow-x-auto rounded-2xl border border-[var(--color-border)] bg-[rgba(15,19,34,0.5)]">
+      <table className="w-full text-sm">
+        <thead className="text-xs text-[var(--color-muted)]">
+          <tr className="border-b border-[rgba(255,255,255,0.08)]">
+            <th scope="col" className="px-3 py-2.5 text-left font-medium sm:px-4">Tracker</th>
+            <th scope="col" className={`${cell} font-medium`}>Covers</th>
+            <th scope="col" className={`${cell} font-medium`}>Worldwide</th>
+            {hasNet ? <th scope="col" className={`${cell} font-medium`}>India net</th> : null}
+            {hasBusiness ? <th scope="col" className={`${cell} font-medium`}>Business</th> : null}
+          </tr>
+        </thead>
+        <tbody className="text-[var(--color-muted-strong)]">
+          {trackers.map((item) => (
+            <tr key={item.source} className="border-b border-[rgba(255,255,255,0.05)] last:border-b-0">
+              <th scope="row" className="whitespace-nowrap px-3 py-2 text-left sm:px-4">
+                <SourceLink href={item.url}>{item.source}</SourceLink>
+              </th>
+              <td className={cell}>{item.covers ?? "–"}</td>
+              <td className={`${cell} font-semibold text-[var(--color-text)]`}>{item.worldwide}</td>
+              {hasNet ? <td className={cell}>{item.indiaNet ?? "–"}</td> : null}
+              {hasBusiness ? <td className={cell}>{item.business ?? "–"}</td> : null}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -222,7 +220,7 @@ export default async function MovieBoxOfficePage({ params }: Props) {
 
   const movie = await getMovieDetailsWithFallback(id).catch(() => null);
   if (!movie) notFound();
-  const [{ report, theatres, worldwide }, edited] = await Promise.all([
+  const [{ report, theatres, trackers, worldwide }, edited] = await Promise.all([
     getMovieBoxOffice(id, movie.revenue),
     hasDatabaseConfiguration() ? getBoxOfficeRecord(id).catch(() => null) : null,
   ]);
@@ -230,6 +228,10 @@ export default async function MovieBoxOfficePage({ params }: Props) {
 
   const sacnicDays = consecutiveDays(theatres?.details ?? null);
   const hasOccupancy = sacnicDays.filter((item) => item.occupancy !== null).length >= 3;
+  // Day details fade in meaning late in a run, so only films still running show them.
+  const theatreDays = theatres?.isRunning
+    ? [theatres.details?.live, theatres.details?.latest].filter((day) => day != null)
+    : [];
   const hasDaily = (report?.dailyGross.length ?? 0) > 0 || sacnicDays.length > 0;
   const headline = edited?.worldwide_gross ?? worldwide?.gross ?? null;
   const runDays = edited ? null : (report?.days ?? null);
@@ -307,9 +309,16 @@ export default async function MovieBoxOfficePage({ params }: Props) {
           </Section>
         ) : null}
 
-        {theatres && hasOccupancy ? (
-          <Section id="theatres" title="In theatres">
-            <Theatres theatres={theatres} days={sacnicDays} />
+        {hasOccupancy || theatreDays.length ? (
+          <Section id="theatres" title="In theatres" note="India, tracked by Sacnic">
+            {hasOccupancy ? <OccupancyTrend days={sacnicDays} /> : null}
+            {theatreDays.length ? <TheatreDayPanel days={theatreDays} /> : null}
+          </Section>
+        ) : null}
+
+        {trackers.length > 1 ? (
+          <Section id="trackers" title="What each tracker reports">
+            <TrackerTable trackers={trackers} />
           </Section>
         ) : null}
 

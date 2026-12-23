@@ -12,7 +12,9 @@ import {
   getSacnicFilms,
   type SacnicDetails,
   type SacnicFilm,
+  sacnicFilmUrl,
 } from "@/services/sacnic";
+import { getTollyboData, isFilmTag, tollyboPostUrl } from "@/services/tollybo";
 import { combineReports, getT2bReports, type T2bReport } from "@/services/t2blive";
 import { getValidatedTeluguCatalog } from "@/services/telugu-movies";
 import { searchMovies } from "@/services/tmdb";
@@ -656,8 +658,83 @@ async function getTheatreFigures(movieId: number): Promise<TheatreFigures | null
     isRunning:
       details !== null &&
       age - details.lastDay <= RUNNING_GAP_DAYS &&
-      (details.latest?.shows ?? 0) >= RUNNING_MIN_SHOWS,
+      (details.live?.shows ?? details.latest?.shows ?? 0) >= RUNNING_MIN_SHOWS,
   };
+}
+
+/** One tracker's totals for a film, for comparing sources side by side. */
+export interface TrackerFigures {
+  source: string;
+  url: string;
+  worldwide: string;
+  indiaNet: string | null;
+  business: string | null;
+  /** What the totals cover: "Final", "Day 12", or null when not stated. */
+  covers: string | null;
+}
+
+async function getTrackerFigures(
+  movieId: number,
+  data: BoxOfficeData,
+  report: FilmReport | null,
+  theatres: TheatreFigures | null
+): Promise<TrackerFigures[]> {
+  const trackers: TrackerFigures[] = [];
+  if (report) {
+    trackers.push({
+      source: "T2BLive",
+      url: report.url,
+      worldwide: formatCroreExact(report.worldwideGross),
+      indiaNet: null,
+      business: report.business ? formatCroreExact(report.business) : null,
+      covers: report.days ? `Day ${report.days}` : "Final",
+    });
+  }
+  if (theatres?.film.worldwideGross) {
+    const { film, details } = theatres;
+    trackers.push({
+      source: "Sacnic",
+      url: sacnicFilmUrl(film.slug),
+      worldwide: formatCroreExact(film.worldwideGross ?? 0),
+      indiaNet: film.indiaNet ? formatCroreExact(film.indiaNet) : null,
+      business: null,
+      covers: details ? `Day ${details.lastDay}` : null,
+    });
+  }
+
+  const title = report?.title ?? theatres?.film.title;
+  const releaseDate = report?.releaseDate ?? theatres?.film.releaseDate;
+  if (title && releaseDate) {
+    const { figures } = await getTollyboData();
+    const latest = figures
+      .filter((item) => isFilmTag(item.tag, item.postedOn, { title, releaseDate }))
+      .sort((a, b) => b.days - a.days)[0];
+    if (latest) {
+      trackers.push({
+        source: "TollyBO",
+        url: tollyboPostUrl(latest.postId),
+        worldwide: formatCroreExact(latest.worldwideGross),
+        indiaNet: latest.indiaNet ? formatCroreExact(latest.indiaNet) : null,
+        business: latest.business ? formatCroreExact(latest.business) : null,
+        covers: `Day ${latest.days}`,
+      });
+    }
+  }
+
+  const listed = Object.entries(data.years).flatMap(([year, list]) =>
+    list.entries.filter((entry) => entry.movieId === movieId).map((entry) => ({ year, entry }))
+  )[0];
+  if (listed) {
+    trackers.push({
+      source: "Wikipedia",
+      url: `https://en.wikipedia.org/wiki/List_of_Telugu_films_of_${listed.year}`,
+      worldwide: listed.entry.gross,
+      indiaNet: null,
+      business: null,
+      covers: null,
+    });
+  }
+  return trackers;
 }
 
 export interface MovieBoxOffice {
@@ -665,6 +742,7 @@ export interface MovieBoxOffice {
   report: FilmReport | null;
   /** Sacnic's India net, with daily occupancy when it could be read. */
   theatres: TheatreFigures | null;
+  trackers: TrackerFigures[];
   /** The best worldwide gross to display, with where it came from. */
   worldwide: { gross: string; asOf: string; source: BoxOfficeSource } | null;
   /**
@@ -684,10 +762,12 @@ export async function getMovieBoxOffice(
     getTheatreFigures(movieId).catch(() => null),
   ]);
   const report = reports.get(movieId) ?? null;
+  const trackers = await getTrackerFigures(movieId, data, report, theatres).catch(() => []);
   if (report) {
     return {
       report,
       theatres,
+      trackers,
       worldwide: {
         gross: formatCrore(report.worldwideGross),
         asOf: report.reportedOn,
@@ -707,6 +787,7 @@ export async function getMovieBoxOffice(
       return {
         report: null,
         theatres,
+      trackers,
         worldwide: { gross: entry.gross, asOf: list.asOf, source: "wikipedia" },
         isTmdbRevenueCredible: false,
       };
@@ -717,6 +798,7 @@ export async function getMovieBoxOffice(
     return {
       report: null,
       theatres,
+      trackers,
       worldwide: {
         gross: formatCrore(theatres.film.worldwideGross),
         asOf: getIndianTodayIsoDate(),
@@ -731,6 +813,7 @@ export async function getMovieBoxOffice(
   return {
     report: null,
     theatres,
+    trackers,
     worldwide: null,
     isTmdbRevenueCredible: revenueCrore <= lowestAllTimeCrore,
   };

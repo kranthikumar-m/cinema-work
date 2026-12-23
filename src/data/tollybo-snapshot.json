@@ -1,0 +1,69 @@
+{
+ "figures": [
+  {
+   "tag": "Vrushakarma",
+   "postId": "2133693874715673036",
+   "postedOn": "2026-12-17",
+   "days": 14,
+   "indiaNet": 50.15,
+   "worldwideGross": 71.3,
+   "business": 48.5
+  },
+  {
+   "tag": "IdupuKayitham",
+   "postId": "2135143390606143706",
+   "postedOn": "2026-12-21",
+   "days": 11,
+   "indiaNet": 28.04,
+   "worldwideGross": 36.22,
+   "business": 10.5
+  },
+  {
+   "tag": "AliasRukmini",
+   "postId": "2133696390110773757",
+   "postedOn": "2026-12-17",
+   "days": 14,
+   "indiaNet": 14.76,
+   "worldwideGross": 21.23,
+   "business": 24.5
+  },
+  {
+   "tag": "TholiPremaKatha",
+   "postId": "2135145906408394834",
+   "postedOn": "2026-12-21",
+   "days": 4,
+   "indiaNet": 0.06,
+   "worldwideGross": 0.06,
+   "business": null
+  },
+  {
+   "tag": "Rayavalasa",
+   "postId": "2134791001793536210",
+   "postedOn": "2026-12-20",
+   "days": 6,
+   "indiaNet": 0.2,
+   "worldwideGross": 0.23,
+   "business": null
+  }
+ ],
+ "ratings": [
+  {
+   "tag": "Vrushakarma",
+   "postId": "2131985076066066485",
+   "postedOn": "2026-12-13",
+   "rating": 2.75
+  },
+  {
+   "tag": "IdupuKayitham",
+   "postId": "2135608899491577960",
+   "postedOn": "2026-12-23",
+   "rating": 2.5
+  },
+  {
+   "tag": "AliasRukmini",
+   "postId": "2131985076066066485",
+   "postedOn": "2026-12-13",
+   "rating": 2.25
+  }
+ ]
+}

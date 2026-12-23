@@ -1,6 +1,12 @@
 import "server-only";
 import { cacheNonEmpty } from "@/lib/cache-non-empty";
 import { getTeluguNews, type NewsItem } from "@/services/telugu-news";
+import {
+  getTollyboData,
+  isFilmTag,
+  tollyboPostUrl,
+  type TollyboRating,
+} from "@/services/tollybo";
 import { getT2bReviews } from "@/services/t2blive";
 import { getValidatedTeluguCatalog } from "@/services/telugu-movies";
 import { getTitleSimilarityScore, normalizeMovieTitle } from "@/lib/title-matching";
@@ -23,7 +29,7 @@ export interface CriticReview {
   normalizedTitle: string;
   /** Rating out of 5. */
   rating: number;
-  source: NewsItem["source"] | "t2blive";
+  source: NewsItem["source"] | "t2blive" | "tollybo";
   sourceLabel: string;
   url: string;
   publishedAt: string | null;
@@ -83,7 +89,7 @@ async function fetchReviewRating(item: NewsItem): Promise<number | null> {
 }
 
 const buildCriticVerdicts = cacheNonEmpty(
-  async (): Promise<CriticVerdict[]> => {
+  async (ratings: TollyboRating[]): Promise<CriticVerdict[]> => {
     const items = (await getTeluguNews("review", MAX_REVIEWS)).filter(
       (item) => item.source !== "teluguone"
     );
@@ -110,9 +116,8 @@ const buildCriticVerdicts = cacheNonEmpty(
       });
     }
 
-    const t2bReviews = await getValidatedTeluguCatalog()
-      .then(getT2bReviews)
-      .catch(() => []);
+    const catalog = await getValidatedTeluguCatalog().catch(() => []);
+    const t2bReviews = await getT2bReviews(catalog).catch(() => []);
     for (const review of t2bReviews) {
       reviews.push({
         movieTitle: review.movieTitle,
@@ -122,6 +127,29 @@ const buildCriticVerdicts = cacheNonEmpty(
         sourceLabel: "T2BLive",
         url: review.url,
         publishedAt: review.publishedAt,
+        image: null,
+      });
+    }
+
+    // Newest first, so each film's current rating is the one kept.
+    const rated = new Set<number>();
+    for (const item of [...ratings].sort((a, b) => b.postedOn.localeCompare(a.postedOn))) {
+      const film = catalog.find((movie) =>
+        isFilmTag(item.tag, item.postedOn, {
+          title: movie.title,
+          releaseDate: movie.release_date,
+        })
+      );
+      if (!film || rated.has(film.id)) continue;
+      rated.add(film.id);
+      reviews.push({
+        movieTitle: film.title,
+        normalizedTitle: normalizeMovieTitle(film.title),
+        rating: item.rating,
+        source: "tollybo",
+        sourceLabel: "TollyBO",
+        url: tollyboPostUrl(item.postId),
+        publishedAt: item.postedOn,
         image: null,
       });
     }
@@ -159,13 +187,16 @@ const buildCriticVerdicts = cacheNonEmpty(
 
     return verdicts.sort((a, b) => (b.latestAt ?? "").localeCompare(a.latestAt ?? ""));
   },
-  ["critic-verdicts-v3"],
+  ["critic-verdicts-v4"],
   { revalidate: 21600 }
 );
 
 export async function getCriticVerdicts(limit = 8): Promise<CriticVerdict[]> {
   try {
-    return (await buildCriticVerdicts()).slice(0, limit);
+    // Read outside the cached builder: Next skips the cache for a cached call made
+    // inside another one, and every TollyBO read costs money.
+    const { ratings } = await getTollyboData();
+    return (await buildCriticVerdicts(ratings)).slice(0, limit);
   } catch {
     return [];
   }
