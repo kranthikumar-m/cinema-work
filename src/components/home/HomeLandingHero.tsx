@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -9,29 +9,21 @@ import {
   ChevronLeft,
   ChevronRight,
   Image as ImageIcon,
-  type LucideIcon,
+  Info,
   Music4,
   Play,
   Star,
 } from "lucide-react";
-import { getBackdropUrl } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { VideoPlayerModal } from "@/components/movie/VideoPlayerModal";
-import type { HomepageHeroSlide } from "@/types/homepage";
+import type { HeroSlide } from "@/types/hero";
 
 interface HomeLandingHeroProps {
-  slides: HomepageHeroSlide[];
+  slides: HeroSlide[];
   scrollTargetId?: string;
 }
 
 const AUTOPLAY_DELAY_MS = 10_000;
-
-function isExternalLink(href: string) {
-  return href.startsWith("http://") || href.startsWith("https://");
-}
-
-function shouldUseUnoptimizedImage(src: string) {
-  return /^https?:\/\//i.test(src) && !src.includes("image.tmdb.org");
-}
 
 function splitTitle(title: string) {
   const words = title.trim().split(/\s+/);
@@ -46,102 +38,106 @@ function splitTitle(title: string) {
   };
 }
 
-function extractYouTubeKey(href: string): string | null {
-  try {
-    const url = new URL(href);
-    if (url.hostname.includes("youtube.com")) {
-      return url.searchParams.get("v");
-    }
-    if (url.hostname === "youtu.be") {
-      return url.pathname.slice(1);
-    }
-  } catch {
-    /* not a valid URL */
-  }
-  return null;
-}
+const BUTTON =
+  "inline-flex h-[clamp(52px,6vh,68px)] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[18px] px-2 font-[family-name:var(--font-heading)] text-[clamp(0.9rem,1vw,1.05rem)] font-semibold transition sm:flex-none sm:gap-[clamp(0.6rem,0.8vw,0.85rem)] sm:px-[clamp(1.3rem,2vw,2.2rem)]";
+const PRIMARY_BUTTON =
+  "bg-[var(--color-accent)] text-[var(--color-accent-contrast)] hover:brightness-105";
+const SECONDARY_BUTTON =
+  "border border-[var(--color-border)] bg-[rgba(15,19,34,0.42)] text-[var(--color-accent)] hover:border-[rgba(194,154,98,0.32)] hover:bg-[rgba(255,255,255,0.03)]";
+// Dropped on the narrowest phones, where three buttons with counts fill the row.
+const BUTTON_ICON =
+  "h-[clamp(1.05rem,1.3vw,1.25rem)] w-[clamp(1.05rem,1.3vw,1.25rem)] shrink-0 [@media(max-width:379px)]:hidden";
 
-function HeroButton({
-  href,
-  label,
-  icon: Icon,
-  primary = false,
-}: {
-  href: string;
-  label: string;
-  icon: LucideIcon;
-  primary?: boolean;
-}) {
-  const external = isExternalLink(href);
-
+function ButtonLabel({ label, count }: { label: string; count: number | null }) {
   return (
-    <Link
-      href={href}
-      target={external ? "_blank" : undefined}
-      rel={external ? "noreferrer" : undefined}
-      className={
-        primary
-          ? "inline-flex h-[clamp(52px,6vh,68px)] flex-1 items-center justify-center gap-2 rounded-[18px] sm:flex-none sm:gap-[clamp(0.75rem,1vw,1rem)] bg-[var(--color-accent)] px-3 sm:px-[clamp(1.4rem,2.2vw,2.5rem)] font-[family-name:var(--font-heading)] text-[clamp(0.95rem,1vw,1.05rem)] font-semibold text-[var(--color-accent-contrast)] transition hover:brightness-105"
-          : "inline-flex h-[clamp(52px,6vh,68px)] flex-1 items-center justify-center gap-2 rounded-[18px] sm:flex-none sm:gap-[clamp(0.75rem,1vw,1rem)] border border-[var(--color-border)] bg-[rgba(15,19,34,0.42)] px-3 sm:px-[clamp(1.4rem,2.2vw,2.5rem)] font-[family-name:var(--font-heading)] text-[clamp(0.95rem,1vw,1.05rem)] font-semibold text-[var(--color-accent)] transition hover:border-[rgba(194,154,98,0.32)] hover:bg-[rgba(255,255,255,0.03)]"
-      }
-    >
-      <Icon className={primary ? "h-[clamp(1.1rem,1.3vw,1.25rem)] w-[clamp(1.1rem,1.3vw,1.25rem)] fill-current" : "h-[clamp(1.1rem,1.3vw,1.25rem)] w-[clamp(1.1rem,1.3vw,1.25rem)]"} />
-      <span>{label}</span>
-    </Link>
+    <span>
+      {label}
+      {count ? <span className="font-medium opacity-75"> ({count})</span> : null}
+    </span>
   );
 }
 
-function TrailerButton({
-  onClick,
-}: {
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="inline-flex h-[clamp(52px,6vh,68px)] flex-1 items-center justify-center gap-2 rounded-[18px] sm:flex-none sm:gap-[clamp(0.75rem,1vw,1rem)] bg-[var(--color-accent)] px-3 sm:px-[clamp(1.4rem,2.2vw,2.5rem)] font-[family-name:var(--font-heading)] text-[clamp(0.95rem,1vw,1.05rem)] font-semibold text-[var(--color-accent-contrast)] transition hover:brightness-105"
-    >
-      <Play className="h-[clamp(1.1rem,1.3vw,1.25rem)] w-[clamp(1.1rem,1.3vw,1.25rem)] fill-current" />
-      <span>Trailers</span>
-    </button>
-  );
-}
+const META_LINK =
+  "underline-offset-4 transition hover:text-[var(--color-accent)] hover:underline focus-visible:text-[var(--color-accent)] focus-visible:underline";
 
 function MetaItem({
   label,
-  value,
+  className,
+  children,
 }: {
   label: string;
-  value: string;
+  className?: string;
+  children: ReactNode;
 }) {
   return (
-    <div className="min-w-[min(11rem,30vw)]">
+    <div className={cn("min-w-0 sm:min-w-[8.5rem]", className)}>
       <p className="font-[family-name:var(--font-heading)] text-[clamp(0.76rem,0.8vw,0.88rem)] uppercase tracking-[0.16em] text-[var(--color-accent)]">
         {label}
       </p>
-      <p className="mt-1.5 text-[clamp(1rem,1vw,1.08rem)] text-[var(--color-text)]">
-        {value}
-      </p>
+      <p className="mt-1.5 text-[clamp(1rem,1vw,1.08rem)] text-[var(--color-text)]">{children}</p>
     </div>
   );
 }
 
-function resolveHeroImage(slide: HomepageHeroSlide) {
-  return slide.item.imageUrl || getBackdropUrl(slide.item.backdropPath ?? null, "original");
+/** Names separated by commas, each linking to its own page. */
+function LinkedNames({
+  items,
+  hrefOf,
+}: {
+  items: { id: number; name: string }[];
+  hrefOf: (id: number) => string;
+}) {
+  return items.map((item, index) => (
+    <Fragment key={item.id}>
+      {index > 0 ? ", " : null}
+      <Link href={hrefOf(item.id)} className={META_LINK}>
+        {item.name}
+      </Link>
+    </Fragment>
+  ));
+}
+
+const personHref = (id: number) => `/person/${id}`;
+const genreHref = (id: number) => `/movies?genre=${id}`;
+
+/**
+ * The slide's picture. Without a wide one the poster stands in: filling a phone
+ * screen, or shown whole over a blurred copy of itself on wider screens.
+ */
+function SlidePicture({ slide, priority }: { slide: HeroSlide; priority: boolean }) {
+  if (slide.backdropUrl) {
+    return (
+      <Image
+        src={slide.backdropUrl}
+        alt=""
+        fill
+        priority={priority}
+        sizes="(min-width: 1280px) calc(100vw - 13rem), 100vw"
+        quality={95}
+        className="object-cover object-center"
+      />
+    );
+  }
+  if (!slide.posterUrl) return null;
+  return (
+    <Image
+      src={slide.posterUrl}
+      alt=""
+      fill
+      priority={priority}
+      sizes="100vw"
+      className="object-cover object-top md:scale-110 md:object-center md:opacity-60 md:blur-2xl"
+    />
+  );
 }
 
 export function HomeLandingHero({
-  slides,
+  slides: heroSlides,
   scrollTargetId = "home-content",
 }: HomeLandingHeroProps) {
-  const heroSlides = useMemo(
-    () => slides.filter((slide) => slide.item.title),
-    [slides]
-  );
   const [current, setCurrent] = useState(0);
   const [hasMounted, setHasMounted] = useState(false);
-  const [trailerModal, setTrailerModal] = useState<{ key: string; title: string } | null>(null);
+  const [isTrailerOpen, setIsTrailerOpen] = useState(false);
   const router = useRouter();
 
   useEffect(() => setHasMounted(true), []);
@@ -176,39 +172,30 @@ export function HomeLandingHero({
     });
   }, [scrollTargetId]);
 
+  // Stays put while a trailer plays, or the film behind it would change.
   useEffect(() => {
-    if (heroSlides.length < 2) return;
+    if (heroSlides.length < 2 || isTrailerOpen) return;
 
     const timer = setInterval(() => {
       next();
     }, AUTOPLAY_DELAY_MS);
 
     return () => clearInterval(timer);
-  }, [current, heroSlides.length, next]);
+  }, [current, heroSlides.length, isTrailerOpen, next]);
 
-  const handleTrailerClick = useCallback((slide: HomepageHeroSlide) => {
-    const key = slide.item.trailerKey || extractYouTubeKey(slide.item.trailerHref);
-    if (key) {
-      setTrailerModal({ key, title: slide.item.title });
-    } else {
-      const moviePageHref = slide.item.watchHref || `/movie/${slide.item.sourceMovieId || slide.item.id}`;
-      router.push(`${moviePageHref}#videos`);
-    }
-  }, [router]);
-
-  const handleBackdropClick = useCallback((slide: HomepageHeroSlide) => {
-    if (slide.item.watchHref) {
-      router.push(slide.item.watchHref);
-    }
-  }, [router]);
+  // Fetches the next film's picture early, so its slide doesn't start out empty.
+  const upNext = heroSlides[(current + 1) % Math.max(heroSlides.length, 1)];
+  const nextPicture = upNext?.backdropUrl ?? upNext?.posterUrl;
+  useEffect(() => {
+    if (nextPicture) new window.Image().src = nextPicture;
+  }, [nextPicture]);
 
   if (!heroSlides.length) {
     return null;
   }
 
-  const slide = heroSlides[current];
-  const heroImage = resolveHeroImage(slide);
-  const { leading, accent } = splitTitle(slide.item.title);
+  const slide = heroSlides[current] ?? heroSlides[0];
+  const { leading, accent } = splitTitle(slide.title);
   const hasRating = typeof slide.rating === "number" && slide.rating > 0;
   const ratingOutOfFive = hasRating
     ? Math.max(0, Math.min(5, (slide.rating as number) / 2))
@@ -216,7 +203,8 @@ export function HomeLandingHero({
   const activeStars = hasRating
     ? Math.max(0, Math.min(5, Math.round(ratingOutOfFive)))
     : 0;
-  const movieHref = slide.item.watchHref || `/movie/${slide.item.sourceMovieId || slide.item.id}`;
+  const movieHref = `/movie/${slide.movieId}`;
+  const showsPoster = !slide.backdropUrl && slide.posterUrl !== null;
 
   const pager =
     heroSlides.length > 1 ? (
@@ -252,31 +240,38 @@ export function HomeLandingHero({
       <section className="relative min-h-[100dvh] xl:min-h-[calc(100dvh+80px)] overflow-hidden">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
-            key={String(slide.item.id)}
+            key={slide.movieId}
             className="absolute inset-0 cursor-pointer"
             initial={{ opacity: 0.45, scale: 1.02 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0.18, scale: 0.99 }}
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            onClick={() => handleBackdropClick(slide)}
+            onClick={() => router.push(movieHref)}
           >
-            <Image
-              src={heroImage}
-              alt={slide.item.title}
-              fill
-              priority={current === 0}
-              sizes="(min-width: 1280px) calc(100vw - 13rem), 100vw"
-              quality={95}
-              className="object-cover object-center"
-              unoptimized={shouldUseUnoptimizedImage(heroImage)}
-            />
+            <SlidePicture slide={slide} priority={current === 0} />
             <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(22,26,39,0.96)_0%,rgba(22,26,39,0.88)_28%,rgba(22,26,39,0.42)_56%,rgba(22,26,39,0.18)_100%)]" />
             <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(26,30,46,0.18)_0%,rgba(26,30,46,0.1)_36%,rgba(26,30,46,0.94)_100%)]" />
           </motion.div>
         </AnimatePresence>
 
+        {showsPoster && slide.posterUrl ? (
+          <Link
+            href={movieHref}
+            tabIndex={-1}
+            aria-hidden="true"
+            className="absolute right-[clamp(1.5rem,4vw,5rem)] top-[12%] z-[5] hidden aspect-[2/3] h-[min(58vh,560px)] overflow-hidden rounded-2xl shadow-[0_30px_80px_rgba(6,8,16,0.55)] xl:block"
+          >
+            <Image src={slide.posterUrl} alt="" fill sizes="380px" className="object-cover" />
+          </Link>
+        ) : null}
+
         {pager ? (
-          <div className="absolute right-[clamp(1rem,2.8vw,3.5rem)] top-1/2 z-20 hidden -translate-y-1/2 items-center gap-3 xl:flex [@media(max-height:900px)]:top-[46%] [@media(min-width:2560px)]:gap-4">
+          <div className={cn(
+              "absolute right-[clamp(1rem,2.8vw,3.5rem)] z-20 hidden -translate-y-1/2 items-center gap-3 xl:flex [@media(min-width:2560px)]:gap-4",
+              // Below the poster when one stands on this side.
+              showsPoster ? "top-[82%]" : "top-1/2 [@media(max-height:900px)]:top-[46%]"
+            )}
+          >
             {pager}
           </div>
         ) : null}
@@ -302,7 +297,7 @@ export function HomeLandingHero({
         <div className="relative z-10 flex min-h-[100dvh] xl:min-h-[calc(100dvh+80px)] items-end px-[var(--app-page-gutter)] pb-10 xl:pb-[clamp(6.75rem,14vh,10.5rem)] pt-[clamp(6rem,10vh,8.5rem)]">
           <div className="relative w-full max-w-[clamp(48rem,54vw,72rem)]">
             <motion.div
-              key={`${slide.item.id}-content`}
+              key={`${slide.movieId}-content`}
               // Skipped on first paint, or the text stays hidden until scripts load.
               initial={hasMounted ? { opacity: 0, y: 18 } : false}
               animate={{ opacity: 1, y: 0 }}
@@ -312,7 +307,7 @@ export function HomeLandingHero({
               <div className="space-y-[clamp(1.25rem,2.4vh,2.5rem)]">
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-3 [@media(max-height:900px)]:gap-x-4">
                   <span className="rounded-full border border-[rgba(194,154,98,0.3)] bg-[rgba(194,154,98,0.12)] px-4 py-2 font-[family-name:var(--font-heading)] text-[0.82rem] font-semibold uppercase tracking-[0.16em] text-[var(--color-accent)]">
-                    Latest Telugu Release
+                    {slide.isUpcoming ? "Coming soon" : "Latest Telugu release"}
                   </span>
 
                   <div className="flex items-center gap-1 text-[var(--color-accent)]">
@@ -352,21 +347,62 @@ export function HomeLandingHero({
                   </h1>
                 </Link>
 
-                <div className="grid grid-cols-2 items-start gap-x-[clamp(1.75rem,3vw,3.5rem)] gap-y-5 sm:flex sm:flex-wrap [@media(max-height:900px)]:gap-y-4">
-                  <MetaItem label="Release Date" value={slide.item.releaseLabel} />
-                  <MetaItem label="Genres" value={slide.genreLabel} />
-                  <MetaItem label="Director" value={slide.item.director} />
+                <div className="grid grid-cols-2 items-start gap-x-6 gap-y-4 sm:flex sm:flex-wrap sm:gap-x-[clamp(1.5rem,2.6vw,3rem)] sm:gap-y-5">
+                  <MetaItem label={slide.isUpcoming ? "Releases" : "Release date"}>
+                    {slide.releaseLabel}
+                  </MetaItem>
+                  {slide.genres.length ? (
+                    <MetaItem label="Genres">
+                      <LinkedNames items={slide.genres} hrefOf={genreHref} />
+                    </MetaItem>
+                  ) : null}
+                  {slide.director ? (
+                    <MetaItem label="Director">
+                      <LinkedNames items={[slide.director]} hrefOf={personHref} />
+                    </MetaItem>
+                  ) : null}
+                  {slide.cast.length ? (
+                    <MetaItem label="Cast" className="col-span-2">
+                      <LinkedNames items={slide.cast} hrefOf={personHref} />
+                    </MetaItem>
+                  ) : null}
                 </div>
 
-                <p className="line-clamp-4 max-w-[min(55rem,95%)] text-[clamp(1rem,1vw,1.12rem)] leading-[1.75] text-[#d8ddee] [@media(max-height:900px)]:leading-[1.6] [@media(min-width:2560px)]:max-w-[58rem] [@media(min-width:2560px)]:text-[1.16rem]">
-                  {slide.overview}
-                </p>
+                {slide.overview ? (
+                  <p className="line-clamp-3 max-w-[min(55rem,95%)] max-sm:[@media(max-height:700px)]:line-clamp-2 text-[clamp(1rem,1vw,1.12rem)] leading-[1.75] text-[#d8ddee] sm:line-clamp-4 [@media(max-height:900px)]:leading-[1.6] [@media(min-width:2560px)]:max-w-[58rem] [@media(min-width:2560px)]:text-[1.16rem]">
+                    {slide.overview}
+                  </p>
+                ) : null}
               </div>
 
-              <div className="mt-auto flex gap-2.5 pt-[clamp(1.5rem,3.6vh,2.75rem)] sm:gap-4">
-                <TrailerButton onClick={() => handleTrailerClick(slide)} />
-                <HeroButton href={`${movieHref}?videos=song#videos`} label="Audio" icon={Music4} />
-                <HeroButton href="/photos" label="Images" icon={ImageIcon} />
+              <div className="mt-auto flex gap-2 pt-[clamp(1.25rem,3.6vh,2.75rem)] sm:gap-4">
+                {slide.trailers.length ? (
+                  <button
+                    type="button"
+                    onClick={() => setIsTrailerOpen(true)}
+                    className={cn(BUTTON, PRIMARY_BUTTON)}
+                  >
+                    <Play className={cn(BUTTON_ICON, "fill-current")} />
+                    <ButtonLabel label="Trailers" count={slide.trailers.length} />
+                  </button>
+                ) : (
+                  <Link href={movieHref} className={cn(BUTTON, PRIMARY_BUTTON)}>
+                    <Info className={BUTTON_ICON} />
+                    Details
+                  </Link>
+                )}
+                {slide.songCount !== 0 ? (
+                  <Link href={slide.songsHref} className={cn(BUTTON, SECONDARY_BUTTON)}>
+                    <Music4 className={BUTTON_ICON} />
+                    <ButtonLabel label="Audio" count={slide.songCount} />
+                  </Link>
+                ) : null}
+                {slide.imageCount > 0 ? (
+                  <Link href={`${movieHref}#gallery`} className={cn(BUTTON, SECONDARY_BUTTON)}>
+                    <ImageIcon className={BUTTON_ICON} />
+                    <ButtonLabel label="Images" count={slide.imageCount} />
+                  </Link>
+                ) : null}
               </div>
 
               {/* Below xl the text spans the hero, so the pager sits under it. */}
@@ -381,9 +417,10 @@ export function HomeLandingHero({
       </section>
 
       <VideoPlayerModal
-        videoKey={trailerModal?.key ?? null}
-        title={trailerModal?.title ?? ""}
-        onClose={() => setTrailerModal(null)}
+        videoKey={isTrailerOpen ? (slide.trailers[0]?.key ?? null) : null}
+        title={slide.title}
+        videos={slide.trailers}
+        onClose={() => setIsTrailerOpen(false)}
       />
     </>
   );

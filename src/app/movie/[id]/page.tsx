@@ -46,10 +46,10 @@ import { getMovieTrailers, type MovieTrailerVideo } from "@/services/movie-trail
 import { getMovieIndiaOttProviders, type OttProvider } from "@/services/telugu-ott";
 import { getMovieRelatedNews, type NewsItem } from "@/services/telugu-news";
 import { getCriticVerdictForMovie, type CriticVerdict } from "@/services/critic-reviews";
-import { classifyVideoTitle } from "@/lib/video-category";
 import { CriticReviewsPanel } from "@/components/movie/CriticReviewsPanel";
 import { MovieCommunityPanel } from "@/components/movie/MovieCommunityPanel";
 import { getMovieBoxOffice } from "@/services/box-office";
+import { buildMovieVideos } from "@/services/movie-videos";
 import { BoxOfficePanel } from "@/components/movie/BoxOfficePanel";
 import { MovieBoxOfficeEditor } from "@/components/movie/MovieBoxOfficeEditor";
 import { getMovieCommunity } from "@/services/community";
@@ -68,7 +68,6 @@ import { VideoSection } from "@/components/movie/VideoSection";
 import { WhereToWatch, type WatchRegion } from "@/components/movie/WhereToWatch";
 import { buttonVariants } from "@/components/ui/button";
 import { getIndianTodayIsoDate } from "@/lib/date";
-import type { VideoItem } from "@/components/movie/VideoSection";
 import type { Movie, MovieImage, WatchProvider, WatchProviderResult } from "@/types/tmdb";
 import {
   absoluteUrl,
@@ -497,59 +496,13 @@ export default async function MovieDetailPage({ params }: Props) {
   const hasPhotos = images.backdrops.length > 0 || images.posters.length > 0 || customGalleryImages.length > 0;
 
 
-  // Assemble the detail-page videos from authoritative sources, deduped by key:
-  //   • Trailers/teasers  → getMovieTrailers (TMDB, else auto-fetched)
-  //   • Songs             → getMovieMusic (mirrors the /music page exactly, so
-  //                          stale TMDB / service-persisted song rows never show)
-  //   • Reviews / misc    → TMDB
-  //   • Admin-curated     → movie_videos rows an admin explicitly added/fixed
-  //                          (added_by_user_id set); these win and carry a
-  //                          recordId so admins can manage them.
-  // Hidden keys (admin "Remove") are filtered out everywhere.
-  const adminCustomItems: VideoItem[] = customVideoRows
-    .filter((r) => r.added_by_user_id != null)
-    .map((r) => ({
-      key: r.youtube_key,
-      title: r.title,
-      category: r.category,
-      source: "custom" as const,
-      recordId: r.id,
-    }));
-
-  const trailerItems: VideoItem[] = autoTrailers.map((t) => ({
-    key: t.youtubeKey,
-    title: t.title,
-    category: t.category,
-    source: "tmdb" as const,
-  }));
-
-  const songItems: VideoItem[] = music.songs
-    .filter((s) => s.youtubeKey)
-    .map((s) => ({
-      key: s.youtubeKey as string,
-      title: s.title,
-      category: "song",
-      source: "tmdb" as const,
-    }));
-
-  const otherTmdbItems: VideoItem[] = videos.results
-    .filter((v) => v.site === "YouTube" && v.key)
-    .map((v) => ({
-      key: v.key,
-      title: v.name,
-      category: classifyVideoTitle(v.name, v.type),
-      source: "tmdb" as const,
-    }))
-    // Trailers/teasers come from getMovieTrailers and songs from getMovieMusic,
-    // so only the remaining kinds are taken straight from TMDB here.
-    .filter((v) => !["trailer", "teaser", "song"].includes(v.category));
-
-  const videosByKey = new Map<string, VideoItem>();
-  for (const item of [...adminCustomItems, ...trailerItems, ...songItems, ...otherTmdbItems]) {
-    if (hiddenKeys.has(item.key)) continue;
-    if (!videosByKey.has(item.key)) videosByKey.set(item.key, item);
-  }
-  const allVideos = Array.from(videosByKey.values());
+  const allVideos = buildMovieVideos({
+    customRows: customVideoRows,
+    trailers: autoTrailers,
+    music,
+    tmdbVideos: videos.results,
+    hiddenKeys,
+  });
 
   const firstTrailer =
     allVideos.find((v) => v.category === "trailer") ??

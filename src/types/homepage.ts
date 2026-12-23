@@ -19,11 +19,3 @@ export interface HomepageHeroItem {
   };
   sourceMovieId?: number;
 }
-
-export interface HomepageHeroSlide {
-  item: HomepageHeroItem;
-  overview: string;
-  genreLabel: string;
-  /** IMDb rating (0–10), or null when none is available ("NR"). */
-  rating: number | null;
-}
